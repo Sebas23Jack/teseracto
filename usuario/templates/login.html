@@ -1,0 +1,442 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Iniciar Sesión | Sistema de Inventario</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f0f4f8;
+      font-family: 'Inter', sans-serif;
+      color: #0d1b2a;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.06), 0 8px 32px rgba(0,0,0,.07);
+      transition: all 0.3s ease;
+    }
+
+    /* Para móviles */
+    @media (max-width: 480px) {
+      .card {
+        padding: 32px 24px;
+        margin: 16px;
+        max-width: calc(100% - 32px);
+      }
+    }
+
+    .logo {
+      width: 44px; height: 44px;
+      background: #1a7fe8;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+    }
+    .logo svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.8; }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      text-align: center;
+      color: #0d1b2a;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #6b7c93;
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    /* Alertas */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-error {
+      background: #fef2f2;
+      border-left: 3px solid #dc2626;
+      color: #991b1b;
+    }
+    .alert-success {
+      background: #f0fdf4;
+      border-left: 3px solid #22c55e;
+      color: #166534;
+    }
+    .alert-info {
+      background: #eff6ff;
+      border-left: 3px solid #3b82f6;
+      color: #1e3a8a;
+    }
+    .alert-icon {
+      font-size: 14px;
+    }
+
+    .field { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap { position: relative; }
+
+    input[type="email"],
+    input[type="password"],
+    input[type="text"] {
+      width: 100%;
+      height: 44px;
+      padding: 0 40px 0 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #0d1b2a;
+      background: #f8fafc;
+      border: 1.5px solid #dde3ec;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color .18s, background .18s, box-shadow .18s;
+    }
+    input::placeholder { color: #b0bbc9; }
+    input:focus {
+      border-color: #1a7fe8;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(26,127,232,.12);
+    }
+    input.error {
+      border-color: #dc2626;
+    }
+
+    .input-icon {
+      position: absolute;
+      right: 12px; top: 50%; transform: translateY(-50%);
+      color: #b0bbc9;
+      font-size: 16px;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: #b0bbc9; line-height: 0; padding: 4px;
+      transition: color .18s;
+    }
+    .eye-btn:hover { color: #1a7fe8; }
+    .eye-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+    .error-message {
+      color: #dc2626;
+      font-size: 11px;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .row-options {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: -8px;
+      margin-bottom: 24px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      color: #475569;
+    }
+    .checkbox-label input {
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+      accent-color: #1a7fe8;
+    }
+
+    .forgot {
+      font-size: 12px;
+      color: #1a7fe8;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .forgot:hover { text-decoration: underline; }
+
+    .btn {
+      display: block;
+      width: 100%;
+      height: 44px;
+      background: #1a7fe8;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .18s, transform .1s;
+    }
+    .btn:hover { background: #1568c5; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .divider {
+      display: flex; align-items: center; gap: 12px;
+      margin: 24px 0;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: #e8edf4;
+    }
+    .divider span { font-size: 12px; color: #a0aab8; }
+
+    .register {
+      text-align: center;
+      font-size: 13px;
+      color: #6b7c93;
+    }
+    .register a {
+      color: #1a7fe8;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .register a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="logo">
+    <svg viewBox="0 0 24 24">
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+      <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+      <line x1="12" y1="22.08" x2="12" y2="12"/>
+    </svg>
+  </div>
+
+  <h1>Sistema de Inventario</h1>
+  <p class="subtitle">Inicia sesión en tu cuenta</p>
+
+  <!-- Mensajes de Django -->
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+        <span class="alert-icon">
+          {% if message.tags == 'error' %}⚠️
+          {% elif message.tags == 'success' %}✅
+          {% else %}ℹ️{% endif %}
+        </span>
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <!-- Formulario de login -->
+  <form method="post" id="loginForm" novalidate>
+    {% csrf_token %}
+
+    <div class="field">
+      <label for="id_username">Usuario o correo electrónico</label>
+      <div class="input-wrap">
+        <input type="text" 
+               id="id_username" 
+               name="username" 
+               placeholder="usuario@email.com o nombre.usuario"
+               value="{{ form.username.value|default:'' }}"
+               autocomplete="username">
+      </div>
+      {% if form.username.errors %}
+        <span class="error-message">
+          {% for error in form.username.errors %}{{ error }}{% endfor %}
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="field">
+      <label for="id_password">Contraseña</label>
+      <div class="input-wrap">
+        <input type="password" 
+               id="id_password" 
+               name="password" 
+               placeholder="••••••••"
+               autocomplete="current-password">
+        <button type="button" class="eye-btn" id="togglePassword" aria-label="Mostrar contraseña">
+          <svg id="eye-svg" viewBox="0 0 24 24">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+      {% if form.password.errors %}
+        <span class="error-message">
+          {% for error in form.password.errors %}{{ error }}{% endfor %}
+        </span>
+      {% endif %}
+    </div>
+
+    <div class="row-options">
+      <label class="checkbox-label">
+        <input type="checkbox" name="remember_me" id="id_remember_me">
+        <span>Recordarme</span>
+      </label>
+      <a href="#" class="forgot">¿Olvidaste tu contraseña?</a>
+    </div>
+
+    <button type="submit" class="btn" id="submitBtn">
+      <span id="btnText">Iniciar sesión</span>
+      <span id="btnSpinner" style="display: none;">
+        <span class="spinner"></span> Iniciando...
+      </span>
+    </button>
+  </form>
+
+  <div class="divider"><span>o</span></div>
+
+  <p class="register">¿No tienes cuenta? <a href="#">Regístrate</a></p>
+
+</div>
+
+<script>
+  // Mostrar/ocultar contraseña
+  const togglePassword = document.getElementById('togglePassword');
+  const passwordInput = document.getElementById('id_password');
+  
+  if (togglePassword && passwordInput) {
+    togglePassword.addEventListener('click', function() {
+      const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+      passwordInput.setAttribute('type', type);
+      
+      // Cambiar el ícono del ojo
+      const svg = this.querySelector('svg');
+      if (type === 'text') {
+        svg.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      } else {
+        svg.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+      }
+    });
+  }
+  
+  // Loading state al enviar formulario
+  const form = document.getElementById('loginForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnText = document.getElementById('btnText');
+  const btnSpinner = document.getElementById('btnSpinner');
+  
+  if (form) {
+    form.addEventListener('submit', function() {
+      if (submitBtn && btnText && btnSpinner) {
+        btnText.style.display = 'none';
+        btnSpinner.style.display = 'inline-flex';
+        submitBtn.disabled = true;
+      }
+    });
+  }
+  
+  // Auto-focus al primer campo
+  document.getElementById('id_username')?.focus();
+  
+  // Validación básica en tiempo real
+  const usernameInput = document.getElementById('id_username');
+  const passwordField = document.getElementById('id_password');
+  
+  function validateUsername(value) {
+    if (!value || value.trim() === '') {
+      return 'El usuario o correo es requerido';
+    }
+    return '';
+  }
+  
+  function validatePassword(password) {
+    if (!password) {
+      return 'La contraseña es requerida';
+    }
+    return '';
+  }
+  
+  function showFieldError(input, message) {
+    let errorContainer = input.closest('.field')?.querySelector('.error-message');
+    if (!errorContainer) {
+      errorContainer = document.createElement('span');
+      errorContainer.className = 'error-message';
+      input.closest('.field')?.appendChild(errorContainer);
+    }
+    if (message) {
+      errorContainer.textContent = message;
+      input.classList.add('error');
+    } else {
+      errorContainer.textContent = '';
+      input.classList.remove('error');
+    }
+  }
+  
+  if (usernameInput) {
+    usernameInput.addEventListener('input', function() {
+      const error = validateUsername(this.value);
+      showFieldError(this, error);
+    });
+    
+    usernameInput.addEventListener('blur', function() {
+      const error = validateUsername(this.value);
+      showFieldError(this, error);
+    });
+  }
+  
+  if (passwordField) {
+    passwordField.addEventListener('input', function() {
+      const error = validatePassword(this.value);
+      showFieldError(this, error);
+    });
+    
+    passwordField.addEventListener('blur', function() {
+      const error = validatePassword(this.value);
+      showFieldError(this, error);
+    });
+  }
+</script>
+
+</body>
+</html>

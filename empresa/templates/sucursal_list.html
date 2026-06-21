@@ -1,0 +1,242 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Sucursales | Listado{% endblock %}
+
+{% block extra_css %}
+<!-- DataTables CSS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<style>
+    /* TUS ESTILOS (simplificados pero conservando lo importante) */
+    .sucursales-wrapper {
+        padding: 1.5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    .main-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .btn-nuevo {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        padding: 0.6rem 1.5rem;
+        border-radius: 10px;
+        color: white;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .card-modern {
+        background: white;
+        border-radius: 20px;
+        padding: 1rem;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 10px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+    }
+    .badge-activo {
+        background: #10b981;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 30px;
+    }
+    .badge-inactivo {
+        background: #ef4444;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 30px;
+    }
+    .btn-accion {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        text-decoration: none;
+    }
+    .btn-editar { background: #f59e0b; color: white; }
+    .btn-estado { background: #64748b; color: white; border: none; cursor: pointer; }
+    .btn-bodega { color: white; background-color: black; padding: 8px; border-radius: 10px; }
+    
+    /* Controles de DataTables forzados a ser visibles */
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter {
+        margin: 10px 0;
+        display: inline-block;
+    }
+    .dataTables_wrapper .dataTables_length { float: left; }
+    .dataTables_wrapper .dataTables_filter { float: right; }
+    .dataTables_wrapper .dataTables_length select,
+    .dataTables_wrapper .dataTables_filter input {
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        margin: 0 5px;
+    }
+    .dataTables_wrapper .dataTables_paginate { margin-top: 20px; text-align: center; }
+    .paginate_button { padding: 5px 10px; margin: 0 2px; border: 1px solid #cbd5e1; background: white; cursor: pointer; }
+    .paginate_button.current { background: #3b82f6; color: white; }
+    .dataTables_wrapper::after { content: ""; clear: both; display: table; }
+    @media (max-width: 768px) {
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter {
+            float: none;
+            display: block;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sucursales-wrapper">
+    <div class="main-header">
+        <h1><i class="fas fa-building"></i> Gestión de Sucursales</h1>
+        <p>Administra tus sucursales</p>
+        <br>
+    </div>
+    <div>
+        <a href="{% url 'sucursal_create' %}" class="btn-nuevo"><i class="fas fa-plus-circle"></i> Nueva Sucursal</a>
+    </div>
+    <br>
+    <div class="card-modern">
+        <table id="tablaSucursales" class="display responsive" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Ciudad</th>
+                    <th>Dirección</th>
+                    <th>Teléfono</th>
+                    <th>Estado</th>
+                    <th>Fecha Registro</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+    {% for sucursal in sucursales %}
+    <tr>
+        <td>{{ sucursal.nombre }}</td>
+        <td>{{ sucursal.ciudad }}</td>
+        <td>{{ sucursal.direccion|truncatechars:35 }}</td>
+        <td>{% if sucursal.telefono %}{{ sucursal.telefono }}{% else %}—{% endif %}</td>
+        <td>{% if sucursal.estado %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
+        <td>{{ sucursal.fecha_crea|date:"d/m/Y H:i" }}</td>
+        <td>
+            <a href="{% url 'sucursal_edit' sucursal.id %}" class="btn-accion btn-editar" title="Editar sucursal">
+                <i class="fas fa-pencil-alt"></i>
+            </a>
+            <button class="btn-accion btn-estado btnCambiarEstado" data-id="{{ sucursal.id }}" data-nombre="{{ sucursal.nombre }}" data-estado="{{ sucursal.estado|yesno:'true,false' }}" title="Cambiar estado">
+                <i class="fas {% if sucursal.estado %}fa-toggle-off{% else %}fa-toggle-on{% endif %}"></i>
+            </button>
+            <a href="{% url 'bodega_list' %}?sucursal={{ sucursal.id }}" class="btn-accion btn-bodega" title="Ver bodegas de esta sucursal">
+                <i class="fa-solid fa-store" ></i>
+            </a>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+console.log("Iniciando DataTable...");
+console.log("jQuery version:", $.fn.jquery);
+console.log("DataTables disponible:", typeof $.fn.DataTable);
+
+$(document).ready(function() {
+    if ($.fn.DataTable.isDataTable('#tablaSucursales')) {
+        console.log("Destruyendo instancia anterior");
+        $('#tablaSucursales').DataTable().destroy();
+    }
+    
+    var table = $('#tablaSucursales').DataTable({
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[5, 10, 25, 50, 100], [5, 10, 25, 50, 100]],
+        language: {
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ sucursales",
+            infoEmpty: "Mostrando 0 a 0 de 0 sucursales",
+            infoFiltered: "(filtrado de _MAX_ registros)",
+            zeroRecords: "No se encontraron sucursales",
+            emptyTable: "No hay sucursales registradas",
+            paginate: {
+                next: "Siguiente",
+                previous: "Anterior",
+                first: "Primero",
+                last: "Último"
+            }
+        },
+        order: [[0, 'asc']],
+        drawCallback: function() {
+            console.log("Tabla redibujada, controles visibles:", $('.dataTables_filter input').length);
+        }
+    });
+    
+    if ($('.dataTables_filter input').length === 0) {
+        console.error("No se creó el input de búsqueda. Reintentando manualmente...");
+        var filterHtml = '<div class="dataTables_filter"><label>Buscar:<input type="search" class="" placeholder="" aria-controls="tablaSucursales"></label></div>';
+        var lengthHtml = '<div class="dataTables_length"><label>Mostrar <select name="tablaSucursales_length" aria-controls="tablaSucursales"><option value="5">5</option><option value="10" selected>10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select> registros</label></div>';
+        $('.dataTables_wrapper').prepend(filterHtml).prepend(lengthHtml);
+        // Vincular eventos manualmente
+        $('.dataTables_filter input').on('keyup', function() {
+            table.search(this.value).draw();
+        });
+        $('.dataTables_length select').on('change', function() {
+            table.page.len(this.value).draw();
+        });
+    } else {
+        console.log("Controles de búsqueda y cantidad creados correctamente.");
+        $('.dataTables_filter input').off('keyup').on('keyup', function() { table.search(this.value).draw(); });
+        $('.dataTables_length select').off('change').on('change', function() { table.page.len(this.value).draw(); });
+    }
+    console.log("DataTable lista. Busca en el campo 'Buscar:' y cambia el selector de cantidad.");
+});
+
+$(document).on('click', '.btnCambiarEstado', function() {
+    var sucursalId = $(this).data('id');
+    var sucursalNombre = $(this).data('nombre');
+    var estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
+    var accion = estadoActual ? 'desactivar' : 'activar';
+    Swal.fire({
+        title: `${accion === 'activar' ? 'Activar' : 'Desactivar'} sucursal`,
+        html: `¿Estás seguro de <strong>${accion}</strong> la sucursal <br><strong>${sucursalNombre}</strong>?`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: estadoActual ? '#ef4444' : '#10b981',
+        confirmButtonText: `Sí, ${accion}`,
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({ title: `${accion === 'activar' ? 'Activando' : 'Desactivando'}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            window.location.href = "{% url 'sucursal_toggle_estado' 0 %}".replace('0', sucursalId);
+        }
+    });
+});
+</script>
+{% endblock %}
