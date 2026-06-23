@@ -1,45 +1,104 @@
 from django import forms
-from empresa.models import Empresa, Sucursal
-from django.core.validators import RegexValidator, MaxLengthValidator
+from django.core.validators import RegexValidator
+from empresa.models import Empresa, Sucursal, Localidad
 
 class EmpresaForm(forms.ModelForm):
+    nombre = forms.CharField(
+        max_length=30,
+        validators=[
+            RegexValidator(
+                regex=r'^[a-zA-Z\s]+$',
+                message='El nombre solo puede contener letras y espacios.'
+            )
+        ],
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la empresa'})
+    )
+    ruc = forms.CharField(
+        required=False,
+        max_length=13,
+        validators=[
+            RegexValidator(
+                regex=r'^\d+$',
+                message='El RUC solo puede contener dígitos.'
+            )
+        ],
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0999999999001'})
+    )
+    telefono = forms.CharField(
+        required=False,
+        max_length=10,
+        validators=[
+            RegexValidator(
+                regex=r'^\d+$',
+                message='El teléfono solo puede contener dígitos.'
+            )
+        ],
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0999999999'})
+    )
+    email = forms.EmailField(
+        required=False,
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@empresa.com'})
+    )
+    
+
+    provincia = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia'}),
+        label='Provincia'
+    )
+    canton = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),
+        label='Cantón'
+    )
+    parroquia = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),
+        label='Parroquia'
+    )
+    direccion = forms.CharField(
+        max_length=200,
+        required=False,
+        widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control', 'placeholder': 'Dirección completa'})
+    )
+    logo = forms.ImageField(
+        required=False,
+        widget=forms.FileInput(attrs={'class': 'form-control-file', 'accept': 'image/png'})
+    )
+
     class Meta:
         model = Empresa
-        fields = ['nombre', 'ruc', 'direccion', 'telefono', 'email', 'logo']
-        widgets = {
-            'direccion': forms.Textarea(attrs={'rows': 3}),
-            'logo': forms.FileInput(attrs={'class': 'form-control-file'}),
-        }
+        fields = ['nombre', 'ruc', 'telefono', 'email', 'provincia', 'canton', 'parroquia', 'direccion', 'logo']
 
-    def clean_nombre(self):
-        nombre = self.cleaned_data.get('nombre')
-        if any(c.isdigit() for c in nombre):
-            raise forms.ValidationError('El nombre no puede contener números.')
-        return nombre
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and self.instance.localidad:
+            loc = self.instance.localidad
+            if loc.padre:
+                if loc.padre.padre is None:
+                    self.fields['canton'].initial = loc
+                    self.fields['provincia'].initial = loc.padre
+                else:
+                    self.fields['parroquia'].initial = loc
+                    self.fields['canton'].initial = loc.padre
+                    self.fields['provincia'].initial = loc.padre.padre
+            else:
+                self.fields['provincia'].initial = loc
 
     def clean_ruc(self):
         ruc = self.cleaned_data.get('ruc')
-        if ruc and (not ruc.isdigit() or len(ruc) != 13):
-            raise forms.ValidationError('El RUC debe tener exactamente 13 dígitos numéricos.')
+        if ruc and len(ruc) != 13:
+            raise forms.ValidationError('El RUC debe tener exactamente 13 dígitos.')
         return ruc
-
-    def clean_direccion(self):
-        direccion = self.cleaned_data.get('direccion')
-        if direccion and len(direccion) > 200:
-            raise forms.ValidationError('La dirección no puede exceder los 200 caracteres.')
-        return direccion
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
-        if telefono and (not telefono.isdigit() or len(telefono) != 10):
+        if telefono and len(telefono) != 10:
             raise forms.ValidationError('El teléfono debe tener exactamente 10 dígitos.')
         return telefono
-
-    def clean_email(self):
-        email = self.cleaned_data.get('email')
-        if email and len(email) > 254:
-            raise forms.ValidationError('El correo no puede superar los 254 caracteres.')
-        return email
 
     def clean_logo(self):
         logo = self.cleaned_data.get('logo')
@@ -49,6 +108,26 @@ class EmpresaForm(forms.ModelForm):
             if logo.size > 2 * 1024 * 1024:
                 raise forms.ValidationError('El logo no debe superar los 2 MB.')
         return logo
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        provincia = self.cleaned_data.get('provincia')
+        canton = self.cleaned_data.get('canton')
+        parroquia = self.cleaned_data.get('parroquia')
+
+        if parroquia:
+            instance.localidad = parroquia
+        elif canton:
+            instance.localidad = canton
+        elif provincia:
+            instance.localidad = provincia
+        else:
+            instance.localidad = None
+
+        if commit:
+            instance.save()
+        return instance
+
 
 class SucursalForm(forms.ModelForm):
     nombre = forms.CharField(
@@ -61,14 +140,23 @@ class SucursalForm(forms.ModelForm):
         ],
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Sucursal Norte'})
     )
-    ciudad = forms.CharField(
-        validators=[
-            RegexValidator(
-                regex=r'^[a-zA-Z\s]+$',
-                message='La ciudad solo puede contener letras y espacios.'
-            )
-        ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Quito'})
+    provincia = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia_sucursal'}),
+        label='Provincia'
+    )
+    canton = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton_sucursal'}),
+        label='Cantón'
+    )
+    parroquia = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia_sucursal'}),
+        label='Parroquia'
     )
     telefono = forms.CharField(
         required=False,
@@ -87,10 +175,45 @@ class SucursalForm(forms.ModelForm):
 
     class Meta:
         model = Sucursal
-        fields = ['nombre', 'ciudad', 'direccion', 'telefono']  # empresa NO está incluido
+        fields = ['nombre', 'provincia', 'canton', 'parroquia', 'direccion', 'telefono']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and self.instance.localidad:
+            loc = self.instance.localidad
+            if loc.padre:
+                if loc.padre.padre is None:
+                    self.fields['canton'].initial = loc
+                    self.fields['provincia'].initial = loc.padre
+                else:
+                    self.fields['parroquia'].initial = loc
+                    self.fields['canton'].initial = loc.padre
+                    self.fields['provincia'].initial = loc.padre.padre
+            else:
+                self.fields['provincia'].initial = loc
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
         if telefono and len(telefono) != 10:
             raise forms.ValidationError('El teléfono debe tener exactamente 10 dígitos.')
         return telefono
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        provincia = self.cleaned_data.get('provincia')
+        canton = self.cleaned_data.get('canton')
+        parroquia = self.cleaned_data.get('parroquia')
+
+        if parroquia:
+            instance.localidad = parroquia
+        elif canton:
+            instance.localidad = canton
+        elif provincia:
+            instance.localidad = provincia
+        else:
+            instance.localidad = None
+
+        if commit:
+            instance.save()
+            self.save_m2m()
+        return instance

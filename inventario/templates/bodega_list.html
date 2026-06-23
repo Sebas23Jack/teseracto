@@ -34,6 +34,7 @@
         gap: 8px;
         transition: 0.2s;
     }
+    
     .btn-secondary:hover {
         background: #0f172a;
         text-decoration: none;
@@ -72,8 +73,8 @@
         <a href="{% url 'bodega_create' %}{% if sucursal_id %}?sucursal={{ sucursal_id }}{% endif %}" class="btn-nuevo">
             <i class="fas fa-plus-circle"></i> Nueva Bodega
         </a>
-        <a href="{% url 'sucursal_list' %}" class="btn-secondary">
-            <i class="fas fa-arrow-left"></i> Volver a Sucursales
+        <a href="{% url 'sucursal_list' empresa_pk=empresa_pk %}" class="btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver a Sucursal
         </a>
     </div>
     <br>

@@ -10,35 +10,46 @@ from auditoria.models import Auditoria
 from empresa.models import Sucursal
 from django.urls import reverse
 
+
 @login_required
 @permission_required('inventario.view_bodega', raise_exception=True)
 def bodega_list(request):
     sucursal_id = request.GET.get('sucursal')
+    empresa_pk = request.GET.get('empresa')
     sucursal_nombre = None
-    bodegas = Bodega.objects.select_related('sucursal')
+    empresa = None
+    bodegas = Bodega.objects.select_related('sucursal', 'sucursal__empresa')
 
     if sucursal_id:
         try:
             sucursal = Sucursal.objects.get(id=sucursal_id, estado=True)
             sucursal_nombre = sucursal.nombre
+            empresa = sucursal.empresa
+            empresa_pk = empresa.id if empresa else None
             bodegas = bodegas.filter(sucursal_id=sucursal_id)
         except Sucursal.DoesNotExist:
             messages.warning(request, 'La sucursal seleccionada no existe o está inactiva.')
             return redirect('bodega_list')
+    else:
+        empresa_pk = None
 
     try:
         bodegas = bodegas.all()
         return render(request, 'bodega_list.html', {
             'bodegas': bodegas,
             'sucursal_id': sucursal_id,
-            'sucursal_nombre': sucursal_nombre
+            'sucursal_nombre': sucursal_nombre,
+            'empresa': empresa,
+            'empresa_pk': empresa_pk,
         })
     except DatabaseError:
         messages.error(request, 'Error al cargar las bodegas.')
         return render(request, 'bodega_list.html', {
             'bodegas': [],
             'sucursal_id': sucursal_id,
-            'sucursal_nombre': sucursal_nombre
+            'sucursal_nombre': sucursal_nombre,
+            'empresa': empresa,
+            'empresa_pk': empresa_pk,
         })
 
 @login_required

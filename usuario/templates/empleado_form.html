@@ -138,20 +138,39 @@
     {% csrf_token %}
     
     {% for field in form %}
-      <div class="form-group">
-        {{ field.label_tag }}
-        {{ field }}
-        {% if field.errors %}
-          <ul class="errorlist">
-            {% for error in field.errors %}
-              <li>{{ error }}</li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-        {% if field.help_text %}
-          <small class="help-text">{{ field.help_text }}</small>
-        {% endif %}
-      </div>
+      <!-- Ocultar fecha_ingreso en modo edición -->
+      {% if editing and field.name == 'fecha_ingreso' %}
+        <!-- No renderizar -->
+      {% else %}
+        <div class="form-group">
+          {{ field.label_tag }}
+          {% if field.name == 'ciudad' %}
+            <!-- Select de ciudad con data-padre para filtro -->
+            <select name="ciudad" id="{{ field.id_for_label }}" class="form-control">
+              <option value="">---------</option>
+              {% for ciudad in field.field.queryset %}
+                <option value="{{ ciudad.pk }}" 
+                        data-padre="{{ ciudad.padre_id|default:'' }}"
+                        {% if ciudad.pk == field.value %}selected{% endif %}>
+                  {{ ciudad.nombre }}
+                </option>
+              {% endfor %}
+            </select>
+          {% else %}
+            {{ field }}
+          {% endif %}
+          {% if field.errors %}
+            <ul class="errorlist">
+              {% for error in field.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          {% endif %}
+          {% if field.help_text %}
+            <small class="help-text">{{ field.help_text }}</small>
+          {% endif %}
+        </div>
+      {% endif %}
     {% endfor %}
     
     <div class="form-actions">
@@ -165,19 +184,54 @@
   </form>
 </div>
 {% endblock %}
+
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('empleadoForm');
-    
+    const provinciaSelect = document.querySelector('[name="provincia"]');
+    const ciudadSelect = document.querySelector('[name="ciudad"]');
+
+    function filtrarCiudades() {
+      const provinciaId = provinciaSelect.value;
+      const options = ciudadSelect.querySelectorAll('option');
+      let visibleCount = 0;
+      options.forEach(opt => {
+        if (opt.value === '') {
+          opt.style.display = '';
+          return;
+        }
+        const padreId = opt.getAttribute('data-padre');
+        if (!provinciaId || padreId === provinciaId) {
+          opt.style.display = '';
+          visibleCount++;
+        } else {
+          opt.style.display = 'none';
+        }
+      });
+      if (visibleCount === 0) {
+        ciudadSelect.value = '';
+      } else {
+        const selectedOption = ciudadSelect.options[ciudadSelect.selectedIndex];
+        if (selectedOption && selectedOption.value !== '' && selectedOption.style.display === 'none') {
+          ciudadSelect.value = '';
+        }
+      }
+    }
+
+    if (provinciaSelect) {
+      provinciaSelect.addEventListener('change', filtrarCiudades);
+      filtrarCiudades();
+    }
+
     function isValidName(value) {
       return /^[a-zA-Z\s]+$/.test(value);
     }
     function isValidPhone(value) {
       return /^\d+$/.test(value);
     }
-    
+
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       
@@ -186,6 +240,8 @@
       const telefono = document.querySelector('[name="telefono"]').value.trim();
       const sucursal = document.querySelector('[name="sucursal"]').value;
       const cargo = document.querySelector('[name="cargo"]') ? document.querySelector('[name="cargo"]').value.trim() : '';
+      const provincia = provinciaSelect ? provinciaSelect.value : '';
+      const ciudad = ciudadSelect ? ciudadSelect.value : '';
       
       if (!firstName || !lastName) {
         Swal.fire('Error', 'El nombre y apellido son obligatorios.', 'error');
@@ -209,6 +265,14 @@
       }
       if (cargo && !isValidName(cargo)) {
         Swal.fire('Error', 'El cargo solo puede contener letras y espacios.', 'error');
+        return;
+      }
+      if (!provincia) {
+        Swal.fire('Error', 'Debe seleccionar una provincia.', 'error');
+        return;
+      }
+      if (!ciudad) {
+        Swal.fire('Error', 'Debe seleccionar una ciudad.', 'error');
         return;
       }
       

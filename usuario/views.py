@@ -11,7 +11,7 @@ from django.contrib.auth.hashers import make_password
 import random
 import string
 import re
-
+from caja.models import Caja
 
 def login_view(request):
     
@@ -83,18 +83,21 @@ def empleado_create(request):
         if form.is_valid():
             empleado = form.save(commit=False)
             
+            # Generar username y password
             nombre = form.cleaned_data['first_name']
             apellido = form.cleaned_data['last_name']
             empleado.username = generar_username(nombre, apellido)
-            
             raw_password = generar_password()
-            print(raw_password)
             empleado.password = make_password(raw_password)
             
             empleado.is_active = True
             empleado.usuario_crea = request.user.id
-            empleado.save()
+            empleado.usuario_actualiza = request.user.id
             
+            # Guardar (incluye caja y grupo)
+            empleado = form.save()  # commit=True
+
+            # Auditoría
             datos_nuevos = {
                 'first_name': empleado.first_name,
                 'last_name': empleado.last_name,
@@ -103,9 +106,12 @@ def empleado_create(request):
                 'email': empleado.email,
                 'direccion': empleado.direccion,
                 'sucursal_id': empleado.sucursal_id,
+                'localidad_id': empleado.localidad_id,
                 'cargo': empleado.cargo,
                 'fecha_ingreso': str(empleado.fecha_ingreso) if empleado.fecha_ingreso else None,
                 'estado': empleado.estado,
+                'caja_id': Caja.objects.filter(empleado=empleado).first().id if Caja.objects.filter(empleado=empleado).exists() else None,
+                'grupo_id': empleado.groups.first().id if empleado.groups.exists() else None,
             }
             Auditoria.objects.create(
                 tabla_afectada='empleado',
@@ -116,6 +122,7 @@ def empleado_create(request):
                 usuario_crea=request.user.id,
                 descripcion=f'Creación de empleado "{empleado.get_full_name()}" por {request.user.username}'
             )
+            messages.success(request, f'Empleado creado exitosamente. Usuario: {empleado.username}, Contraseña: {raw_password}')
             return redirect('empleado_list')
     else:
         form = EmpleadoForm()
@@ -126,6 +133,10 @@ def empleado_create(request):
 @permission_required('usuario.change_empleado', raise_exception=True)
 def empleado_edit(request, pk):
     empleado = get_object_or_404(Empleado, pk=pk)
+    
+    # Datos antiguos (incluyendo caja y grupo)
+    caja_anterior = Caja.objects.filter(empleado=empleado).first()
+    grupo_anterior = empleado.groups.first()
     old_data = {
         'first_name': empleado.first_name,
         'last_name': empleado.last_name,
@@ -133,18 +144,22 @@ def empleado_edit(request, pk):
         'email': empleado.email,
         'direccion': empleado.direccion,
         'sucursal_id': empleado.sucursal_id,
+        'localidad_id': empleado.localidad_id,
         'cargo': empleado.cargo,
         'fecha_ingreso': str(empleado.fecha_ingreso) if empleado.fecha_ingreso else None,
         'estado': empleado.estado,
+        'caja_id': caja_anterior.id if caja_anterior else None,
+        'grupo_id': grupo_anterior.id if grupo_anterior else None,
     }
 
     if request.method == 'POST':
         form = EmpleadoForm(request.POST, instance=empleado)
         if form.is_valid():
-            empleado = form.save(commit=False)
-            empleado.usuario_actualiza = request.user.id
-            empleado.save()
+            empleado = form.save()  # commit=True, maneja caja y grupo
 
+            # Auditoría
+            caja_nueva = Caja.objects.filter(empleado=empleado).first()
+            grupo_nuevo = empleado.groups.first()
             new_data = {
                 'first_name': empleado.first_name,
                 'last_name': empleado.last_name,
@@ -152,9 +167,12 @@ def empleado_edit(request, pk):
                 'email': empleado.email,
                 'direccion': empleado.direccion,
                 'sucursal_id': empleado.sucursal_id,
+                'localidad_id': empleado.localidad_id,
                 'cargo': empleado.cargo,
                 'fecha_ingreso': str(empleado.fecha_ingreso) if empleado.fecha_ingreso else None,
                 'estado': empleado.estado,
+                'caja_id': caja_nueva.id if caja_nueva else None,
+                'grupo_id': grupo_nuevo.id if grupo_nuevo else None,
             }
 
             Auditoria.objects.create(

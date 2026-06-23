@@ -67,25 +67,35 @@
             <thead>
                 <tr>
                     <th>Nombre completo</th>
+                    <th>Email</th>                    
+                    <th>Teléfono</th>  
+                    <th>Localidad</th>
                     <th>Sucursal</th>
-                    <th>Cargo</th>
-                    <th>Teléfono</th>
-                    <th>Email</th>
+                    <th>Cargo</th>                  
                     <th>Estado</th>
                     <th>Fecha ingreso</th>
+                    <th>Caja</th>          <!-- Nueva columna -->
+                    <th>Grupo</th>         <!-- Nueva columna -->
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 {% for emp in empleados %}
                 <tr>
-                    <td>{{ emp.get_full_name }}</td>
+                    <td>{{ emp.get_full_name }}</td>                    
+                    <td>{{ emp.email|default:"—" }}</td>
+                    <td>{{ emp.telefono|default:"—" }}</td>
+                    <td>{{ emp.localidad.nombre|default:"—" }}</td>
                     <td>{{ emp.sucursal.nombre|default:"—" }}</td>
                     <td>{{ emp.cargo|default:"—" }}</td>
-                    <td>{{ emp.telefono|default:"—" }}</td>
-                    <td>{{ emp.email|default:"—" }}</td>
                     <td>{% if emp.estado %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
                     <td>{{ emp.fecha_ingreso|date:"d/m/Y"|default:"—" }}</td>
+                    <td>
+                        {% with caja=emp.empleado_cajas.first %}
+                            {{ caja.nombre|default:"—" }}
+                        {% endwith %}
+                    </td>
+                    <td>{{ emp.grupo.name|default:"—" }}</td>
                     <td>
                         <a href="{% url 'empleado_edit' emp.id %}" class="btn-accion btn-editar"><i class="fas fa-pencil-alt"></i></a>
                         <button class="btn-accion btn-estado btnCambiarEstado" data-id="{{ emp.id }}" data-nombre="{{ emp.get_full_name }}" data-estado="{{ emp.estado|yesno:'true,false' }}">

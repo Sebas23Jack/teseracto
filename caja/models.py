@@ -23,4 +23,4 @@ class Caja(models.Model):
         db_table = 'caja'
 
     def __str__(self):
-        return f"{self.nombre} - {self.empleado.nombre}"
+        return f"{self.nombre}"

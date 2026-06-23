@@ -130,7 +130,7 @@
     <i class="fas fa-store" style="color:#1a7fe8;"></i> {{ title }}
   </div>
   <div class="form-subtitle">
-    Complete los datos de la sucursal. La empresa se asignará automáticamente.
+    Complete los datos de la sucursal para <strong>{{ empresa.nombre }}</strong>. Los campos con * son obligatorios.
   </div>
 
   <form method="post" id="sucursalForm">
@@ -139,7 +139,24 @@
     {% for field in form %}
       <div class="form-group">
         {{ field.label_tag }}
-        {{ field }}
+        
+        {% if field.name == 'provincia' or field.name == 'canton' or field.name == 'parroquia' %}
+          <select name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control" 
+                  {% if field.name == 'canton' %}data-padre="id_provincia"{% endif %}
+                  {% if field.name == 'parroquia' %}data-padre="id_canton"{% endif %}>
+            <option value="">---------</option>
+            {% for choice in field.field.queryset %}
+              <option value="{{ choice.pk }}" 
+                      {% if choice.pk == field.value %}selected{% endif %}
+                      data-padre="{{ choice.padre_id|default:'' }}">
+                {{ choice.nombre }}
+              </option>
+            {% endfor %}
+          </select>
+        {% else %}
+          {{ field }}
+        {% endif %}
+        
         {% if field.errors %}
           <ul class="errorlist">
             {% for error in field.errors %}
@@ -157,7 +174,7 @@
       <button type="submit" class="btn-primary" id="btnGuardar">
         <i class="fas fa-save"></i> Guardar sucursal
       </button>
-      <a href="{% url 'sucursal_list' %}" class="btn-secondary">
+      <a href="{% url 'sucursal_list' empresa.pk %}" class="btn-secondary">
         <i class="fas fa-arrow-left"></i> Cancelar
       </a>
     </div>
@@ -170,58 +187,99 @@
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('sucursalForm');
-    
-    // Función para validar solo letras, números y espacios (sin signos raros)
+    const provincia = document.getElementById('id_provincia');
+    const canton = document.getElementById('id_canton');
+    const parroquia = document.getElementById('id_parroquia');
+
+    // Filtro jerárquico
+    function filtrarOpciones(selectElement, padreId) {
+      const padreSelect = document.getElementById(padreId);
+      if (!padreSelect) return;
+      const padreValue = padreSelect.value;
+      const options = selectElement.querySelectorAll('option');
+      let visibleCount = 0;
+      options.forEach(opt => {
+        if (opt.value === '') {
+          opt.style.display = '';
+          return;
+        }
+        const padre = opt.getAttribute('data-padre');
+        if (!padreValue || padre === padreValue) {
+          opt.style.display = '';
+          visibleCount++;
+        } else {
+          opt.style.display = 'none';
+        }
+      });
+      if (visibleCount === 0) {
+        selectElement.value = '';
+      } else {
+        const selectedOption = selectElement.options[selectElement.selectedIndex];
+        if (selectedOption && selectedOption.value !== '' && selectedOption.style.display === 'none') {
+          selectElement.value = '';
+        }
+      }
+    }
+
+    if (provincia && canton) {
+      provincia.addEventListener('change', function() {
+        filtrarOpciones(canton, 'id_provincia');
+        if (parroquia) {
+          parroquia.value = '';
+          filtrarOpciones(parroquia, 'id_canton');
+        }
+      });
+      filtrarOpciones(canton, 'id_provincia');
+    }
+
+    if (canton && parroquia) {
+      canton.addEventListener('change', function() {
+        filtrarOpciones(parroquia, 'id_canton');
+      });
+      filtrarOpciones(parroquia, 'id_canton');
+    }
+
+    // Validaciones frontend
     function isValidText(value) {
       return /^[a-zA-Z0-9\s]+$/.test(value);
     }
-    
-    // Función para validar ciudad solo letras y espacios
-    function isValidCity(value) {
-      return /^[a-zA-Z\s]+$/.test(value);
-    }
-    
-    // Función para validar teléfono solo dígitos
     function isValidPhone(value) {
       return /^\d+$/.test(value);
     }
-    
+
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       
       const nombre = document.querySelector('[name="nombre"]').value.trim();
-      const ciudad = document.querySelector('[name="ciudad"]').value.trim();
       const telefono = document.querySelector('[name="telefono"]').value.trim();
+      const provinciaVal = provincia ? provincia.value : '';
+      const cantonVal = canton ? canton.value : '';
       const direccion = document.querySelector('[name="direccion"]').value.trim();
-      
-      // Validaciones
+
       if (!nombre) {
         Swal.fire('Error', 'El nombre de la sucursal es obligatorio.', 'error');
         return;
       }
       if (!isValidText(nombre)) {
-        Swal.fire('Error', 'El nombre solo puede contener letras, números y espacios (sin signos especiales).', 'error');
+        Swal.fire('Error', 'El nombre solo puede contener letras, números y espacios.', 'error');
         return;
       }
       if (nombre.length > 120) {
         Swal.fire('Error', 'El nombre no puede exceder 120 caracteres.', 'error');
         return;
       }
-      
-      if (!ciudad) {
-        Swal.fire('Error', 'La ciudad es obligatoria.', 'error');
+      if (!provinciaVal) {
+        Swal.fire('Error', 'Debe seleccionar una provincia.', 'error');
         return;
       }
-      if (!isValidCity(ciudad)) {
-        Swal.fire('Error', 'La ciudad solo puede contener letras y espacios (sin números ni signos).', 'error');
+      if (!cantonVal) {
+        Swal.fire('Error', 'Debe seleccionar un cantón.', 'error');
         return;
       }
-      
       if (direccion && direccion.length > 200) {
         Swal.fire('Error', 'La dirección no puede exceder 200 caracteres.', 'error');
         return;
       }
-      
       if (telefono) {
         if (!isValidPhone(telefono)) {
           Swal.fire('Error', 'El teléfono solo puede contener dígitos.', 'error');
@@ -233,14 +291,12 @@
         }
       }
       
-      // Confirmación
       Swal.fire({
         title: '¿Guardar sucursal?',
         text: 'Verifique que los datos sean correctos.',
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#1a7fe8',
-        cancelButtonColor: '#64748b',
         confirmButtonText: '<i class="fas fa-check"></i> Sí, guardar',
         cancelButtonText: '<i class="fas fa-times"></i> Cancelar'
       }).then((result) => {
@@ -255,6 +311,5 @@
       });
     });
   });
-
 </script>
 {% endblock %}
