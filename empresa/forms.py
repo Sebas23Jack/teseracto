@@ -1,6 +1,6 @@
 from django import forms
 from django.core.validators import RegexValidator
-from empresa.models import Empresa, Sucursal, Localidad
+from empresa.models import Empresa, Sucursal, Localidad, Configuracion, ConfiguracionEmpresa
 
 class EmpresaForm(forms.ModelForm):
     nombre = forms.CharField(
@@ -217,3 +217,50 @@ class SucursalForm(forms.ModelForm):
             instance.save()
             self.save_m2m()
         return instance
+
+
+class ConfiguracionForm(forms.ModelForm):
+    class Meta:
+        model = Configuracion
+        fields = ['id_auxiliar', 'nombre', 'descripcion']
+        widgets = {
+            'id_auxiliar': forms.NumberInput(attrs={'class': 'form-control'}),
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Configuración de facturación'}),
+            'descripcion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: CFG_FACTURA'}),
+            'estado': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
+
+
+class AsignacionConfiguracionForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        empresa = kwargs.pop('empresa', None)
+        super().__init__(*args, **kwargs)
+        
+        configuraciones = Configuracion.objects.filter(estado=True).order_by('nombre')
+        
+        for cfg in configuraciones:
+            asignacion = ConfiguracionEmpresa.objects.filter(
+                empresa=empresa,
+                configuracion=cfg
+            ).first() if empresa else None
+            
+            valor_inicial = asignacion.valor if asignacion else ''
+            field_name = f'cfg_{cfg.id}'
+            
+            # Campo para valor (texto)
+            self.fields[field_name] = forms.CharField(
+                required=False,
+                initial=valor_inicial,
+                widget=forms.TextInput(attrs={
+                    'class': 'form-control',
+                    'placeholder': f'Valor para {cfg.nombre}',
+                }),
+                label=f'{cfg.nombre} ({cfg.descripcion})'
+            )
+            
+            self.fields[f'delete_{cfg.id}'] = forms.BooleanField(
+                required=False,
+                initial=False,
+                widget=forms.HiddenInput()
+            )

@@ -4,5 +4,5 @@ from django.contrib.auth.decorators import login_required
 
 
 @login_required
-def Dashboard(request):    
+def dashboard(request):    
     return render(request, 'dashboard.html')

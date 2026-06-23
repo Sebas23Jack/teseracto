@@ -96,7 +96,9 @@
                             <i class="fas {% if emp.estado %}fa-toggle-off{% else %}fa-toggle-on{% endif %}"></i>
                         </button>
                         <a href="{% url 'sucursal_list' emp.id %}" class="btn-accion btn-sucursales"><i class="fas fa-store"></i></a>
-                        <a href="#" class="btn-accion btn-config"><i class="fas fa-cog"></i></a>
+                        <a href="{% url 'asignar_configuraciones' empresa_pk=emp.id %}" class="btn-accion btn-config" title="Asignar configuraciones">
+                            <i class="fas fa-cog"></i>
+                        </a>
                     </td>
                 </tr>
                 {% endfor %}

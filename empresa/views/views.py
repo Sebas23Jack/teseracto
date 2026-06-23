@@ -4,8 +4,8 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.http import JsonResponse
 from django.db import DatabaseError
 from django.contrib import messages
-from empresa.models import Empresa, Sucursal
-from empresa.forms import EmpresaForm, SucursalForm
+from empresa.models import Empresa, Sucursal, Configuracion, ConfiguracionEmpresa
+from empresa.forms import EmpresaForm, SucursalForm, ConfiguracionForm ,AsignacionConfiguracionForm
 from auditoria.models import Auditoria
 
 @login_required
@@ -240,3 +240,133 @@ def sucursal_toggle_estado(request, empresa_pk, pk):
         return JsonResponse({'success': True, 'estado': nuevo_estado})
 
     return redirect('sucursal_list', empresa_pk=empresa_pk)
+
+@login_required
+@permission_required('empresa.view_configuracion', raise_exception=True)
+def configuracion_list(request):
+    configs = Configuracion.objects.all().order_by('nombre')
+    return render(request, 'configuracion_list.html', {'configuraciones': configs})
+
+@login_required
+@permission_required('empresa.add_configuracion', raise_exception=True)
+def configuracion_create(request):
+    if request.method == 'POST':
+        form = ConfiguracionForm(request.POST)
+        if form.is_valid():
+            config = form.save(commit=False)
+            config.usuario_crea = request.user.id
+            config.usuario_actualiza = request.user.id
+            config.save()
+            Auditoria.objects.create(
+                tabla_afectada='configuracion',
+                operacion='CREATE',
+                registro_id=config.id,
+                datos_nuevos={'nombre': config.nombre, 'descripcion': config.descripcion},
+                usuario_crea=request.user.id,
+                descripcion=f'Creación de configuración "{config.nombre}" por {request.user.username}'
+            )
+            messages.success(request, 'Configuración creada exitosamente.')
+            return redirect('configuracion_list')
+    else:
+        form = ConfiguracionForm()
+    return render(request, 'configuracion_form.html', {'form': form, 'title': 'Crear Configuración'})
+
+@login_required
+@permission_required('empresa.change_configuracion', raise_exception=True)
+def configuracion_edit(request, pk):
+    config = get_object_or_404(Configuracion, pk=pk)
+    old_data = {'nombre': config.nombre, 'descripcion': config.descripcion, 'estado': config.estado}
+    if request.method == 'POST':
+        form = ConfiguracionForm(request.POST, instance=config)
+        if form.is_valid():
+            config = form.save(commit=False)
+            config.usuario_actualiza = request.user.id
+            config.save()
+            new_data = {'nombre': config.nombre, 'descripcion': config.descripcion, 'estado': config.estado}
+            Auditoria.objects.create(
+                tabla_afectada='configuracion',
+                operacion='UPDATE',
+                registro_id=config.id,
+                datos_anteriores=old_data,
+                datos_nuevos=new_data,
+                usuario_actualiza=request.user.id,
+                descripcion=f'Edición de configuración "{config.nombre}" por {request.user.username}'
+            )
+            messages.success(request, 'Configuración actualizada correctamente.')
+            return redirect('configuracion_list')
+    else:
+        form = ConfiguracionForm(instance=config)
+    return render(request, 'configuracion_form.html', {'form': form, 'title': 'Editar Configuración'})
+
+@login_required
+@permission_required('empresa.change_configuracion', raise_exception=True)
+def configuracion_toggle_estado(request, pk):
+    config = get_object_or_404(Configuracion, pk=pk)
+    config.estado = not config.estado
+    config.usuario_actualiza = request.user.id
+    config.save()
+    Auditoria.objects.create(
+        tabla_afectada='configuracion',
+        operacion='UPDATE',
+        registro_id=config.id,
+        datos_anteriores={'estado': not config.estado},
+        datos_nuevos={'estado': config.estado},
+        usuario_actualiza=request.user.id,
+        descripcion=f'Cambio de estado de configuración "{config.nombre}" por {request.user.username}'
+    )
+    messages.success(request, f'Configuración {"activada" if config.estado else "desactivada"} correctamente.')
+    return redirect('configuracion_list')
+
+
+@login_required
+@permission_required('empresa.change_configuracion', raise_exception=True)
+def asignar_configuraciones(request, empresa_pk):
+    empresa = get_object_or_404(Empresa, pk=empresa_pk)
+    
+    if request.method == 'POST':
+        form = AsignacionConfiguracionForm(request.POST, empresa=empresa)
+        if form.is_valid():
+            for field_name, value in form.cleaned_data.items():
+                if field_name.startswith('cfg_'):
+                    config_id = int(field_name.split('_')[1])
+                    config = get_object_or_404(Configuracion, pk=config_id)
+                    
+                    delete_key = f'delete_{config_id}'
+                    marcar_eliminar = form.cleaned_data.get(delete_key, False)
+                    
+                    if marcar_eliminar and not value:
+                        ConfiguracionEmpresa.objects.filter(
+                            empresa=empresa,
+                            configuracion=config
+                        ).delete()
+                        continue
+                    
+                    if value:
+                        asignacion, created = ConfiguracionEmpresa.objects.get_or_create(
+                            empresa=empresa,
+                            configuracion=config,
+                            defaults={'valor': value, 'usuario_asigna': request.user.id}
+                        )
+                        if not created:
+                            asignacion.valor = value
+                            asignacion.usuario_asigna = request.user.id
+                            asignacion.save()
+                    else:
+                        ConfiguracionEmpresa.objects.filter(
+                            empresa=empresa,
+                            configuracion=config
+                        ).delete()
+            
+            messages.success(request, f'Configuraciones asignadas a "{empresa.nombre}" correctamente.')
+            return redirect('empresa_list')
+    else:
+        form = AsignacionConfiguracionForm(empresa=empresa)
+    
+    asignaciones = ConfiguracionEmpresa.objects.filter(empresa=empresa).select_related('configuracion')
+    
+    return render(request, 'asignar_configuraciones.html', {
+        'form': form,
+        'empresa': empresa,
+        'asignaciones': asignaciones,
+        'title': f'Asignar Configuraciones - {empresa.nombre}'
+    })

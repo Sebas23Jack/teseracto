@@ -2,6 +2,7 @@ from django.urls import path
 from empresa.views import views, dashboard_views
 
 urlpatterns = [
+    path('dashboard/', dashboard_views.dashboard, name='dashboard'),
     path('empresas/', views.empresa_list, name='empresa_list'),
     path('empresas/crear/', views.empresa_create, name='empresa_create'),
     path('empresas/editar/<int:pk>/', views.empresa_edit, name='empresa_edit'),
@@ -10,4 +11,10 @@ urlpatterns = [
     path('empresas/<int:empresa_pk>/sucursales/crear/', views.sucursal_create, name='sucursal_create'),
     path('empresas/<int:empresa_pk>/sucursales/editar/<int:pk>/', views.sucursal_edit, name='sucursal_edit'),
     path('empresas/<int:empresa_pk>/sucursales/cambiar-estado/<int:pk>/', views.sucursal_toggle_estado, name='sucursal_toggle_estado'),
+    path('configuraciones/', views.configuracion_list, name='configuracion_list'),
+    path('configuraciones/crear/', views.configuracion_create, name='configuracion_create'),
+    path('configuraciones/editar/<int:pk>/', views.configuracion_edit, name='configuracion_edit'),
+    path('configuraciones/toggle-estado/<int:pk>/', views.configuracion_toggle_estado, name='configuracion_toggle_estado'),
+    
+    path('empresas/<int:empresa_pk>/configuraciones/', views.asignar_configuraciones, name='asignar_configuraciones'),
 ]
