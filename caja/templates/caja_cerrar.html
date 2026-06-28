@@ -1,0 +1,114 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .info-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+        padding: 2rem;
+        max-width: 700px;
+        margin: 0 auto;
+        border: 1px solid #eef2f6;
+    }
+    .info-title { font-size: 1.75rem; font-weight: 600; color: #000000; margin-bottom: 0.5rem; }
+    .info-subtitle { color: #4a5b6e; font-size: 0.9rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #eef2f6; }
+    .resumen-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
+    .resumen-item:last-child { border-bottom: none; }
+    .label { color: #4a5b6e; }
+    .value { font-weight: 600; color: #1e293b; }
+    .value.negative { color: #dc2626; }
+    .value.positive { color: #10b981; }
+    .btn-danger { background: #ef4444; border: none; padding: 0.7rem 1.8rem; border-radius: 40px; font-weight: 500; color: white; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
+    .btn-danger:hover { background: #dc2626; transform: translateY(-1px); }
+    .btn-secondary { background: #f1f5f9; border: 1px solid #e2e8f0; padding: 0.7rem 1.8rem; border-radius: 40px; font-weight: 500; color: #1e293b; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
+    .btn-secondary:hover { background: #e6edf4; text-decoration: none; color: #0f172a; }
+    .form-actions { margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end; }
+    @media (max-width: 768px) { .form-actions { flex-direction: column; } .btn-danger, .btn-secondary { justify-content: center; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="info-card">
+    <div class="info-title">
+        <i class="fas fa-door-closed" style="color:#ef4444;"></i> {{ title }}
+    </div>
+    <div class="info-subtitle">
+        Resumen de la caja antes del cierre.
+    </div>
+
+    <div class="resumen-item">
+        <span class="label"> Efectivo en sistema:</span>
+        <span class="value"> {{ caja.efectivo|floatformat:2 }}</span>
+    </div>
+    <div class="resumen-item">
+        <span class="label"> Transferencia:</span>
+        <span class="value"> {{ caja.transferencia|floatformat:2 }}</span>
+    </div>
+    <div class="resumen-item">
+        <span class="label"> Cheque:</span>
+        <span class="value">{{ caja.cheque|floatformat:2 }}</span>
+    </div>
+    <div class="resumen-item" style="border-bottom: 2px solid #e2e8f0; padding-bottom: 12px;">
+        <span class="label"><strong> Total en sistema:</strong></span>
+        <span class="value">$ {{ caja.monto_total|floatformat:2 }}</span>
+    </div>
+
+    <div class="resumen-item">
+        <span class="label"> Monto físico (arqueo):</span>
+        <span class="value"> {{ monto_fisico|floatformat:2 }}</span>
+    </div>
+    <div class="resumen-item">
+        <span class="label"> Total ingresos del día:</span>
+        <span class="value positive">$ {{ total_ingresos|floatformat:2 }}</span>
+    </div>
+    <div class="resumen-item">
+        <span class="label"> Total egresos del día:</span>
+        <span class="value negative">$ {{ total_egresos|floatformat:2 }}</span>
+    </div>
+    <div class="resumen-item" style="border-top: 2px solid #e2e8f0; padding-top: 12px; margin-top: 8px;">
+        <span class="label"><strong>Diferencia (Físico - Sistema):</strong></span>
+        <span class="value {% if diferencia < 0 %}negative{% elif diferencia > 0 %}positive{% endif %}">
+            $ {{ diferencia|floatformat:2 }}
+            {% if diferencia < 0 %} (Faltante: ${{ faltante|floatformat:2 }}){% elif diferencia > 0 %} (Sobrante: ${{ sobrante|floatformat:2 }}){% else %} (Coincide){% endif %}
+        </span>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-actions">
+            <button type="submit" class="btn-danger"><i class="fas fa-check"></i> Cerrar Caja</button>
+            <a href="{% url 'caja_list' %}" class="btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        Swal.fire({
+            title: '¿Cerrar caja?',
+            text: 'Esta acción cerrará la caja y reseteará los saldos.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: 'Sí, cerrar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({ title: 'Cerrando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                form.submit();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

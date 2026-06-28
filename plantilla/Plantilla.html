@@ -7,6 +7,7 @@
   <title>{% block title %}Sistema de Inventario{% endblock %}</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     /* Tus estilos existentes (se mantienen igual) */
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -130,12 +131,28 @@
 <main class="main">
   <div class="content">
     {% block content %}
-      <h2>Buen día, {{ user.first_name|default:user.username }} 👋</h2>
+      <h2>Buen día, {{ user.first_name|default:user.username }} </h2>
       <p style="margin-top:8px;color:#6b7c93;">Bienvenido al panel de control</p>
     {% endblock %}
   </div>
 </main>
-
+{% if messages %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    {% for message in messages %}
+    Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: '{% if message.tags == "success" %}success{% elif message.tags == "error" %}error{% elif message.tags == "warning" %}warning{% else %}info{% endif %}',
+        title: '{{ message|escapejs }}',
+        showConfirmButton: false,
+        timer: 3000,
+        timerProgressBar: true
+    });
+    {% endfor %}
+});
+</script>
+{% endif %}
 <script>
   const btn = document.getElementById('menuToggleBtn');
   const sidebar = document.getElementById('sidebar');
@@ -156,7 +173,8 @@
     document.addEventListener('click', (e) => { if (userDrop && !userDrop.contains(e.target)) userDrop.classList.remove('open'); });
   }
   document.getElementById('logoutForm')?.addEventListener('submit', (e) => { if (!confirm('¿Cerrar sesión?')) e.preventDefault(); });
+
 </script>
-{% block extra_js %}{% endblock %}
+
 </body>
 </html>

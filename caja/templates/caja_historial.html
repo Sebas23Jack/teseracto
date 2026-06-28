@@ -1,0 +1,137 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<style>
+    .wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
+    .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
+        .btn-secondary {
+        background: #444445;
+        border: 1px solid #e2e8f0;
+        padding: 0.7rem 1.8rem;
+        border-radius: 40px;
+        font-weight: 500;
+        color: #ffffff;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
+    
+    .btn-secondary:hover {
+        background: #0f172a;
+        text-decoration: none;
+        color: #ffffff;
+    }
+    .card-modern { background: white; border-radius: 20px; padding: 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .badge-tipo { background: #e2e8f0; color: #1e293b; padding: 2px 10px; border-radius: 15px; font-size: 0.7rem; }
+    .badge-efectivo { background: #10b981; color: white; padding: 2px 10px; border-radius: 15px; font-size: 0.7rem; }
+    .badge-transferencia { background: #3b82f6; color: white; padding: 2px 10px; border-radius: 15px; font-size: 0.7rem; }
+    .badge-cheque { background: #8b5cf6; color: white; padding: 2px 10px; border-radius: 15px; font-size: 0.7rem; }
+    .text-faltante { color: #dc2626; font-weight: 600; }
+    .text-sobrante { color: #10b981; font-weight: 600; }
+    .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter { margin: 10px 0; display: inline-block; }
+    .dataTables_wrapper .dataTables_length { float: left; }
+    .dataTables_wrapper .dataTables_filter { float: right; }
+    .dataTables_wrapper .dataTables_length select, .dataTables_wrapper .dataTables_filter input { padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; margin: 0 5px; }
+    .dataTables_wrapper .dataTables_paginate { margin-top: 20px; text-align: center; }
+    .paginate_button { padding: 5px 10px; margin: 0 2px; border: 1px solid #cbd5e1; background: white; cursor: pointer; }
+    .paginate_button.current { background: #3b82f6; color: white; }
+    .dataTables_wrapper::after { content: ""; clear: both; display: table; }
+    @media (max-width: 768px) { .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter { float: none; display: block; text-align: center; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="main-header">
+        <h1><i class="fas fa-history"></i> Historial de {{ caja.nombre }}</h1>
+        <p>Lista de todos los movimientos registrados en esta caja</p>
+        <br>
+    </div>
+    <div>
+        <a href="{% url 'caja_list' %}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Volver a Cajas</a>
+    </div>
+    <br>
+    <div class="card-modern">
+        <table id="tablaMovimientos" class="display responsive" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Motivo</th>
+                    <th>Detalle</th>
+                    <th>Monto</th>
+                    <th>Forma</th>
+                    <th>Faltante</th>
+                    <th>Sobrante</th>
+                    <th>Usuario</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in movimientos %}
+                <tr>
+                    <td>{{ m.fecha_crea|date:"d/m/Y H:i" }}</td>
+                    <td><span class="badge-tipo">{{ m.get_tipo_display }}</span></td>
+                    <td>{{ m.motivo }}</td>
+                    <td>{{ m.detalle|truncatechars:40 }}</td>
+                    <td>$ {{ m.monto|floatformat:2 }}</td>
+                    <td>
+                        {% if m.forma_pago == 'EFECTIVO' %}<span class="badge-efectivo">Efectivo</span>
+                        {% elif m.forma_pago == 'TRANSFERENCIA' %}<span class="badge-transferencia">Transferencia</span>
+                        {% elif m.forma_pago == 'CHEQUE' %}<span class="badge-cheque">Cheque</span>
+                        {% else %}{{ m.forma_pago }}{% endif %}
+                    </td>
+                    <td>{% if m.saldo_faltante > 0 %}<span class="text-faltante">$ {{ m.saldo_faltante|floatformat:2 }}</span>{% else %}—{% endif %}</td>
+                    <td>{% if m.saldo_sobrante > 0 %}<span class="text-sobrante">$ {{ m.saldo_sobrante|floatformat:2 }}</span>{% else %}—{% endif %}</td>
+                    <td>{{ m.usuario_nombre }}</td>  <!-- ← CAMBIO: ahora muestra el nombre -->
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; color: #5b6e8c; padding: 2rem;">
+                        <i class="fas fa-info-circle"></i> No hay movimientos registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<script>
+$(document).ready(function() {
+    if ($.fn.DataTable.isDataTable('#tablaMovimientos')) {
+        $('#tablaMovimientos').DataTable().destroy();
+    }
+    $('#tablaMovimientos').DataTable({
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[5,10,25,50,100],[5,10,25,50,100]],
+        language: {
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ movimientos",
+            infoEmpty: "Mostrando 0 a 0 de 0 movimientos",
+            infoFiltered: "(filtrado de _MAX_ registros)",
+            zeroRecords: "No se encontraron movimientos",
+            emptyTable: "No hay movimientos registrados",
+            paginate: { next: "Siguiente", previous: "Anterior", first: "Primero", last: "Último" }
+        },
+        order: [[0, 'desc']]
+    });
+});
+</script>
+{% endblock %}

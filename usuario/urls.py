@@ -14,4 +14,5 @@ urlpatterns = [
     path('grupos/crear/', views.grupo_create, name='grupo_create'),
     path('grupos/editar/<int:pk>/', views.grupo_edit, name='grupo_edit'),
     path('api/permissions/', views.get_all_permissions, name='get_all_permissions'),
+    path('empleados/asignar-caja/<int:pk>/', views.empleado_asignar_caja, name='empleado_asignar_caja'),
 ]

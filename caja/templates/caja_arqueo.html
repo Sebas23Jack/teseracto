@@ -1,0 +1,41 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card { max-width: 500px; margin: 0 auto; padding: 2rem; background: white; border-radius: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .form-group { margin-bottom: 1.5rem; }
+    label { display: block; font-weight: 500; margin-bottom: 0.3rem; }
+    input { width: 100%; padding: 0.6rem 1rem; border: 1px solid #d1d9e6; border-radius: 8px; }
+    .btn-primary { background: #8b5cf6; color: white; padding: 0.6rem 2rem; border: none; border-radius: 8px; cursor: pointer; }
+    .btn-secondary { background: #e2e8f0; color: #1e293b; padding: 0.6rem 2rem; border-radius: 8px; text-decoration: none; }
+    .info-box { background: #f0f7ff; border-left: 4px solid #8b5cf6; padding: 0.8rem 1.2rem; border-radius: 8px; margin-bottom: 1.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <h2><i class="fas fa-check-double"></i> {{ title }}</h2>
+    <br>
+    <div class="info-box">
+        <p><strong>Efectivo actual:</strong> $ {{ caja.efectivo|floatformat:2 }}</p>
+    </div>
+    <p>Ingrese el monto en efectivo para realizar el arqueo.</p>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+        <div class="form-group">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.errors %}<small style="color:red;">{{ field.errors|join:", " }}</small>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="d-flex justify-content-end gap-2">
+            <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Registrar Arqueo</button>
+            <a href="{% url 'caja_list' %}" class="btn-secondary"><i class="fas fa-times"></i> Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,45 +1,92 @@
-# forms.py
 from django import forms
-from django.core.validators import RegexValidator, MinValueValidator
-from .models import Caja
-from usuario.models import Empleado
+from .models import Caja, CajaMovimiento, InstitucionFinanciera
 
-class CajaForm(forms.ModelForm):
-    nombre = forms.CharField(
-        max_length=100,
-        validators=[
-            RegexValidator(
-                regex=r'^[a-zA-Z0-9\s]+$',
-                message='El nombre solo puede contener letras, números y espacios.'
-            )
+class CajaCreateForm(forms.ModelForm):
+    class Meta:
+        model = Caja
+        fields = ['nombre']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el nombre de la caja'}),
+        }
+
+class CajaEditForm(forms.ModelForm):
+    class Meta:
+        model = Caja
+        fields = ['nombre', 'efectivo']
+        widgets = {
+            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+            'efectivo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+        }
+
+
+class MovimientoForm(forms.ModelForm):
+    tipo = forms.ChoiceField(
+        choices=[
+            ('RETIRO', 'Retiro'),
+            ('DEPOSITO', 'Depósito'),
+            ('COMPRA', 'Compra'),
+            ('OTRO', 'Otro'),
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Caja Principal'})
-    )
-    empleado = forms.ModelChoiceField(
-        queryset=Empleado.objects.filter(estado=True, groups__name='Vendedor').order_by('first_name', 'last_name'),
-        required=True,
         widget=forms.Select(attrs={'class': 'form-control'}),
-        label='Empleado asignado',
-        help_text='Seleccione el empleado que usará esta caja.'
+        label='Tipo de movimiento'
     )
-    monto_actual = forms.DecimalField(
-        max_digits=12,
-        decimal_places=2,
+    
+    forma_pago = forms.ChoiceField(
+        choices=[('EFECTIVO', 'Efectivo'), ('TRANSFERENCIA', 'Transferencia'), ('CHEQUE', 'Cheque')],
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label='Forma de pago'
+    )
+    
+    institucion_financiera = forms.ModelChoiceField(
+        queryset=InstitucionFinanciera.objects.filter(estado=True),
         required=False,
-        initial=0,
-        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-        validators=[MinValueValidator(0)],
-        help_text='Monto inicial en la caja (opcional).'
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label='Institución financiera (opcional)'
     )
 
     class Meta:
-        model = Caja
-        fields = ['nombre', 'empleado', 'monto_actual']
+        model = CajaMovimiento
+        fields = ['tipo', 'motivo', 'detalle', 'monto', 'forma_pago', 'institucion_financiera']
+        widgets = {
+            'motivo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Compra de insumos'}),
+            'detalle': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Detalle (opcional)'}),
+            'monto': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+        }
 
-    def clean_monto_actual(self):
-        monto = self.cleaned_data.get('monto_actual')
-        if monto is None:
-            return 0
-        if monto < 0:
-            raise forms.ValidationError('El monto actual no puede ser negativo.')
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['detalle'].required = False
+
+    def clean_monto(self):
+        monto = self.cleaned_data.get('monto')
+        if monto is None or monto <= 0:
+            raise forms.ValidationError('El monto debe ser mayor a cero.')
+        return monto
+
+class ArqueoForm(forms.Form):
+    monto_fisico = forms.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+        label='Monto en efectivo'
+    )
+
+    def clean_monto_fisico(self):
+        monto = self.cleaned_data.get('monto_fisico')
+        if monto is None or monto < 0:
+            raise forms.ValidationError('El monto no puede ser negativo.')
+        return monto
+
+class CierreForm(forms.Form):
+    monto_fisico = forms.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+        label='Monto físico en efectivo'
+    )
+
+    def clean_monto_fisico(self):
+        monto = self.cleaned_data.get('monto_fisico')
+        if monto is None or monto < 0:
+            raise forms.ValidationError('El monto no puede ser negativo.')
         return monto

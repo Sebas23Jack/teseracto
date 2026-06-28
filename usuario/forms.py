@@ -281,3 +281,27 @@ class GrupoForm(forms.ModelForm):
             else:
                 instance.permissions.clear()
         return instance
+
+
+
+from django import forms
+from caja.models import Caja
+
+class AsignarCajaForm(forms.Form):
+    caja = forms.ModelChoiceField(
+        queryset=Caja.objects.filter(empleado__isnull=True, estado=True),
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label='Seleccione una caja disponible'
+    )
+
+    def __init__(self, *args, **kwargs):
+        empleado = kwargs.pop('empleado', None)
+        super().__init__(*args, **kwargs)
+        if empleado and empleado.caja_set.exists():
+            caja_actual = empleado.caja_set.first()
+            self.fields['caja'].queryset = Caja.objects.filter(
+                empleado__isnull=True, estado=True
+            ) | Caja.objects.filter(id=caja_actual.id)
+            self.fields['caja'].initial = caja_actual.id
+            self.fields['caja'].label = 'Caja actual (puede cambiarla)'

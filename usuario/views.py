@@ -383,7 +383,7 @@ def empleado_asignar_roles(request, pk):
                 descripcion=f'Asignación de roles a empleado "{empleado.get_full_name()}" por {request.user.username}'
             )
             
-            messages.success(request, f'✅ Roles asignados correctamente a "{empleado.get_full_name()}".')
+            messages.success(request, f' Roles asignados correctamente a "{empleado.get_full_name()}".')
             return redirect('empleado_list')
     else:
         form = AsignarRolesForm(initial={'groups_selected': ','.join(map(str, current_group_ids))})
@@ -396,4 +396,51 @@ def empleado_asignar_roles(request, pk):
         'all_groups': all_groups,
         'current_group_ids': current_group_ids,
         'title': f'Asignar roles a {empleado.get_full_name()}'
+    })
+
+from .forms import AsignarCajaForm
+
+@login_required
+@permission_required('usuario.change_empleado', raise_exception=True)
+def empleado_asignar_caja(request, pk):
+    empleado = get_object_or_404(Empleado, pk=pk)
+    
+    if not empleado.groups.filter(name='Vendedor').exists():
+        messages.error(request, ' Este empleado no pertenece al rol "Vendedor". No se le puede asignar caja.')
+        return redirect('empleado_list')
+    
+    if request.method == 'POST':
+        form = AsignarCajaForm(request.POST, empleado=empleado)
+        if form.is_valid():
+            caja = form.cleaned_data['caja']
+            
+            caja_anterior = empleado.caja_set.first()
+            if caja_anterior and caja_anterior != caja:
+                caja_anterior.empleado = None
+                caja_anterior.save()
+            
+            caja.empleado = empleado
+            caja.save()
+            
+            Auditoria.objects.create(
+                tabla_afectada='empleado_caja',
+                operacion='UPDATE',
+                registro_id=empleado.id,
+                datos_nuevos={'caja_id': caja.id, 'empleado_id': empleado.id},
+                usuario_actualiza=request.user.id,
+                descripcion=f'Asignación de caja "{caja.nombre}" a empleado "{empleado.get_full_name()}" por {request.user.username}'
+            )
+            
+            messages.success(request, f' Caja "{caja.nombre}" asignada correctamente a "{empleado.get_full_name()}".')
+            return redirect('empleado_list')
+    else:
+        form = AsignarCajaForm(empleado=empleado)
+    
+    caja_actual = empleado.caja_set.first()
+    
+    return render(request, 'empleado_asignar_caja.html', {
+        'form': form,
+        'empleado': empleado,
+        'caja_actual': caja_actual,
+        'title': f'Asignar caja a {empleado.get_full_name()}'
     })

@@ -15,12 +15,22 @@
     .card-modern { background: white; border-radius: 20px; padding: 1rem; }
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .badge-abierta { background: #10b981; color: white; padding: 4px 12px; border-radius: 30px; }
+    .badge-cerrada { background: #f59e0b; color: white; padding: 4px 12px; border-radius: 30px; }
+    .badge-inactiva { background: #94a3b8; color: white; padding: 4px 12px; border-radius: 30px; }
     .badge-activo { background: #10b981; color: white; padding: 4px 12px; border-radius: 30px; }
     .badge-inactivo { background: #ef4444; color: white; padding: 4px 12px; border-radius: 30px; }
-    .btn-accion { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; text-decoration: none; }
+    
+    .btn-accion { padding: 6px 12px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; margin: 2px; border: none; cursor: pointer; }
     .btn-editar { background: #f59e0b; color: white; }
-    .btn-estado { background: #64748b; color: white; border: none; cursor: pointer; }
-    /* DataTables */
+    .btn-historial { background: #3b82f6; color: white; }
+    .btn-abrir { background: #10b981; color: white; }
+    .btn-arqueo { background: #8b5cf6; color: white; }
+    .btn-cerrar { background: #ef4444; color: white; }
+    .btn-movimiento { background: #ec4899; color: white; }
+    .btn-desactivar { background: #64748b; color: white; }
+    .btn-accion-disabled { opacity: 0.5; cursor: not-allowed; background: #94a3b8 !important; color: white !important; pointer-events: none; }
+    
     .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter { margin: 10px 0; display: inline-block; }
     .dataTables_wrapper .dataTables_length { float: left; }
     .dataTables_wrapper .dataTables_filter { float: right; }
@@ -29,9 +39,7 @@
     .paginate_button { padding: 5px 10px; margin: 0 2px; border: 1px solid #cbd5e1; background: white; cursor: pointer; }
     .paginate_button.current { background: #3b82f6; color: white; }
     .dataTables_wrapper::after { content: ""; clear: both; display: table; }
-    @media (max-width: 768px) {
-        .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter { float: none; display: block; text-align: center; }
-    }
+    @media (max-width: 768px) { .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter { float: none; display: block; text-align: center; } }
 </style>
 {% endblock %}
 
@@ -39,7 +47,7 @@
 <div class="cajas-wrapper">
     <div class="main-header">
         <h1><i class="fas fa-cash-register"></i> Gestión de Cajas</h1>
-        <p>Administra las cajas y asígnalas a empleados</p>
+        <p>Administra las cajas registradoras del sistema</p>
         <br>
     </div>
     <div>
@@ -50,29 +58,68 @@
         <table id="tablaCajas" class="display responsive" style="width:100%">
             <thead>
                 <tr>
-                    <th>ID</th>
                     <th>Nombre</th>
-                    <th>Empleado asignado</th>
-                    <th>Monto actual</th>
-                    <th>Estado</th>
-                    <th>Fecha creación</th>
+                    <th>Efectivo</th>
+                    <th>Transferencia</th>
+                    <th>Cheque</th>
+                    <th>Total</th>
+                    <th>Estado Caja</th>
+                    <th>Activo</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                {% for caja in cajas %}
+                {% for c in cajas %}
                 <tr>
-                    <td>{{ caja.id }}</td>
-                    <td>{{ caja.nombre }}</td>
-                    <td>{{ caja.empleado.get_full_name|default:"No asignado" }}</td>
-                    <td>${{ caja.monto_actual }}</td>
-                    <td>{% if caja.estado %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
-                    <td>{{ caja.fecha_crea|date:"d/m/Y H:i" }}</td>
+                    <td>{{ c.nombre }}</td>
+                    <td>$ {{ c.efectivo|floatformat:2 }}</td>
+                    <td>$ {{ c.transferencia|floatformat:2 }}</td>
+                    <td>$ {{ c.cheque|floatformat:2 }}</td>
+                    <td>$ {{ c.monto_total|floatformat:2 }}</td>
                     <td>
-                        <a href="{% url 'caja_edit' caja.id %}" class="btn-accion btn-editar"><i class="fas fa-pencil-alt"></i></a>
-                        <button class="btn-accion btn-estado btnCambiarEstado" data-id="{{ caja.id }}" data-nombre="{{ caja.nombre }}" data-estado="{{ caja.estado|yesno:'true,false' }}">
-                            <i class="fas {% if caja.estado %}fa-toggle-off{% else %}fa-toggle-on{% endif %}"></i>
-                        </button>
+                        {% if c.estado_caja %}
+                            <span class="badge-abierta"><i class="fas fa-check-circle"></i> Abierta</span>
+                        {% else %}
+                            <span class="badge-cerrada"><i class="fas fa-times-circle"></i> Cerrada</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if c.estado %}
+                            <span class="badge-activo"><i class="fas fa-check-circle"></i> Activo</span>
+                        {% else %}
+                            <span class="badge-inactivo"><i class="fas fa-times-circle"></i> Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'caja_edit' c.id %}" class="btn-accion btn-editar" title="Editar"><i class="fas fa-pencil-alt"></i></a>
+                        <a href="{% url 'caja_historial' c.id %}" class="btn-accion btn-historial" title="Historial"><i class="fas fa-history"></i></a>
+                        
+                        {% if c.estado %}
+                            {% if c.estado_caja %}
+                                <span class="btn-accion btn-abrir btn-accion-disabled" title="Ya está abierta"><i class="fas fa-door-open"></i></span>
+                                <a href="{% url 'caja_arqueo' c.id %}" class="btn-accion btn-arqueo" title="Realizar arqueo"><i class="fas fa-check-double"></i></a>
+                                <a href="{% url 'caja_cerrar' c.id %}" class="btn-accion btn-cerrar" title="Cerrar caja"><i class="fas fa-door-closed"></i></a>
+                                <a href="{% url 'caja_movimiento' c.id %}" class="btn-accion btn-movimiento" title="Realizar movimiento"><i class="fas fa-exchange-alt"></i></a>
+                            {% else %}
+                                <a href="{% url 'caja_abrir' c.id %}" class="btn-accion btn-abrir" title="Abrir caja"><i class="fas fa-door-open"></i></a>
+                                <span class="btn-accion btn-arqueo btn-accion-disabled" title="La caja debe estar abierta para arqueo"><i class="fas fa-check-double"></i></span>
+                                <span class="btn-accion btn-cerrar btn-accion-disabled" title="Ya está cerrada"><i class="fas fa-door-closed"></i></span>
+                                <span class="btn-accion btn-movimiento btn-accion-disabled" title="Caja cerrada"><i class="fas fa-exchange-alt"></i></span>
+                            {% endif %}
+                            <button class="btn-accion btn-desactivar btnDesactivarCaja" data-url="{% url 'caja_desactivar' c.id %}" data-nombre="{{ c.nombre }}" title="Desactivar"><i class="fas fa-toggle-off"></i></button>
+                        {% else %}
+                            <span class="btn-accion btn-abrir btn-accion-disabled" title="Inactiva"><i class="fas fa-door-open"></i></span>
+                            <span class="btn-accion btn-arqueo btn-accion-disabled" title="Inactiva"><i class="fas fa-check-double"></i></span>
+                            <span class="btn-accion btn-cerrar btn-accion-disabled" title="Inactiva"><i class="fas fa-door-closed"></i></span>
+                            <span class="btn-accion btn-movimiento btn-accion-disabled" title="Inactiva"><i class="fas fa-exchange-alt"></i></span>
+                            <span class="btn-accion btn-desactivar btn-accion-disabled" title="Inactiva"><i class="fas fa-toggle-off"></i></span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" style="text-align: center; color: #5b6e8c; padding: 2rem;">
+                        <i class="fas fa-info-circle"></i> No hay cajas registradas.
                     </td>
                 </tr>
                 {% endfor %}
@@ -106,27 +153,25 @@ $(document).ready(function() {
             emptyTable: "No hay cajas registradas",
             paginate: { next: "Siguiente", previous: "Anterior", first: "Primero", last: "Último" }
         },
-        order: [[0, 'asc']]
+        order: [[1, 'asc']]
     });
 });
 
-$(document).on('click', '.btnCambiarEstado', function() {
-    var cajaId = $(this).data('id');
-    var cajaNombre = $(this).data('nombre');
-    var estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
-    var accion = estadoActual ? 'desactivar' : 'activar';
+$(document).on('click', '.btnDesactivarCaja', function() {
+    var url = $(this).data('url');
+    var nombre = $(this).data('nombre');
     Swal.fire({
-        title: `${accion === 'activar' ? 'Activar' : 'Desactivar'} caja`,
-        html: `¿Estás seguro de <strong>${accion}</strong> la caja <br><strong>${cajaNombre}</strong>?`,
-        icon: 'question',
+        title: '¿Desactivar caja?',
+        html: `¿Estás seguro de desactivar la caja <strong>${nombre}</strong>?<br><small>La caja debe estar cerrada para desactivarla.</small>`,
+        icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: estadoActual ? '#ef4444' : '#10b981',
-        confirmButtonText: `Sí, ${accion}`,
+        confirmButtonColor: '#64748b',
+        confirmButtonText: 'Sí, desactivar',
         cancelButtonText: 'Cancelar'
     }).then((result) => {
         if (result.isConfirmed) {
-            Swal.fire({ title: `${accion === 'activar' ? 'Activando' : 'Desactivando'}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            window.location.href = "{% url 'caja_toggle_estado' 0 %}".replace('0', cajaId);
+            Swal.fire({ title: 'Procesando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            window.location.href = url;
         }
     });
 });
