@@ -113,6 +113,8 @@ class ConfiguracionEmpresa(models.Model):
         related_name='empresas_asignadas',
         db_column='configuracion_id'
     )
+    valor = models.CharField(max_length=200, blank=True, null=True)
+    estado = models.BooleanField(default=True)
     usuario_crea = models.IntegerField()
     usuario_actualiza = models.IntegerField(null=True, blank=True)
     fecha_crea = models.DateTimeField(auto_now_add=True)

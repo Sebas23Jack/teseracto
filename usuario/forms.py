@@ -2,13 +2,12 @@ from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import authenticate
 from .models import Persona
-from django.core.validators import RegexValidator, MinValueValidator, MaxValueValidator
+from django.core.validators import RegexValidator
 from .models import Empleado, Sucursal
 from empresa.models import Localidad
+import random
+import string
 
-from datetime import datetime, timedelta
-from caja.models import Caja
-from django.contrib.auth.models import Group
 
 class LoginForm(AuthenticationForm):
     username = forms.CharField(
@@ -64,28 +63,65 @@ class LoginForm(AuthenticationForm):
         
         return self.cleaned_data
 
+
+def generar_password():
+    minusculas = string.ascii_lowercase
+    mayusculas = string.ascii_uppercase
+    digitos = string.digits
+    especiales = "!@#$%^&*()_+-=?"
+    
+    password = [
+        random.choice(mayusculas),
+        random.choice(minusculas),
+        random.choice(digitos),
+        random.choice(especiales)
+    ]
+    
+    for _ in range(4):
+        password.append(random.choice(minusculas + mayusculas + digitos + especiales))
+    
+    random.shuffle(password)
+    return ''.join(password)
+
 class EmpleadoForm(forms.ModelForm):
     first_name = forms.CharField(
-        max_length=50,
+        max_length=150,
         validators=[
             RegexValidator(
-                regex=r'^[a-zA-Z\s]+$',
+                regex=r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$',
                 message='El nombre solo puede contener letras y espacios.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Juan'}),
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el nombre'}),
         label='Nombre'
     )
     last_name = forms.CharField(
-        max_length=50,
+        max_length=150,
         validators=[
             RegexValidator(
-                regex=r'^[a-zA-Z\s]+$',
+                regex=r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$',
                 message='El apellido solo puede contener letras y espacios.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Pérez'}),
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el apellido'}),
         label='Apellido'
+    )
+    cedula = forms.CharField(
+        max_length=20,
+        required=False,
+        validators=[
+            RegexValidator(
+                regex=r'^\d+$',
+                message='La cédula solo puede contener dígitos.'
+            )
+        ],
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese la cédula'}),
+        label='Cédula'
+    )
+    email = forms.EmailField(
+        required=True,
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com'}),
+        label='Correo electrónico'
     )
     telefono = forms.CharField(
         required=False,
@@ -96,90 +132,74 @@ class EmpleadoForm(forms.ModelForm):
                 message='El teléfono solo puede contener dígitos.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'})
-    )
-    email = forms.EmailField(
-        max_length=75,
-        required=False,
-        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com'})
-    )
-    provincia = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
-        required=True,
-        widget=forms.Select(attrs={'class': 'form-control'}),
-        label='Provincia'
-    )
-    ciudad = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
-        required=True,
-        widget=forms.Select(attrs={'class': 'form-control'}),
-        label='Ciudad'
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'}),
+        label='Teléfono'
     )
     direccion = forms.CharField(
-        max_length=150,
         required=False,
-        widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control', 'placeholder': 'Dirección completa'})
+        widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Dirección completa'}),
+        label='Dirección'
     )
+    
+    provincia = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia'}),
+        label='Provincia'
+    )
+    canton = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),
+        label='Cantón'
+    )
+    parroquia = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),
+        label='Parroquia'
+    )
+    
     sucursal = forms.ModelChoiceField(
         queryset=Sucursal.objects.filter(estado=True),
         required=True,
         widget=forms.Select(attrs={'class': 'form-control'}),
-        help_text='Seleccione la sucursal a la que pertenece el empleado.'
-    )
-    cargo = forms.CharField(
-        max_length=50,
-        required=False,
-        validators=[
-            RegexValidator(
-                regex=r'^[a-zA-Z\s]+$',
-                message='El cargo solo puede contener letras y espacios.'
-            )
-        ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Gerente'})
+        label='Sucursal'
     )
     fecha_ingreso = forms.DateField(
         required=False,
-        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'})
+        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+        label='Fecha de ingreso'
     )
-
-    # Nuevos campos
-    caja = forms.ModelChoiceField(
-        queryset=Caja.objects.filter(estado=True, empleado__isnull=True),  # Solo cajas sin empleado asignado
-        required=False,
-        label='Caja asignada',
-        help_text='Seleccione una caja disponible para asignar a este empleado.'
-    )
-    grupo = forms.ModelChoiceField(
-        queryset=Group.objects.all(),
-        required=False,
-        label='Grupo',
-        help_text='Seleccione el grupo al que pertenecerá el empleado.'
-    )
-
     class Meta:
         model = Empleado
         fields = [
-            'first_name', 'last_name', 'telefono', 'email', 'direccion',
-            'sucursal', 'cargo', 'fecha_ingreso'
+            'first_name', 'last_name', 'cedula', 'email', 'telefono', 'direccion', 'sucursal', 'fecha_ingreso'
         ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if self.instance and self.instance.pk:
-            # Si el empleado ya tiene una caja asignada, mostrarla y permitir cambiarla
-            caja_actual = Caja.objects.filter(empleado=self.instance).first()
-            if caja_actual:
-                self.fields['caja'].initial = caja_actual
-                
-            # Grupo actual
-            grupo_actual = self.instance.groups.first()
-            if grupo_actual:
-                self.fields['grupo'].initial = grupo_actual
-
         if self.instance and self.instance.pk and self.instance.localidad:
-            if self.instance.localidad.padre:
-                self.fields['ciudad'].initial = self.instance.localidad
-                self.fields['provincia'].initial = self.instance.localidad.padre
+            loc = self.instance.localidad
+            if loc.padre:
+                if loc.padre.padre is None:
+                    self.fields['canton'].initial = loc
+                    self.fields['provincia'].initial = loc.padre
+                else:
+                    self.fields['parroquia'].initial = loc
+                    self.fields['canton'].initial = loc.padre
+                    self.fields['provincia'].initial = loc.padre.padre
+            else:
+                self.fields['provincia'].initial = loc
+
+    def clean_cedula(self):
+        cedula = self.cleaned_data.get('cedula')
+        if cedula:
+            if len(cedula) != 10:
+                raise forms.ValidationError('La cédula debe tener exactamente 10 dígitos.')
+            if Empleado.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta cédula ya está registrada.')
+        return cedula
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
@@ -187,53 +207,77 @@ class EmpleadoForm(forms.ModelForm):
             raise forms.ValidationError('El teléfono debe tener exactamente 10 dígitos.')
         return telefono
 
-    def clean_fecha_ingreso(self):
-        fecha = self.cleaned_data.get('fecha_ingreso')
-        if fecha:
-            hoy = datetime.now().date()
-            limite_inferior = hoy - timedelta(days=2)
-            limite_superior = hoy + timedelta(days=30)
-            if fecha < limite_inferior:
-                raise forms.ValidationError(
-                    f'La fecha no puede ser anterior a {limite_inferior.strftime("%d/%m/%Y")}.'
-                )
-            if fecha > limite_superior:
-                raise forms.ValidationError(
-                    f'La fecha no puede ser posterior a {limite_superior.strftime("%d/%m/%Y")}.'
-                )
-        return fecha
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if email and Empleado.objects.filter(email=email).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Este correo electrónico ya está registrado.')
+        return email
 
     def save(self, commit=True):
-        empleado = super().save(commit=False)
-        # Asignar ciudad (localidad)
-        if self.cleaned_data.get('ciudad'):
-            empleado.localidad = self.cleaned_data['ciudad']
+        instance = super().save(commit=False)
+        
+        provincia = self.cleaned_data.get('provincia')
+        canton = self.cleaned_data.get('canton')
+        parroquia = self.cleaned_data.get('parroquia')
+        
+        if parroquia:
+            instance.localidad = parroquia
+        elif canton:
+            instance.localidad = canton
+        elif provincia:
+            instance.localidad = provincia
         else:
-            empleado.localidad = None
-
+            instance.localidad = None
+        
         if commit:
-            empleado.save()
-            # Manejar la asignación de la caja
-            caja_seleccionada = self.cleaned_data.get('caja')
-            caja_anterior = Caja.objects.filter(empleado=empleado).first()
-            
-            # Si se seleccionó una caja diferente a la anterior
-            if caja_seleccionada != caja_anterior:
-                # Desasignar la caja anterior (si existe)
-                if caja_anterior:
-                    caja_anterior.empleado = None
-                    caja_anterior.save()
-                # Asignar la nueva caja (si se seleccionó)
-                if caja_seleccionada:
-                    caja_seleccionada.empleado = empleado
-                    caja_seleccionada.save()
-
-            # Manejar el grupo (un solo grupo)
-            grupo_seleccionado = self.cleaned_data.get('grupo')
-            if grupo_seleccionado:
-                empleado.groups.set([grupo_seleccionado])
-            else:
-                empleado.groups.clear()
-
+            instance.save()
             self.save_m2m()
-        return empleado
+        return instance
+
+from django.contrib.auth.models import Group, Permission
+
+class AsignarRolesForm(forms.Form):
+    groups_selected = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(),
+        label='Roles seleccionados'
+    )
+
+class GrupoForm(forms.ModelForm):
+    name = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Ej: Administradores, Vendedores, Gerentes'
+        }),
+        label='Nombre del grupo'
+    )
+    
+    permissions_selected = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(),
+        label='Permisos seleccionados'
+    )
+
+    class Meta:
+        model = Group
+        fields = ['name', 'permissions_selected']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            perm_ids = list(self.instance.permissions.values_list('id', flat=True))
+            self.fields['permissions_selected'].initial = ','.join(map(str, perm_ids))
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        if commit:
+            instance.save()
+            perm_ids = self.cleaned_data.get('permissions_selected', '')
+            if perm_ids:
+                ids = [int(x) for x in perm_ids.split(',') if x.isdigit()]
+                permissions = Permission.objects.filter(id__in=ids)
+                instance.permissions.set(permissions)
+            else:
+                instance.permissions.clear()
+        return instance

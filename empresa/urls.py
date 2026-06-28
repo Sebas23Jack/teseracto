@@ -16,5 +16,8 @@ urlpatterns = [
     path('configuraciones/editar/<int:pk>/', views.configuracion_edit, name='configuracion_edit'),
     path('configuraciones/toggle-estado/<int:pk>/', views.configuracion_toggle_estado, name='configuracion_toggle_estado'),
     
-    path('empresas/<int:empresa_pk>/configuraciones/', views.asignar_configuraciones, name='asignar_configuraciones'),
+    path('empresas/<int:empresa_pk>/configuraciones/asignar/', views.asignar_configuraciones, name='asignar_configuraciones'),
+    path('empresas/<int:empresa_pk>/configuraciones/asignar/crear', views.asignacion_crear, name='asignacion_crear'),
+    path('empresas/<int:empresa_pk>/configuraciones/asignar/editar/<int:pk>/', views.asignacion_editar, name='asignacion_editar'),
+    path('empresas/<int:empresa_pk>/configuraciones/asignar/toggle_estado/<int:pk>/', views.asignacion_toggle_estado, name='asignacion_toggle_estado'),
 ]

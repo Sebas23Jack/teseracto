@@ -174,7 +174,7 @@
       <button type="submit" class="btn-primary" id="btnGuardar">
         <i class="fas fa-save"></i> Guardar sucursal
       </button>
-      <a href="{% url 'sucursal_list' empresa.pk %}" class="btn-secondary">
+      <a href="{% url 'sucursal_list' empresa_pk=empresa.pk %}" class="btn-secondary">
         <i class="fas fa-arrow-left"></i> Cancelar
       </a>
     </div>
@@ -191,7 +191,6 @@
     const canton = document.getElementById('id_canton');
     const parroquia = document.getElementById('id_parroquia');
 
-    // Filtro jerárquico
     function filtrarOpciones(selectElement, padreId) {
       const padreSelect = document.getElementById(padreId);
       if (!padreSelect) return;
@@ -239,7 +238,6 @@
       filtrarOpciones(parroquia, 'id_canton');
     }
 
-    // Validaciones frontend
     function isValidText(value) {
       return /^[a-zA-Z0-9\s]+$/.test(value);
     }

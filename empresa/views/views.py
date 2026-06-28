@@ -5,7 +5,7 @@ from django.http import JsonResponse
 from django.db import DatabaseError
 from django.contrib import messages
 from empresa.models import Empresa, Sucursal, Configuracion, ConfiguracionEmpresa
-from empresa.forms import EmpresaForm, SucursalForm, ConfiguracionForm ,AsignacionConfiguracionForm
+from empresa.forms import EmpresaForm, SucursalForm, ConfiguracionForm , AsignacionConfiguracionForm
 from auditoria.models import Auditoria
 
 @login_required
@@ -317,56 +317,145 @@ def configuracion_toggle_estado(request, pk):
     messages.success(request, f'Configuración {"activada" if config.estado else "desactivada"} correctamente.')
     return redirect('configuracion_list')
 
+@login_required
+@permission_required('empresa.view_configuracion', raise_exception=True)
+def asignar_configuraciones(request, empresa_pk):
+    empresa = get_object_or_404(Empresa, pk=empresa_pk)
+    asignaciones = ConfiguracionEmpresa.objects.filter(empresa=empresa).select_related('configuracion')
+    
+    return render(request, 'configuracion_empresa_list.html', {
+        'empresa': empresa,
+        'asignaciones': asignaciones,
+        'title': f'Configuraciones asignadas a {empresa.nombre}'
+    })
 
 @login_required
 @permission_required('empresa.change_configuracion', raise_exception=True)
-def asignar_configuraciones(request, empresa_pk):
+def asignacion_crear(request, empresa_pk):
     empresa = get_object_or_404(Empresa, pk=empresa_pk)
     
     if request.method == 'POST':
-        form = AsignacionConfiguracionForm(request.POST, empresa=empresa)
+        form = AsignacionConfiguracionForm(request.POST)
         if form.is_valid():
-            for field_name, value in form.cleaned_data.items():
-                if field_name.startswith('cfg_'):
-                    config_id = int(field_name.split('_')[1])
-                    config = get_object_or_404(Configuracion, pk=config_id)
-                    
-                    delete_key = f'delete_{config_id}'
-                    marcar_eliminar = form.cleaned_data.get(delete_key, False)
-                    
-                    if marcar_eliminar and not value:
-                        ConfiguracionEmpresa.objects.filter(
-                            empresa=empresa,
-                            configuracion=config
-                        ).delete()
-                        continue
-                    
-                    if value:
-                        asignacion, created = ConfiguracionEmpresa.objects.get_or_create(
-                            empresa=empresa,
-                            configuracion=config,
-                            defaults={'valor': value, 'usuario_asigna': request.user.id}
-                        )
-                        if not created:
-                            asignacion.valor = value
-                            asignacion.usuario_asigna = request.user.id
-                            asignacion.save()
-                    else:
-                        ConfiguracionEmpresa.objects.filter(
-                            empresa=empresa,
-                            configuracion=config
-                        ).delete()
+            configuracion = form.cleaned_data['configuracion']
+            valor = form.cleaned_data['valor']
             
-            messages.success(request, f'Configuraciones asignadas a "{empresa.nombre}" correctamente.')
-            return redirect('empresa_list')
+            if ConfiguracionEmpresa.objects.filter(empresa=empresa, configuracion=configuracion).exists():
+                messages.warning(request, f'La configuración "{configuracion.nombre}" ya está asignada a esta empresa.')
+            else:
+                asignacion = ConfiguracionEmpresa.objects.create(
+                    empresa=empresa,
+                    configuracion=configuracion,
+                    valor=valor,
+                    usuario_crea=request.user.id,
+                    usuario_actualiza=request.user.id
+                )
+                Auditoria.objects.create(
+                    tabla_afectada='configuracion_empresa',
+                    operacion='CREATE',
+                    registro_id=asignacion.id,
+                    datos_nuevos={
+                        'empresa_id': empresa.id,
+                        'configuracion_id': configuracion.id,
+                        'valor': valor
+                    },
+                    usuario_crea=request.user.id,
+                    descripcion=f'Asignación de "{configuracion.nombre}" a empresa "{empresa.nombre}" por {request.user.username}'
+                )
+                messages.success(request, f'Configuración "{configuracion.nombre}" asignada correctamente.')
+            return redirect('asignar_configuraciones', empresa_pk=empresa.pk)
     else:
-        form = AsignacionConfiguracionForm(empresa=empresa)
+        form = AsignacionConfiguracionForm()
     
     asignaciones = ConfiguracionEmpresa.objects.filter(empresa=empresa).select_related('configuracion')
-    
     return render(request, 'asignar_configuraciones.html', {
         'form': form,
         'empresa': empresa,
         'asignaciones': asignaciones,
-        'title': f'Asignar Configuraciones - {empresa.nombre}'
+        'editar': None,
+        'title': 'Asignar configuración'
     })
+
+@login_required
+@permission_required('empresa.change_configuracion', raise_exception=True)
+def asignacion_editar(request, empresa_pk, pk):
+    empresa = get_object_or_404(Empresa, pk=empresa_pk)
+    asignacion = get_object_or_404(ConfiguracionEmpresa, pk=pk, empresa=empresa)
+    
+    if request.method == 'POST':
+        form = AsignacionConfiguracionForm(request.POST)
+        if form.is_valid():
+            nueva_config = form.cleaned_data['configuracion']
+            nuevo_valor = form.cleaned_data['valor']
+            
+            duplicado = ConfiguracionEmpresa.objects.filter(
+                empresa=empresa, 
+                configuracion=nueva_config
+            ).exclude(pk=asignacion.pk).exists()
+            
+            if duplicado:
+                messages.warning(request, f'La configuración "{nueva_config.nombre}" ya está asignada a esta empresa.')
+            else:
+                old_data = {
+                    'configuracion_id': asignacion.configuracion.id,
+                    'valor': asignacion.valor
+                }
+                asignacion.configuracion = nueva_config
+                asignacion.valor = nuevo_valor
+                asignacion.usuario_actualiza = request.user.id
+                asignacion.save()
+                
+                Auditoria.objects.create(
+                    tabla_afectada='configuracion_empresa',
+                    operacion='UPDATE',
+                    registro_id=asignacion.id,
+                    datos_anteriores=old_data,
+                    datos_nuevos={
+                        'configuracion_id': nueva_config.id,
+                        'valor': nuevo_valor
+                    },
+                    usuario_actualiza=request.user.id,
+                    descripcion=f'Edición de asignación de "{nueva_config.nombre}" a empresa "{empresa.nombre}" por {request.user.username}'
+                )
+                messages.success(request, 'Asignación actualizada correctamente.')
+            return redirect('asignar_configuraciones', empresa_pk=empresa.pk)
+    else:
+        initial = {
+            'configuracion': asignacion.configuracion,
+            'valor': asignacion.valor
+        }
+        form = AsignacionConfiguracionForm(initial=initial)
+    
+    asignaciones = ConfiguracionEmpresa.objects.filter(empresa=empresa).select_related('configuracion')
+    return render(request, 'asignar_configuraciones.html', {
+        'form': form,
+        'empresa': empresa,
+        'asignaciones': asignaciones,
+        'editar': asignacion,
+        'title': 'Editar asignación'
+    })
+
+@login_required
+@permission_required('empresa.change_configuracion', raise_exception=True)
+def asignacion_toggle_estado(request, empresa_pk, pk):
+    asignacion = get_object_or_404(ConfiguracionEmpresa, pk=pk, empresa__pk=empresa_pk)
+    old_estado = asignacion.estado
+    nuevo_estado = not old_estado
+    asignacion.estado = nuevo_estado
+    asignacion.usuario_actualiza = request.user.id
+    asignacion.save()
+
+    Auditoria.objects.create(
+        tabla_afectada='configuracion_empresa',
+        operacion='UPDATE',
+        registro_id=asignacion.id,
+        datos_anteriores={'estado': old_estado},
+        datos_nuevos={'estado': nuevo_estado},
+        usuario_actualiza=request.user.id,
+        descripcion=f'Cambio de estado de asignación de "{asignacion.configuracion.nombre}" para empresa "{asignacion.empresa.nombre}" de {"activo" if old_estado else "inactivo"} a {"activo" if nuevo_estado else "inactivo"} por {request.user.username}'
+    )
+
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'success': True, 'estado': nuevo_estado})
+
+    return redirect('asignar_configuraciones', empresa_pk=empresa_pk)

@@ -4,6 +4,7 @@ from empresa.models import Empresa, Sucursal,Localidad
 
 class Persona(AbstractUser):
     id = models.AutoField(primary_key=True)
+    cedula = models.CharField(max_length=20, unique=True, blank=True)
     telefono = models.CharField(max_length=10, blank=True)    
     localidad = models.ForeignKey(Localidad, on_delete=models.CASCADE, null=True, blank=True)
     direccion = models.TextField(blank=True)
@@ -78,7 +79,6 @@ class Empleado(Persona):
         blank=True,
         related_name='empleados'
     )
-    cargo = models.CharField(max_length=50, blank=True)
     fecha_ingreso = models.DateField(blank=True, null=True)
 
     class Meta:
@@ -88,4 +88,4 @@ class Empleado(Persona):
         ]
 
     def __str__(self):
-        return f"{self.get_full_name()} - {self.cargo or 'Sin cargo'}"
+        return f"{self.get_full_name()}"

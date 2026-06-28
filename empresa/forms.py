@@ -127,8 +127,6 @@ class EmpresaForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
-
-
 class SucursalForm(forms.ModelForm):
     nombre = forms.CharField(
         max_length=120,
@@ -143,19 +141,19 @@ class SucursalForm(forms.ModelForm):
     provincia = forms.ModelChoiceField(
         queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
         required=True,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia_sucursal'}),
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia'}),  # ← quitado sufijo
         label='Provincia'
     )
     canton = forms.ModelChoiceField(
         queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
         required=True,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton_sucursal'}),
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),  # ← quitado sufijo
         label='Cantón'
     )
     parroquia = forms.ModelChoiceField(
         queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
         required=False,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia_sucursal'}),
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),  # ← quitado sufijo
         label='Parroquia'
     )
     telefono = forms.CharField(
@@ -218,7 +216,6 @@ class SucursalForm(forms.ModelForm):
             self.save_m2m()
         return instance
 
-
 class ConfiguracionForm(forms.ModelForm):
     class Meta:
         model = Configuracion
@@ -230,37 +227,15 @@ class ConfiguracionForm(forms.ModelForm):
             'estado': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
-
-
 class AsignacionConfiguracionForm(forms.Form):
-    def __init__(self, *args, **kwargs):
-        empresa = kwargs.pop('empresa', None)
-        super().__init__(*args, **kwargs)
-        
-        configuraciones = Configuracion.objects.filter(estado=True).order_by('nombre')
-        
-        for cfg in configuraciones:
-            asignacion = ConfiguracionEmpresa.objects.filter(
-                empresa=empresa,
-                configuracion=cfg
-            ).first() if empresa else None
-            
-            valor_inicial = asignacion.valor if asignacion else ''
-            field_name = f'cfg_{cfg.id}'
-            
-            # Campo para valor (texto)
-            self.fields[field_name] = forms.CharField(
-                required=False,
-                initial=valor_inicial,
-                widget=forms.TextInput(attrs={
-                    'class': 'form-control',
-                    'placeholder': f'Valor para {cfg.nombre}',
-                }),
-                label=f'{cfg.nombre} ({cfg.descripcion})'
-            )
-            
-            self.fields[f'delete_{cfg.id}'] = forms.BooleanField(
-                required=False,
-                initial=False,
-                widget=forms.HiddenInput()
-            )
+    configuracion = forms.ModelChoiceField(
+        queryset=Configuracion.objects.filter(estado=True).order_by('nombre'),
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label='Configuración'
+    )
+    valor = forms.CharField(
+        required=True,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el valor'}),
+        label='Valor'
+    )

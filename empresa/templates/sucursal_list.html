@@ -177,9 +177,15 @@
                                 title="Cambiar estado">
                             <i class="fas {% if sucursal.estado %}fa-toggle-off{% else %}fa-toggle-on{% endif %}"></i>
                         </button>
-                        <a href="{% url 'bodega_list' %}?sucursal={{ sucursal.id }}" class="btn-accion btn-bodega" title="Ver bodegas">
-                            <i class="fas fa-warehouse"></i>
-                        </a>
+                        {% if sucursal.estado %}
+                            <a href="{% url 'bodega_list' %}?sucursal={{ sucursal.id }}" class="btn-accion btn-bodega" title="Ver bodegas">
+                                <i class="fas fa-warehouse"></i>
+                            </a>
+                        {% else %}
+                            <span class="btn-accion btn-bodega" style="opacity: 0.5; cursor: not-allowed; background: #94a3b8;" title="Sucursal inactiva">
+                                <i class="fas fa-warehouse"></i>
+                            </span>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}
@@ -223,7 +229,7 @@ $(document).ready(function() {
 $(document).on('click', '.btnCambiarEstado', function() {
     var url = $(this).data('url');
     var nombre = $(this).data('nombre');
-    var estadoActual = $(this).data('estado') === 'true';
+    var estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
     var accion = estadoActual ? 'desactivar' : 'activar';
     
     Swal.fire({

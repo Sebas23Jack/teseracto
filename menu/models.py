@@ -38,7 +38,6 @@ class Menu(models.Model):
         return self.nombre or f"Menú {self.id}"
     
     def get_hijos_visibles(self, user):
-        """Retorna los hijos que el usuario puede ver"""
         if user.is_superuser:
             return self.hijos.filter(estado=True)
         
@@ -50,7 +49,6 @@ class Menu(models.Model):
         ).distinct()
     
     def es_accesible_para(self, user):
-        """Verifica si el usuario tiene acceso a este menú"""
         if user.is_superuser:
             return True
         

@@ -5,13 +5,10 @@ from django.contrib import messages
 from .forms import LoginForm,EmpleadoForm
 from django.db import DatabaseError
 from django.http import JsonResponse
-from .models import Empleado, Persona
+from .models import Empleado
 from auditoria.models import Auditoria
-from django.contrib.auth.hashers import make_password
-import random
-import string
-import re
-from caja.models import Caja
+from .forms import EmpleadoForm, generar_password
+from .utils import enviar_credenciales
 
 def login_view(request):
     
@@ -50,26 +47,11 @@ def logout_view(request):
     messages.info(request, 'Sesión cerrada correctamente.')
     return redirect('login')
 
-
-def generar_username(nombre, apellido):
-    base = f"{nombre.lower()}.{apellido.lower()}"
-    base = re.sub(r'[^a-z0-9.]', '', base)
-    username = base
-    contador = 1
-    while Persona.objects.filter(username=username).exists():
-        username = f"{base}{contador}"
-        contador += 1
-    return username
-
-def generar_password(longitud=10):
-    caracteres = string.ascii_letters + string.digits
-    return ''.join(random.choice(caracteres) for _ in range(longitud))
-
 @login_required
 @permission_required('usuario.view_empleado', raise_exception=True)
 def empleado_list(request):
     try:
-        empleados = Empleado.objects.select_related('sucursal').exclude(id=request.user.id).all()
+        empleados = Empleado.objects.select_related('sucursal', 'localidad').all()
         return render(request, 'empleado_list.html', {'empleados': empleados})
     except DatabaseError:
         messages.error(request, 'Error al cargar los empleados.')
@@ -82,36 +64,34 @@ def empleado_create(request):
         form = EmpleadoForm(request.POST)
         if form.is_valid():
             empleado = form.save(commit=False)
+            username = f"{empleado.first_name.lower()}.{empleado.last_name.lower()}"
+            empleado.username = username
             
-            # Generar username y password
-            nombre = form.cleaned_data['first_name']
-            apellido = form.cleaned_data['last_name']
-            empleado.username = generar_username(nombre, apellido)
             raw_password = generar_password()
-            empleado.password = make_password(raw_password)
+            empleado.set_password(raw_password)
             
-            empleado.is_active = True
             empleado.usuario_crea = request.user.id
             empleado.usuario_actualiza = request.user.id
+            empleado.save()
             
-            # Guardar (incluye caja y grupo)
-            empleado = form.save()  # commit=True
-
-            # Auditoría
+            email_enviado, mensaje = enviar_credenciales(
+                email=empleado.email,
+                nombre_completo=empleado.get_full_name(),
+                username=empleado.username,
+                password=raw_password
+            )
+            
             datos_nuevos = {
                 'first_name': empleado.first_name,
                 'last_name': empleado.last_name,
-                'username': empleado.username,
-                'telefono': empleado.telefono,
+                'cedula': empleado.cedula,
                 'email': empleado.email,
-                'direccion': empleado.direccion,
+                'telefono': empleado.telefono,
                 'sucursal_id': empleado.sucursal_id,
                 'localidad_id': empleado.localidad_id,
-                'cargo': empleado.cargo,
                 'fecha_ingreso': str(empleado.fecha_ingreso) if empleado.fecha_ingreso else None,
                 'estado': empleado.estado,
-                'caja_id': Caja.objects.filter(empleado=empleado).first().id if Caja.objects.filter(empleado=empleado).exists() else None,
-                'grupo_id': empleado.groups.first().id if empleado.groups.exists() else None,
+                'username': empleado.username,
             }
             Auditoria.objects.create(
                 tabla_afectada='empleado',
@@ -122,59 +102,62 @@ def empleado_create(request):
                 usuario_crea=request.user.id,
                 descripcion=f'Creación de empleado "{empleado.get_full_name()}" por {request.user.username}'
             )
-            messages.success(request, f'Empleado creado exitosamente. Usuario: {empleado.username}, Contraseña: {raw_password}')
+            
+            messages.success(request, f'Empleado "{empleado.get_full_name()}" creado exitosamente.')
+            
+            if email_enviado:
+                messages.success(request, f'Credenciales enviadas al correo: {empleado.email}')
+            else:
+                messages.warning(request, f' No se pudo enviar el correo: {mensaje}')
+                messages.info(request, f' Usuario: {empleado.username} | Contraseña: {raw_password}')
+            
+            messages.warning(request, 'Recomendamos cambiar la contraseña en el primer inicio de sesión.')
+            
             return redirect('empleado_list')
     else:
         form = EmpleadoForm()
     
-    return render(request, 'empleado_form.html', {'form': form, 'title': 'Crear Empleado'})
+    return render(request, 'empleado_form.html', {
+        'form': form,
+        'title': 'Crear Empleado',
+        'editing': False
+    })
 
 @login_required
 @permission_required('usuario.change_empleado', raise_exception=True)
 def empleado_edit(request, pk):
     empleado = get_object_or_404(Empleado, pk=pk)
     
-    # Datos antiguos (incluyendo caja y grupo)
-    caja_anterior = Caja.objects.filter(empleado=empleado).first()
-    grupo_anterior = empleado.groups.first()
     old_data = {
         'first_name': empleado.first_name,
         'last_name': empleado.last_name,
-        'telefono': empleado.telefono,
+        'cedula': empleado.cedula,
         'email': empleado.email,
-        'direccion': empleado.direccion,
+        'telefono': empleado.telefono,
         'sucursal_id': empleado.sucursal_id,
         'localidad_id': empleado.localidad_id,
-        'cargo': empleado.cargo,
         'fecha_ingreso': str(empleado.fecha_ingreso) if empleado.fecha_ingreso else None,
         'estado': empleado.estado,
-        'caja_id': caja_anterior.id if caja_anterior else None,
-        'grupo_id': grupo_anterior.id if grupo_anterior else None,
     }
-
+    
     if request.method == 'POST':
         form = EmpleadoForm(request.POST, instance=empleado)
         if form.is_valid():
-            empleado = form.save()  # commit=True, maneja caja y grupo
-
-            # Auditoría
-            caja_nueva = Caja.objects.filter(empleado=empleado).first()
-            grupo_nuevo = empleado.groups.first()
+            empleado = form.save(commit=False)
+            empleado.usuario_actualiza = request.user.id
+            empleado.save()
+            
             new_data = {
                 'first_name': empleado.first_name,
                 'last_name': empleado.last_name,
-                'telefono': empleado.telefono,
+                'cedula': empleado.cedula,
                 'email': empleado.email,
-                'direccion': empleado.direccion,
+                'telefono': empleado.telefono,
                 'sucursal_id': empleado.sucursal_id,
                 'localidad_id': empleado.localidad_id,
-                'cargo': empleado.cargo,
                 'fecha_ingreso': str(empleado.fecha_ingreso) if empleado.fecha_ingreso else None,
-                'estado': empleado.estado,
-                'caja_id': caja_nueva.id if caja_nueva else None,
-                'grupo_id': grupo_nuevo.id if grupo_nuevo else None,
             }
-
+            
             Auditoria.objects.create(
                 tabla_afectada='empleado',
                 operacion='UPDATE',
@@ -184,12 +167,16 @@ def empleado_edit(request, pk):
                 usuario_actualiza=request.user.id,
                 descripcion=f'Edición de empleado "{empleado.get_full_name()}" por {request.user.username}'
             )
-            messages.success(request, 'Empleado actualizado correctamente.')
+            messages.success(request, f'Empleado "{empleado.get_full_name()}" actualizado correctamente.')
             return redirect('empleado_list')
     else:
         form = EmpleadoForm(instance=empleado)
-
-    return render(request, 'empleado_form.html', {'form': form, 'title': 'Editar Empleado'})
+    
+    return render(request, 'empleado_form.html', {
+        'form': form,
+        'title': 'Editar Empleado',
+        'editing': True
+    })
 
 @login_required
 @permission_required('usuario.change_empleado', raise_exception=True)
@@ -200,22 +187,213 @@ def empleado_toggle_estado(request, pk):
     empleado.estado = nuevo_estado
     empleado.usuario_actualiza = request.user.id
     empleado.save()
-
-    datos_anteriores = {'estado': old_estado}
-    datos_nuevos = {'estado': nuevo_estado}
-    descripcion = f'Cambio de estado de empleado "{empleado.get_full_name()}" de {"activo" if old_estado else "inactivo"} a {"activo" if nuevo_estado else "inactivo"} por {request.user.username}'
-
+    
     Auditoria.objects.create(
         tabla_afectada='empleado',
         operacion='UPDATE',
         registro_id=empleado.id,
-        datos_anteriores=datos_anteriores,
-        datos_nuevos=datos_nuevos,
+        datos_anteriores={'estado': old_estado},
+        datos_nuevos={'estado': nuevo_estado},
         usuario_actualiza=request.user.id,
-        descripcion=descripcion
+        descripcion=f'Cambio de estado de empleado "{empleado.get_full_name()}" de {"activo" if old_estado else "inactivo"} a {"activo" if nuevo_estado else "inactivo"} por {request.user.username}'
     )
-
-    if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.method == 'POST':
+    
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({'success': True, 'estado': nuevo_estado})
-
+    
+    messages.success(request, f' Empleado {"activado" if nuevo_estado else "desactivado"} correctamente.')
     return redirect('empleado_list')
+
+@login_required
+@permission_required('usuario.change_empleado', raise_exception=True)
+def empleado_reenviar_credenciales(request, pk):
+    empleado = get_object_or_404(Empleado, pk=pk)
+    
+    if not empleado.email:
+        messages.error(request, 'El empleado no tiene un correo electrónico registrado.')
+        return redirect('empleado_list')
+    
+    new_password = generar_password()
+    empleado.set_password(new_password)
+    empleado.usuario_actualiza = request.user.id
+    empleado.save()
+    
+    email_enviado, mensaje = enviar_credenciales(
+        email=empleado.email,
+        nombre_completo=empleado.get_full_name(),
+        username=empleado.username,
+        password=new_password
+    )
+    
+    if email_enviado:
+        messages.success(request, f'Nuevas credenciales enviadas al correo: {empleado.email}')
+    else:
+        messages.error(request, f' Error al enviar correo: {mensaje}')
+        messages.info(request, f' Usuario: {empleado.username} |  Nueva contraseña: {new_password}')
+    
+    return redirect('empleado_list')
+
+
+from django.contrib.auth.models import Group, Permission
+from .forms import GrupoForm
+
+@login_required
+@permission_required('auth.view_group', raise_exception=True)
+def grupo_list(request):
+    try:
+        grupos = Group.objects.all().order_by('name')
+        return render(request, 'grupo_list.html', {'grupos': grupos})
+    except DatabaseError:
+        messages.error(request, 'Error al cargar los grupos.')
+        return render(request, 'grupo_list.html', {'grupos': []})
+
+@login_required
+@permission_required('auth.add_group', raise_exception=True)
+def grupo_create(request):
+    if request.method == 'POST':
+        form = GrupoForm(request.POST)
+        if form.is_valid():
+            grupo = form.save()
+            
+            permissions = form.cleaned_data.get('permissions')
+            if permissions:
+                grupo.permissions.set(permissions)
+            
+            # Auditoría
+            Auditoria.objects.create(
+                tabla_afectada='auth_group',
+                operacion='CREATE',
+                registro_id=grupo.id,
+                datos_nuevos={
+                    'name': grupo.name,
+                    'permissions': list(grupo.permissions.values_list('codename', flat=True))
+                },
+                usuario_crea=request.user.id,
+                descripcion=f'Creación de grupo "{grupo.name}" por {request.user.username}'
+            )
+            
+            messages.success(request, f' Grupo "{grupo.name}" creado exitosamente.')
+            return redirect('grupo_list')
+    else:
+        form = GrupoForm()
+    
+    return render(request, 'grupo_form.html', {
+        'form': form,
+        'title': 'Crear Grupo',
+        'editing': False
+    })
+
+@login_required
+@permission_required('auth.change_group', raise_exception=True)
+def grupo_edit(request, pk):
+    grupo = get_object_or_404(Group, pk=pk)
+    
+    old_data = {
+        'name': grupo.name,
+        'permissions': list(grupo.permissions.values_list('codename', flat=True))
+    }
+    
+    if request.method == 'POST':
+        form = GrupoForm(request.POST, instance=grupo)
+        if form.is_valid():
+            grupo = form.save()
+            
+            permissions = form.cleaned_data.get('permissions')
+            if permissions:
+                grupo.permissions.set(permissions)
+            else:
+                grupo.permissions.clear()
+            
+            new_data = {
+                'name': grupo.name,
+                'permissions': list(grupo.permissions.values_list('codename', flat=True))
+            }
+            Auditoria.objects.create(
+                tabla_afectada='auth_group',
+                operacion='UPDATE',
+                registro_id=grupo.id,
+                datos_anteriores=old_data,
+                datos_nuevos=new_data,
+                usuario_actualiza=request.user.id,
+                descripcion=f'Edición de grupo "{grupo.name}" por {request.user.username}'
+            )
+            
+            messages.success(request, f' Grupo "{grupo.name}" actualizado correctamente.')
+            return redirect('grupo_list')
+    else:
+        form = GrupoForm(instance=grupo)
+    
+    return render(request, 'grupo_form.html', {
+        'form': form,
+        'title': 'Editar Grupo',
+        'editing': True
+    })
+
+
+from django.http import JsonResponse
+from django.contrib.auth.models import Permission
+
+@login_required
+@permission_required('auth.view_group', raise_exception=True)
+def get_all_permissions(request):
+    permissions = Permission.objects.select_related('content_type').order_by(
+        'content_type__app_label', 'content_type__model', 'codename'
+    )
+    
+    data = []
+    for perm in permissions:
+        data.append({
+            'id': perm.id,
+            'name': perm.name,
+            'codename': perm.codename,
+            'app_label': perm.content_type.app_label,
+            'model': perm.content_type.model,
+        })
+    
+    return JsonResponse({'success': True, 'permissions': data})
+
+from .forms import AsignarRolesForm
+
+@login_required
+@permission_required('usuario.change_empleado', raise_exception=True)
+def empleado_asignar_roles(request, pk):
+    empleado = get_object_or_404(Empleado, pk=pk)
+    
+    current_groups = empleado.groups.all()
+    current_group_ids = list(current_groups.values_list('id', flat=True))
+    
+    if request.method == 'POST':
+        form = AsignarRolesForm(request.POST)
+        if form.is_valid():
+            group_ids = form.cleaned_data.get('groups_selected', '')
+            if group_ids:
+                ids = [int(x) for x in group_ids.split(',') if x.isdigit()]
+                groups = Group.objects.filter(id__in=ids)
+                empleado.groups.set(groups)
+            else:
+                empleado.groups.clear()
+            
+            Auditoria.objects.create(
+                tabla_afectada='empleado_groups',
+                operacion='UPDATE',
+                registro_id=empleado.id,
+                datos_anteriores={'groups': current_group_ids},
+                datos_nuevos={'groups': list(empleado.groups.values_list('id', flat=True))},
+                usuario_actualiza=request.user.id,
+                descripcion=f'Asignación de roles a empleado "{empleado.get_full_name()}" por {request.user.username}'
+            )
+            
+            messages.success(request, f'✅ Roles asignados correctamente a "{empleado.get_full_name()}".')
+            return redirect('empleado_list')
+    else:
+        form = AsignarRolesForm(initial={'groups_selected': ','.join(map(str, current_group_ids))})
+    
+    all_groups = list(Group.objects.all().order_by('name').values('id', 'name'))
+    
+    return render(request, 'empleado_asignar_roles.html', {
+        'form': form,
+        'empleado': empleado,
+        'all_groups': all_groups,
+        'current_group_ids': current_group_ids,
+        'title': f'Asignar roles a {empleado.get_full_name()}'
+    })

@@ -216,7 +216,8 @@ $(document).ready(function() {
 $(document).on('click', '.btnCambiarEstado', function() {
     var url = $(this).data('url');
     var nombre = $(this).data('nombre');
-    var estadoActual = $(this).data('estado') === 'true';
+    
+    var estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
     var accion = estadoActual ? 'desactivar' : 'activar';
     Swal.fire({
         title: `${accion === 'activar' ? 'Activar' : 'Desactivar'} configuración`,

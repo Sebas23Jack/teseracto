@@ -48,6 +48,13 @@
             text-align: center;
         }
     }
+    .btn-accion-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background: #94a3b8 !important;
+        color: white !important;
+        pointer-events: none;
+    }
 </style>
 {% endblock %}
 
@@ -95,10 +102,24 @@
                         <button class="btn-accion btn-estado btnCambiarEstado" data-id="{{ emp.id }}" data-nombre="{{ emp.nombre }}" data-estado="{{ emp.estado|yesno:'true,false' }}">
                             <i class="fas {% if emp.estado %}fa-toggle-off{% else %}fa-toggle-on{% endif %}"></i>
                         </button>
-                        <a href="{% url 'sucursal_list' emp.id %}" class="btn-accion btn-sucursales"><i class="fas fa-store"></i></a>
-                        <a href="{% url 'asignar_configuraciones' empresa_pk=emp.id %}" class="btn-accion btn-config" title="Asignar configuraciones">
-                            <i class="fas fa-cog"></i>
-                        </a>
+                        {% if emp.estado %}
+                            <a href="{% url 'sucursal_list' empresa_pk=emp.id %}" class="btn-accion btn-sucursales" title="Ver sucursales">
+                                <i class="fas fa-store"></i>
+                            </a>
+                        {% else %}
+                            <span class="btn-accion btn-sucursales btn-accion-disabled" title="Empresa inactiva">
+                                <i class="fas fa-store"></i>
+                            </span>
+                        {% endif %}
+                        {% if emp.estado %}
+                            <a href="{% url 'asignar_configuraciones' empresa_pk=emp.id %}" class="btn-accion btn-config" title="Ver configuraciones asignadas">
+                                <i class="fas fa-cogs"></i>
+                            </a>
+                        {% else %}
+                            <span class="btn-accion btn-config btn-accion-disabled" title="Empresa inactiva">
+                                <i class="fas fa-cogs"></i>
+                            </span>
+                        {% endif %}
                     </td>
                 </tr>
                 {% endfor %}

@@ -55,6 +55,10 @@
     resize: vertical;
     min-height: 80px;
   }
+  .form-check-input {
+    width: auto !important;
+    margin-right: 0.5rem;
+  }
   .btn-primary {
     background: #1a7fe8;
     border: none;
@@ -109,6 +113,12 @@
     margin-top: 4px;
     display: block;
   }
+  .date-help {
+    color: #64748b;
+    font-size: 0.75rem;
+    margin-top: 4px;
+    display: block;
+  }
   @media (max-width: 768px) {
     .form-card {
       margin: 1rem;
@@ -130,47 +140,50 @@
     <i class="fas fa-user-plus" style="color:#1a7fe8;"></i> {{ title }}
   </div>
   <div class="form-subtitle">
-    Complete los datos del empleado. Los campos marcados con * son obligatorios.<br>
-    <small>El nombre de usuario y contraseña se generarán automáticamente.</small>
+    Complete los datos del empleado. Los campos con * son obligatorios.<br>
+    <small>El usuario y contraseña se generarán automáticamente y se enviarán al correo.</small>
   </div>
 
   <form method="post" id="empleadoForm">
     {% csrf_token %}
     
     {% for field in form %}
-      <!-- Ocultar fecha_ingreso en modo edición -->
-      {% if editing and field.name == 'fecha_ingreso' %}
-        <!-- No renderizar -->
-      {% else %}
-        <div class="form-group">
-          {{ field.label_tag }}
-          {% if field.name == 'ciudad' %}
-            <!-- Select de ciudad con data-padre para filtro -->
-            <select name="ciudad" id="{{ field.id_for_label }}" class="form-control">
-              <option value="">---------</option>
-              {% for ciudad in field.field.queryset %}
-                <option value="{{ ciudad.pk }}" 
-                        data-padre="{{ ciudad.padre_id|default:'' }}"
-                        {% if ciudad.pk == field.value %}selected{% endif %}>
-                  {{ ciudad.nombre }}
-                </option>
-              {% endfor %}
-            </select>
-          {% else %}
-            {{ field }}
-          {% endif %}
-          {% if field.errors %}
-            <ul class="errorlist">
-              {% for error in field.errors %}
-                <li>{{ error }}</li>
-              {% endfor %}
-            </ul>
-          {% endif %}
-          {% if field.help_text %}
-            <small class="help-text">{{ field.help_text }}</small>
-          {% endif %}
-        </div>
-      {% endif %}
+      <div class="form-group">
+        {{ field.label_tag }}
+        
+        {% if field.name == 'provincia' or field.name == 'canton' or field.name == 'parroquia' %}
+          <select name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control" 
+                  {% if field.name == 'canton' %}data-padre="id_provincia"{% endif %}
+                  {% if field.name == 'parroquia' %}data-padre="id_canton"{% endif %}>
+            <option value="">---------</option>
+            {% for choice in field.field.queryset %}
+              <option value="{{ choice.pk }}" 
+                      {% if choice.pk == field.value %}selected{% endif %}
+                      data-padre="{{ choice.padre_id|default:'' }}">
+                {{ choice.nombre }}
+              </option>
+            {% endfor %}
+          </select>
+        {% else %}
+          {{ field }}
+        {% endif %}
+        
+        {% if field.errors %}
+          <ul class="errorlist">
+            {% for error in field.errors %}
+              <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {% if field.help_text %}
+          <small class="help-text">{{ field.help_text }}</small>
+        {% endif %}
+        {% if field.name == 'fecha_ingreso' %}
+          <small class="date-help">
+            La fecha debe estar dentro de los últimos 5 días hábiles
+          </small>
+        {% endif %}
+      </div>
     {% endfor %}
     
     <div class="form-actions">
@@ -190,20 +203,23 @@
 <script>
   document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('empleadoForm');
-    const provinciaSelect = document.querySelector('[name="provincia"]');
-    const ciudadSelect = document.querySelector('[name="ciudad"]');
+    const provincia = document.getElementById('id_provincia');
+    const canton = document.getElementById('id_canton');
+    const parroquia = document.getElementById('id_parroquia');
 
-    function filtrarCiudades() {
-      const provinciaId = provinciaSelect.value;
-      const options = ciudadSelect.querySelectorAll('option');
+    function filtrarOpciones(selectElement, padreId) {
+      const padreSelect = document.getElementById(padreId);
+      if (!padreSelect) return;
+      const padreValue = padreSelect.value;
+      const options = selectElement.querySelectorAll('option');
       let visibleCount = 0;
       options.forEach(opt => {
         if (opt.value === '') {
           opt.style.display = '';
           return;
         }
-        const padreId = opt.getAttribute('data-padre');
-        if (!provinciaId || padreId === provinciaId) {
+        const padre = opt.getAttribute('data-padre');
+        if (!padreValue || padre === padreValue) {
           opt.style.display = '';
           visibleCount++;
         } else {
@@ -211,44 +227,129 @@
         }
       });
       if (visibleCount === 0) {
-        ciudadSelect.value = '';
+        selectElement.value = '';
       } else {
-        const selectedOption = ciudadSelect.options[ciudadSelect.selectedIndex];
+        const selectedOption = selectElement.options[selectElement.selectedIndex];
         if (selectedOption && selectedOption.value !== '' && selectedOption.style.display === 'none') {
-          ciudadSelect.value = '';
+          selectElement.value = '';
         }
       }
     }
 
-    if (provinciaSelect) {
-      provinciaSelect.addEventListener('change', filtrarCiudades);
-      filtrarCiudades();
+    if (provincia && canton) {
+      provincia.addEventListener('change', function() {
+        filtrarOpciones(canton, 'id_provincia');
+        if (parroquia) {
+          parroquia.value = '';
+          filtrarOpciones(parroquia, 'id_canton');
+        }
+      });
+      filtrarOpciones(canton, 'id_provincia');
+    }
+
+    if (canton && parroquia) {
+      canton.addEventListener('change', function() {
+        filtrarOpciones(parroquia, 'id_canton');
+      });
+      filtrarOpciones(parroquia, 'id_canton');
     }
 
     function isValidName(value) {
-      return /^[a-zA-Z\s]+$/.test(value);
+      return /^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(value);
     }
     function isValidPhone(value) {
       return /^\d+$/.test(value);
+    }
+    function isValidEmail(value) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }
+
+    function getBusinessDays(offset) {
+      const today = new Date();
+      let result = new Date(today);
+      let daysAdded = 0;
+      const direction = offset >= 0 ? 1 : -1;
+      
+      while (daysAdded < Math.abs(offset)) {
+        result.setDate(result.getDate() + direction);
+        const dayOfWeek = result.getDay();
+        if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+          daysAdded++;
+        }
+      }
+      return result;
+    }
+
+    function isValidFechaIngreso(dateString) {
+      if (!dateString) return true;
+      
+      const selectedDate = new Date(dateString);
+      const today = new Date();
+      
+      today.setHours(0, 0, 0, 0);
+      selectedDate.setHours(0, 0, 0, 0);
+      
+      const minDate = getBusinessDays(-5);
+      minDate.setHours(0, 0, 0, 0);
+      
+      const maxDate = getBusinessDays(5);
+      maxDate.setHours(0, 0, 0, 0);
+      
+      if (selectedDate < minDate || selectedDate > maxDate) {
+        return {
+          valid: false,
+          minDate: minDate,
+          maxDate: maxDate
+        };
+      }
+      
+      return { valid: true };
     }
 
     form.addEventListener('submit', function(e) {
       e.preventDefault();
       
-      const firstName = document.querySelector('[name="first_name"]').value.trim();
-      const lastName = document.querySelector('[name="last_name"]').value.trim();
+      const nombre = document.querySelector('[name="first_name"]').value.trim();
+      const apellido = document.querySelector('[name="last_name"]').value.trim();
+      const email = document.querySelector('[name="email"]').value.trim();
       const telefono = document.querySelector('[name="telefono"]').value.trim();
+      const cedula = document.querySelector('[name="cedula"]') ? document.querySelector('[name="cedula"]').value.trim() : '';
       const sucursal = document.querySelector('[name="sucursal"]').value;
-      const cargo = document.querySelector('[name="cargo"]') ? document.querySelector('[name="cargo"]').value.trim() : '';
-      const provincia = provinciaSelect ? provinciaSelect.value : '';
-      const ciudad = ciudadSelect ? ciudadSelect.value : '';
-      
-      if (!firstName || !lastName) {
-        Swal.fire('Error', 'El nombre y apellido son obligatorios.', 'error');
+      const provinciaVal = provincia ? provincia.value : '';
+      const cantonVal = canton ? canton.value : '';
+      const direccion = document.querySelector('[name="direccion"]') ? document.querySelector('[name="direccion"]').value.trim() : '';
+      const fechaIngreso = document.querySelector('[name="fecha_ingreso"]') ? document.querySelector('[name="fecha_ingreso"]').value : '';
+
+      if (!nombre) {
+        Swal.fire('Error', 'El nombre es obligatorio.', 'error');
         return;
       }
-      if (!isValidName(firstName) || !isValidName(lastName)) {
-        Swal.fire('Error', 'Nombre y apellido solo pueden contener letras y espacios.', 'error');
+      if (!isValidName(nombre)) {
+        Swal.fire('Error', 'El nombre solo puede contener letras y espacios.', 'error');
+        return;
+      }
+      if (!apellido) {
+        Swal.fire('Error', 'El apellido es obligatorio.', 'error');
+        return;
+      }
+      if (!isValidName(apellido)) {
+        Swal.fire('Error', 'El apellido solo puede contener letras y espacios.', 'error');
+        return;
+      }
+      if (!email) {
+        Swal.fire('Error', 'El correo electrónico es obligatorio.', 'error');
+        return;
+      }
+      if (!isValidEmail(email)) {
+        Swal.fire('Error', 'Ingrese un correo electrónico válido.', 'error');
+        return;
+      }
+      if (cedula && !isValidPhone(cedula)) {
+        Swal.fire('Error', 'La cédula solo puede contener dígitos.', 'error');
+        return;
+      }
+      if (cedula && cedula.length !== 10) {
+        Swal.fire('Error', 'La cédula debe tener exactamente 10 dígitos.', 'error');
         return;
       }
       if (telefono && !isValidPhone(telefono)) {
@@ -263,22 +364,43 @@
         Swal.fire('Error', 'Debe seleccionar una sucursal.', 'error');
         return;
       }
-      if (cargo && !isValidName(cargo)) {
-        Swal.fire('Error', 'El cargo solo puede contener letras y espacios.', 'error');
+      if (direccion && direccion.length > 200) {
+        Swal.fire('Error', 'La dirección no puede exceder 200 caracteres.', 'error');
         return;
       }
-      if (!provincia) {
-        Swal.fire('Error', 'Debe seleccionar una provincia.', 'error');
-        return;
-      }
-      if (!ciudad) {
-        Swal.fire('Error', 'Debe seleccionar una ciudad.', 'error');
-        return;
+
+      // ========== VALIDACIÓN DE FECHA DE INGRESO ==========
+      if (fechaIngreso) {
+        const fechaValida = isValidFechaIngreso(fechaIngreso);
+        if (!fechaValida.valid) {
+          const minDateFormatted = fechaValida.minDate.toLocaleDateString('es-EC', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          });
+          const maxDateFormatted = fechaValida.maxDate.toLocaleDateString('es-EC', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+          });
+          Swal.fire({
+            icon: 'error',
+            title: 'Fecha de ingreso no válida',
+            html: `La fecha debe estar dentro de los últimos 5 días hábiles.<br><br>
+                   <strong>Rango permitido:</strong><br>
+                   Desde: <strong>${minDateFormatted}</strong><br>
+                   Hasta: <strong>${maxDateFormatted}</strong><br><br>
+                   <small style="color:#64748b;">Los fines de semana no se cuentan como días hábiles.</small>`,
+            confirmButtonColor: '#dc2626',
+            confirmButtonText: 'Entendido'
+          });
+          return;
+        }
       }
       
       Swal.fire({
         title: '¿Guardar empleado?',
-        text: 'Verifique que los datos sean correctos. El nombre de usuario y contraseña se generarán automáticamente.',
+        text: 'Se generarán usuario y contraseña automáticamente.',
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#1a7fe8',
