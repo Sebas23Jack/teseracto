@@ -239,3 +239,21 @@ class AsignacionConfiguracionForm(forms.Form):
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el valor'}),
         label='Valor'
     )
+
+from caja.models import Caja
+
+class AsignarCajaSucursalForm(forms.Form):
+    caja = forms.ModelChoiceField(
+        queryset=Caja.objects.filter(sucursal_codigo__isnull=True, estado=True),
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label='Seleccione una caja disponible'
+    )
+
+    def __init__(self, *args, **kwargs):
+        sucursal_codigo = kwargs.pop('sucursal_codigo', None)
+        super().__init__(*args, **kwargs)
+        if sucursal_codigo:
+            self.fields['caja'].queryset = Caja.objects.filter(
+                sucursal_codigo__isnull=True, estado=True
+            )

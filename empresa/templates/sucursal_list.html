@@ -118,6 +118,7 @@
             text-align: center;
         }
     }
+    .btn-caja { background: #ec4899; color: white; }
 </style>
 {% endblock %}
 
@@ -171,15 +172,17 @@
                         </a>
                         <button class="btn-accion btn-estado btnCambiarEstado" 
                                 data-url="{% url 'sucursal_toggle_estado' empresa.pk sucursal.id %}"
-                                data-id="{{ sucursal.id }}" 
-                                data-nombre="{{ sucursal.nombre }}" 
-                                data-estado="{{ sucursal.estado|yesno:'true,false' }}" 
+                                data-nombre="{{ sucursal.nombre }}"
+                                data-estado="{{ sucursal.estado|yesno:'true,false' }}"
                                 title="Cambiar estado">
-                            <i class="fas {% if sucursal.estado %}fa-toggle-off{% else %}fa-toggle-on{% endif %}"></i>
+                            <i class="fas {% if sucursal.estado %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i>
                         </button>
                         {% if sucursal.estado %}
                             <a href="{% url 'bodega_list' %}?sucursal={{ sucursal.id }}" class="btn-accion btn-bodega" title="Ver bodegas">
                                 <i class="fas fa-warehouse"></i>
+                            </a>
+                            <a href="{% url 'caja_list_sucursal' sucursal_codigo=sucursal.id %}" class="btn-accion btn-caja" title="Ver cajas de esta sucursal">
+                                <i class="fas fa-cash-register"></i>
                             </a>
                         {% else %}
                             <span class="btn-accion btn-bodega" style="opacity: 0.5; cursor: not-allowed; background: #94a3b8;" title="Sucursal inactiva">
@@ -196,11 +199,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
 <script>
 $(document).ready(function() {
     var table = $('#tablaSucursales').DataTable({
@@ -226,30 +224,5 @@ $(document).ready(function() {
     });
 });
 
-$(document).on('click', '.btnCambiarEstado', function() {
-    var url = $(this).data('url');
-    var nombre = $(this).data('nombre');
-    var estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
-    var accion = estadoActual ? 'desactivar' : 'activar';
-    
-    Swal.fire({
-        title: `${accion === 'activar' ? 'Activar' : 'Desactivar'} sucursal`,
-        html: `¿Estás seguro de <strong>${accion}</strong> la sucursal <br><strong>${nombre}</strong>?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: estadoActual ? '#ef4444' : '#10b981',
-        confirmButtonText: `Sí, ${accion}`,
-        cancelButtonText: 'Cancelar'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire({
-                title: `${accion === 'activar' ? 'Activando' : 'Desactivando'}...`,
-                allowOutsideClick: false,
-                didOpen: () => Swal.showLoading()
-            });
-            window.location.href = url;
-        }
-    });
-});
 </script>
 {% endblock %}

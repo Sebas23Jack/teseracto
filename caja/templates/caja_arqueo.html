@@ -19,9 +19,6 @@
 <div class="form-card">
     <h2><i class="fas fa-check-double"></i> {{ title }}</h2>
     <br>
-    <div class="info-box">
-        <p><strong>Efectivo actual:</strong> $ {{ caja.efectivo|floatformat:2 }}</p>
-    </div>
     <p>Ingrese el monto en efectivo para realizar el arqueo.</p>
     <form method="post">
         {% csrf_token %}

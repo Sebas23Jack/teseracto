@@ -28,6 +28,8 @@ class Caja(models.Model):
     empleado = models.ForeignKey(Empleado,on_delete=models.SET_NULL, null=True, blank=True)
 
     nombre = models.CharField(max_length=100)
+    
+    sucursal_codigo = models.IntegerField(null=True, blank=True)
 
     efectivo = models.DecimalField(
         max_digits=12,

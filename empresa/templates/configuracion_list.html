@@ -213,26 +213,5 @@ $(document).ready(function() {
     });
 });
 
-$(document).on('click', '.btnCambiarEstado', function() {
-    var url = $(this).data('url');
-    var nombre = $(this).data('nombre');
-    
-    var estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
-    var accion = estadoActual ? 'desactivar' : 'activar';
-    Swal.fire({
-        title: `${accion === 'activar' ? 'Activar' : 'Desactivar'} configuración`,
-        html: `¿Estás seguro de <strong>${accion}</strong> la configuración <br><strong>${nombre}</strong>?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: estadoActual ? '#ef4444' : '#10b981',
-        confirmButtonText: `Sí, ${accion}`,
-        cancelButtonText: 'Cancelar'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire({ title: `${accion === 'activar' ? 'Activando' : 'Desactivando'}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            window.location.href = url;
-        }
-    });
-});
 </script>
 {% endblock %}

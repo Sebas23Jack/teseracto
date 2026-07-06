@@ -100,13 +100,16 @@
                                 <a href="{% url 'caja_arqueo' c.id %}" class="btn-accion btn-arqueo" title="Realizar arqueo"><i class="fas fa-check-double"></i></a>
                                 <a href="{% url 'caja_cerrar' c.id %}" class="btn-accion btn-cerrar" title="Cerrar caja"><i class="fas fa-door-closed"></i></a>
                                 <a href="{% url 'caja_movimiento' c.id %}" class="btn-accion btn-movimiento" title="Realizar movimiento"><i class="fas fa-exchange-alt"></i></a>
+                                
                             {% else %}
                                 <a href="{% url 'caja_abrir' c.id %}" class="btn-accion btn-abrir" title="Abrir caja"><i class="fas fa-door-open"></i></a>
+                                <button class="btn-accion btn-desactivar btnDesactivarCaja" data-url="{% url 'caja_desactivar' c.id %}" data-nombre="{{ c.nombre }}" title="Desactivar"><i class="fas fa-toggle-off"></i></button>
                                 <span class="btn-accion btn-arqueo btn-accion-disabled" title="La caja debe estar abierta para arqueo"><i class="fas fa-check-double"></i></span>
                                 <span class="btn-accion btn-cerrar btn-accion-disabled" title="Ya está cerrada"><i class="fas fa-door-closed"></i></span>
                                 <span class="btn-accion btn-movimiento btn-accion-disabled" title="Caja cerrada"><i class="fas fa-exchange-alt"></i></span>
+                                
                             {% endif %}
-                            <button class="btn-accion btn-desactivar btnDesactivarCaja" data-url="{% url 'caja_desactivar' c.id %}" data-nombre="{{ c.nombre }}" title="Desactivar"><i class="fas fa-toggle-off"></i></button>
+                            
                         {% else %}
                             <span class="btn-accion btn-abrir btn-accion-disabled" title="Inactiva"><i class="fas fa-door-open"></i></span>
                             <span class="btn-accion btn-arqueo btn-accion-disabled" title="Inactiva"><i class="fas fa-check-double"></i></span>
@@ -130,10 +133,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 $(document).ready(function() {
     if ($.fn.DataTable.isDataTable('#tablaCajas')) {
@@ -157,23 +156,5 @@ $(document).ready(function() {
     });
 });
 
-$(document).on('click', '.btnDesactivarCaja', function() {
-    var url = $(this).data('url');
-    var nombre = $(this).data('nombre');
-    Swal.fire({
-        title: '¿Desactivar caja?',
-        html: `¿Estás seguro de desactivar la caja <strong>${nombre}</strong>?<br><small>La caja debe estar cerrada para desactivarla.</small>`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#64748b',
-        confirmButtonText: 'Sí, desactivar',
-        cancelButtonText: 'Cancelar'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire({ title: 'Procesando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            window.location.href = url;
-        }
-    });
-});
 </script>
 {% endblock %}

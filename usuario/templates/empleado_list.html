@@ -138,10 +138,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 $(document).ready(function() {
     if ($.fn.DataTable.isDataTable('#tablaEmpleados')) {
@@ -165,44 +161,5 @@ $(document).ready(function() {
     });
 });
 
-$(document).on('click', '.btnCambiarEstado', function() {
-    var url = $(this).data('url');
-    var nombre = $(this).data('nombre');
-    var estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
-    var accion = estadoActual ? 'desactivar' : 'activar';
-    Swal.fire({
-        title: `${accion === 'activar' ? 'Activar' : 'Desactivar'} empleado`,
-        html: `¿Estás seguro de <strong>${accion}</strong> al empleado <br><strong>${nombre}</strong>?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: estadoActual ? '#ef4444' : '#10b981',
-        confirmButtonText: `Sí, ${accion}`,
-        cancelButtonText: 'Cancelar'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire({ title: `${accion === 'activar' ? 'Activando' : 'Desactivando'}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            window.location.href = url;
-        }
-    });
-});
-
-$(document).on('click', '.btnReenviarCredenciales', function() {
-    var url = $(this).data('url');
-    var nombre = $(this).data('nombre');
-    Swal.fire({
-        title: '¿Reenviar credenciales?',
-        html: `Se generará una nueva contraseña y se enviará al correo de <strong>${nombre}</strong>.`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#10b981',
-        confirmButtonText: 'Sí, reenviar',
-        cancelButtonText: 'Cancelar'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire({ title: 'Enviando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            window.location.href = url;
-        }
-    });
-});
 </script>
 {% endblock %}

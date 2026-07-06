@@ -62,6 +62,32 @@ def caja_edit(request, pk):
         form = CajaEditForm(instance=caja)
     return render(request, 'caja_form.html', {'form': form, 'title': 'Editar Caja', 'caja': caja})
 
+
+@login_required
+@permission_required('caja.change_caja', raise_exception=True)
+def caja_desactivar(request, pk):
+    caja = get_object_or_404(Caja, pk=pk)
+    if caja.estado_caja:
+        messages.error(request, ' No se puede desactivar una caja abierta. Ciérrela primero.')
+        return redirect('caja_list')
+
+    caja.estado = not caja.estado
+    caja.usuario_actualiza = request.user.id
+    caja.save()
+
+    estado_texto = 'activada' if caja.estado else 'desactivada'
+    Auditoria.objects.create(
+        tabla_afectada='caja',
+        operacion='UPDATE',
+        registro_id=caja.id,
+        datos_nuevos={'estado': caja.estado},
+        usuario_actualiza=request.user.id,
+        descripcion=f'Caja "{caja.nombre}" {estado_texto} por {request.user.username}'
+    )
+
+    messages.success(request, f' Caja "{caja.nombre}" {estado_texto} correctamente.')
+    return redirect('caja_list')
+    
 from usuario.models import Persona
 
 @login_required
@@ -248,30 +274,6 @@ def caja_cerrar(request, pk):
     }
     return render(request, 'caja_cerrar.html', context)
 
-@login_required
-@permission_required('caja.change_caja', raise_exception=True)
-def caja_desactivar(request, pk):
-    caja = get_object_or_404(Caja, pk=pk)
-    if caja.estado_caja:
-        messages.error(request, ' No se puede desactivar una caja abierta. Ciérrela primero.')
-        return redirect('caja_list')
-
-    caja.estado = not caja.estado
-    caja.usuario_actualiza = request.user.id
-    caja.save()
-
-    estado_texto = 'activada' if caja.estado else 'desactivada'
-    Auditoria.objects.create(
-        tabla_afectada='caja',
-        operacion='UPDATE',
-        registro_id=caja.id,
-        datos_nuevos={'estado': caja.estado},
-        usuario_actualiza=request.user.id,
-        descripcion=f'Caja "{caja.nombre}" {estado_texto} por {request.user.username}'
-    )
-
-    messages.success(request, f' Caja "{caja.nombre}" {estado_texto} correctamente.')
-    return redirect('caja_list')
 
 
 @login_required

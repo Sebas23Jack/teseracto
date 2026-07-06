@@ -20,4 +20,8 @@ urlpatterns = [
     path('empresas/<int:empresa_pk>/configuraciones/asignar/crear', views.asignacion_crear, name='asignacion_crear'),
     path('empresas/<int:empresa_pk>/configuraciones/asignar/editar/<int:pk>/', views.asignacion_editar, name='asignacion_editar'),
     path('empresas/<int:empresa_pk>/configuraciones/asignar/toggle_estado/<int:pk>/', views.asignacion_toggle_estado, name='asignacion_toggle_estado'),
+
+    path('sucursales/<int:sucursal_codigo>/cajas/', views.caja_list_sucursal, name='caja_list_sucursal'),
+    path('sucursales/<int:sucursal_codigo>/cajas/asignar/', views.caja_asignar_sucursal, name='caja_asignar_sucursal'),
+    path('sucursales/<int:sucursal_codigo>/cajas/quitar/<int:caja_id>/', views.caja_quitar_sucursal, name='caja_quitar_sucursal'),
 ]

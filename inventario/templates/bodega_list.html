@@ -145,31 +145,5 @@ $(document).ready(function() {
     });
 });
 
-$(document).on('click', '.btnCambiarEstado', function() {
-    var id = $(this).data('id');
-    var nombre = $(this).data('nombre');
-    var estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
-    var sucursal = $(this).data('sucursal');
-    var accion = estadoActual ? 'desactivar' : 'activar';
-    Swal.fire({
-        title: `${accion === 'activar' ? 'Activar' : 'Desactivar'} bodega`,
-        html: `¿Estás seguro de <strong>${accion}</strong> la bodega <br><strong>${nombre}</strong>?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: estadoActual ? '#ef4444' : '#10b981',
-        confirmButtonText: `Sí, ${accion}`,
-        cancelButtonText: 'Cancelar'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire({ title: `${accion === 'activar' ? 'Activando' : 'Desactivando'}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            // Redirigir con el parámetro sucursal para mantener el filtro
-            var url = "{% url 'bodega_toggle_estado' 0 %}".replace('0', id);
-            if (sucursal) {
-                url += '?sucursal=' + sucursal;
-            }
-            window.location.href = url;
-        }
-    });
-});
 </script>
 {% endblock %}

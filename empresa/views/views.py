@@ -459,3 +459,75 @@ def asignacion_toggle_estado(request, empresa_pk, pk):
         return JsonResponse({'success': True, 'estado': nuevo_estado})
 
     return redirect('asignar_configuraciones', empresa_pk=empresa_pk)
+
+
+from caja.models import Caja
+from empresa.forms import AsignarCajaSucursalForm
+
+@login_required
+@permission_required('caja.view_caja', raise_exception=True)
+def caja_list_sucursal(request, sucursal_codigo):
+    sucursal = get_object_or_404(Sucursal, id=sucursal_codigo, estado=True)
+    cajas = Caja.objects.filter(sucursal_codigo=sucursal_codigo, estado=True).order_by('nombre')
+    return render(request, 'caja_list_sucursal.html', {
+        'sucursal': sucursal,
+        'cajas': cajas,
+        'title': f'Cajas de {sucursal.nombre}'
+    })
+
+@login_required
+@permission_required('caja.change_caja', raise_exception=True)
+def caja_asignar_sucursal(request, sucursal_codigo):
+    sucursal = get_object_or_404(Sucursal, id=sucursal_codigo, estado=True)
+    
+    if request.method == 'POST':
+        form = AsignarCajaSucursalForm(request.POST, sucursal_codigo=sucursal_codigo)
+        if form.is_valid():
+            caja = form.cleaned_data['caja']
+            caja.sucursal_codigo = sucursal.id
+            caja.usuario_actualiza = request.user.id
+            caja.save()
+
+            Auditoria.objects.create(
+                tabla_afectada='caja',
+                operacion='UPDATE',
+                registro_id=caja.id,
+                datos_nuevos={'sucursal_codigo': sucursal.id},
+                usuario_actualiza=request.user.id,
+                descripcion=f'Asignación de caja "{caja.nombre}" a sucursal "{sucursal.nombre}" por {request.user.username}'
+            )
+            messages.success(request, f' Caja "{caja.nombre}" asignada correctamente a "{sucursal.nombre}".')
+            return redirect('caja_list_sucursal', sucursal_codigo=sucursal.id)
+    else:
+        form = AsignarCajaSucursalForm(sucursal_codigo=sucursal_codigo)
+    
+    return render(request, 'caja_asignar_sucursal.html', {
+        'form': form,
+        'sucursal': sucursal,
+        'title': f'Asignar caja a {sucursal.nombre}'
+    })
+
+@login_required
+@permission_required('caja.change_caja', raise_exception=True)
+def caja_quitar_sucursal(request, sucursal_codigo, caja_id):
+    caja = get_object_or_404(Caja, id=caja_id, sucursal_codigo=sucursal_codigo, estado=True)
+    sucursal = get_object_or_404(Sucursal, id=sucursal_codigo)
+
+    caja_nombre = caja.nombre
+    sucursal_nombre = sucursal.nombre
+
+    caja.sucursal_codigo = None
+    caja.usuario_actualiza = request.user.id
+    caja.save()
+
+    Auditoria.objects.create(
+        tabla_afectada='caja',
+        operacion='UPDATE',
+        registro_id=caja.id,
+        datos_nuevos={'sucursal_codigo': None},
+        usuario_actualiza=request.user.id,
+        descripcion=f'Caja "{caja_nombre}" removida de sucursal "{sucursal_nombre}" por {request.user.username}'
+    )
+
+    messages.success(request, f' Caja "{caja_nombre}" removida de "{sucursal_nombre}".')
+    return redirect('caja_list_sucursal', sucursal_codigo=sucursal.id)

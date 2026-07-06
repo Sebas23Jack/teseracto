@@ -94,23 +94,5 @@ $(document).ready(function() {
         order: [[0, 'asc']]
     });
 });
-$(document).on('click', '.btnCambiarEstado', function() {
-    let id = $(this).data('id');
-    let nombre = $(this).data('nombre');
-    let estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
-    let accion = estadoActual ? 'desactivar' : 'activar';
-    Swal.fire({
-        title: `${accion === 'activar' ? 'Activar' : 'Desactivar'} categoría`,
-        html: `¿Estás seguro de <strong>${accion}</strong> la categoría <strong>${nombre}</strong>?`,
-        icon: 'question', showCancelButton: true,
-        confirmButtonColor: estadoActual ? '#ef4444' : '#10b981',
-        confirmButtonText: `Sí, ${accion}`, cancelButtonText: 'Cancelar'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire({ title: 'Procesando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            window.location.href = "{% url 'categoria_toggle_estado' 0 %}".replace('0', id);
-        }
-    });
-});
 </script>
 {% endblock %}

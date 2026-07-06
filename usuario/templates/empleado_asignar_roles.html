@@ -37,20 +37,6 @@
     margin-bottom: 0.4rem;
     color: #1e293b;
   }
-  input[type="text"] {
-    width: 100%;
-    padding: 0.7rem 1rem;
-    border: 1px solid #d1d9e6;
-    border-radius: 12px;
-    font-family: 'Inter', sans-serif;
-    font-size: 0.9rem;
-    transition: all 0.2s ease;
-  }
-  input[type="text"]:focus {
-    outline: none;
-    border-color: #1a7fe8;
-    box-shadow: 0 0 0 3px rgba(26,127,232,0.15);
-  }
   .btn-primary {
     background: #1a7fe8;
     border: none;
@@ -91,7 +77,6 @@
     display: flex;
     gap: 1rem;
     justify-content: flex-end;
-    flex-wrap: wrap;
   }
   .errorlist {
     color: #dc2626;
@@ -107,6 +92,34 @@
     display: block;
   }
 
+  /* Información del empleado */
+  .empleado-info {
+    background: #f0f7ff;
+    border-left: 4px solid #1a7fe8;
+    padding: 0.8rem 1.2rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+  }
+  .empleado-info strong {
+    color: #1a7fe8;
+  }
+  .empleado-info .info-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: #475569;
+  }
+  .empleado-info .info-item i {
+    color: #1a7fe8;
+    width: 18px;
+    text-align: center;
+  }
+
+  /* ========== SELECTOR DUAL ========== */
   .dual-selector {
     display: flex;
     gap: 1.5rem;
@@ -142,7 +155,7 @@
     margin: 0;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
-    max-height: 320px;
+    max-height: 280px;
     overflow-y: auto;
     background: #fafafa;
   }
@@ -174,7 +187,6 @@
     padding: 0.1rem 0.5rem;
     border-radius: 12px;
     color: #475569;
-    white-space: nowrap;
   }
   .dual-selector .role-list li .role-name {
     flex: 1;
@@ -244,32 +256,6 @@
     box-shadow: 0 0 0 3px rgba(26,127,232,0.1);
   }
 
-  .empleado-info {
-    background: #f0f7ff;
-    border-left: 4px solid #1a7fe8;
-    padding: 0.8rem 1.2rem;
-    border-radius: 8px;
-    margin-bottom: 1.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: center;
-  }
-  .empleado-info strong {
-    color: #1a7fe8;
-  }
-  .empleado-info .info-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    color: #475569;
-  }
-  .empleado-info .info-item i {
-    color: #1a7fe8;
-    width: 18px;
-    text-align: center;
-  }
-
   @media (max-width: 768px) {
     .dual-selector {
       flex-direction: column;
@@ -331,13 +317,13 @@
 
   <form method="post" id="rolesForm">
     {% csrf_token %}
-    
+
     {{ form.groups_selected }}
 
     <div class="form-group">
       <label><i class="fas fa-users-cog"></i> Roles del empleado</label>
       <small class="help-text">Seleccione un rol y use las flechas para moverlo entre columnas.</small>
-      
+
       <div class="dual-selector" id="roleSelector">
         <div class="column">
           <h4>
@@ -377,7 +363,7 @@
         </div>
       </div>
     </div>
-    
+
     <div class="form-actions">
       <button type="submit" class="btn-primary" id="btnGuardar">
         <i class="fas fa-save"></i> Guardar roles
@@ -388,239 +374,241 @@
     </div>
   </form>
 </div>
-{% endblock %}
 
-{% block extra_js %}
+<!-- ========== DATOS Y SCRIPT ========== -->
 {{ all_groups|json_script:"allGroupsData" }}
 {{ current_group_ids|json_script:"currentGroupIdsData" }}
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  var allRoles = JSON.parse(document.getElementById('allGroupsData').textContent);
-  var currentRoleIds = JSON.parse(document.getElementById('currentGroupIdsData').textContent);
+(function() {
+  function iniciar() {
+    try {
+      var dataAll = document.getElementById('allGroupsData');
+      var dataCurrent = document.getElementById('currentGroupIdsData');
 
-  var availableRoles = [];
-  var assignedRoles = [];
-  var selectedAvailable = null;
-  var selectedAssigned = null;
-
-  var availableList = document.getElementById('availableList');
-  var assignedList = document.getElementById('assignedList');
-  var searchAvailable = document.getElementById('searchAvailable');
-  var searchAssigned = document.getElementById('searchAssigned');
-  var availableCount = document.getElementById('availableCount');
-  var assignedCount = document.getElementById('assignedCount');
-  var hiddenField = document.querySelector('[name="groups_selected"]');
-
-  function init() {
-    availableRoles = allRoles.filter(function(r) {
-      return currentRoleIds.indexOf(r.id) === -1;
-    });
-    assignedRoles = allRoles.filter(function(r) {
-      return currentRoleIds.indexOf(r.id) !== -1;
-    });
-    renderLists();
-  }
-
-  function renderLists() {
-    renderAvailableList();
-    renderAssignedList();
-    updateCounts();
-    updateHiddenField();
-  }
-
-  function renderAvailableList() {
-    var searchTerm = searchAvailable.value.toLowerCase();
-    var filtered = availableRoles.filter(function(r) {
-      return r.name.toLowerCase().includes(searchTerm);
-    });
-    
-    if (filtered.length === 0) {
-      availableList.innerHTML = '<li class="empty-message">' + (searchTerm ? 'No hay coincidencias' : 'No hay roles disponibles') + '</li>';
-      return;
-    }
-    
-    var html = '';
-    filtered.forEach(function(r) {
-      var selectedClass = (selectedAvailable === r.id) ? 'selected' : '';
-      html += '<li data-id="' + r.id + '" class="' + selectedClass + '">';
-      html += '<span class="role-name"><i class="fas fa-user-tag" style="color:#64748b;font-size:0.7rem;"></i> ' + r.name + '</span>';
-      html += '<span class="role-badge"><i class="fas fa-users"></i> Rol</span>';
-      html += '</li>';
-    });
-    availableList.innerHTML = html;
-    
-    availableList.querySelectorAll('li').forEach(function(li) {
-      li.addEventListener('click', function() {
-        var id = parseInt(this.dataset.id);
-        if (selectedAvailable === id) {
-          selectedAvailable = null;
-        } else {
-          selectedAvailable = id;
-        }
-        renderLists();
-      });
-    });
-  }
-
-  function renderAssignedList() {
-    var searchTerm = searchAssigned.value.toLowerCase();
-    var filtered = assignedRoles.filter(function(r) {
-      return r.name.toLowerCase().includes(searchTerm);
-    });
-    
-    if (filtered.length === 0) {
-      assignedList.innerHTML = '<li class="empty-message">' + (searchTerm ? 'No hay coincidencias' : 'Sin roles asignados') + '</li>';
-      return;
-    }
-    
-    var html = '';
-    filtered.forEach(function(r) {
-      var selectedClass = (selectedAssigned === r.id) ? 'selected' : '';
-      html += '<li data-id="' + r.id + '" class="' + selectedClass + '">';
-      html += '<span class="role-name"><i class="fas fa-user-check" style="color:#10b981;font-size:0.7rem;"></i> ' + r.name + '</span>';
-      html += '<span class="role-badge"><i class="fas fa-users"></i> Rol</span>';
-      html += '</li>';
-    });
-    assignedList.innerHTML = html;
-    
-    assignedList.querySelectorAll('li').forEach(function(li) {
-      li.addEventListener('click', function() {
-        var id = parseInt(this.dataset.id);
-        if (selectedAssigned === id) {
-          selectedAssigned = null;
-        } else {
-          selectedAssigned = id;
-        }
-        renderLists();
-      });
-    });
-  }
-
-  function updateCounts() {
-    availableCount.textContent = availableRoles.length;
-    assignedCount.textContent = assignedRoles.length;
-  }
-
-  function updateHiddenField() {
-    var ids = assignedRoles.map(function(r) { return r.id; });
-    hiddenField.value = ids.join(',');
-  }
-
-  function moveSelected(from) {
-    var selectedId = from === 'available' ? selectedAvailable : selectedAssigned;
-    if (selectedId === null) {
-      Swal.fire({
-        icon: 'info',
-        title: 'Seleccione un rol',
-        text: 'Por favor, haga clic en un rol para seleccionarlo antes de moverlo.',
-        confirmButtonColor: '#1a7fe8'
-      });
-      return;
-    }
-    
-    var fromList = from === 'available' ? availableRoles : assignedRoles;
-    var toList = from === 'available' ? assignedRoles : availableRoles;
-    
-    var index = -1;
-    for (var i = 0; i < fromList.length; i++) {
-      if (fromList[i].id === selectedId) {
-        index = i;
-        break;
+      if (!dataAll || !dataCurrent) {
+        console.error('[roles_form] No se encontraron los <script> con los datos de roles.');
+        var el = document.getElementById('availableList');
+        if (el) el.innerHTML = '<li class="empty-message">Error al cargar los datos de roles.</li>';
+        return;
       }
-    }
-    if (index === -1) return;
-    
-    var item = fromList.splice(index, 1)[0];
-    toList.push(item);
-    toList.sort(function(a, b) {
-      return a.name.localeCompare(b.name);
-    });
-    
-    if (from === 'available') {
-      selectedAvailable = null;
-    } else {
-      selectedAssigned = null;
-    }
-    
-    renderLists();
-  }
 
-  function moveAll(from) {
-    var fromList = from === 'available' ? availableRoles : assignedRoles;
-    var toList = from === 'available' ? assignedRoles : availableRoles;
-    
-    if (fromList.length === 0) {
-      Swal.fire({
-        icon: 'info',
-        title: 'No hay roles',
-        text: from === 'available' ? 'No hay roles disponibles para mover.' : 'No hay roles asignados para mover.',
-        confirmButtonColor: '#1a7fe8'
-      });
-      return;
-    }
-    
-    while (fromList.length > 0) {
-      toList.push(fromList.pop());
-    }
-    toList.sort(function(a, b) {
-      return a.name.localeCompare(b.name);
-    });
-    
-    selectedAvailable = null;
-    selectedAssigned = null;
-    renderLists();
-  }
+      var allRoles = JSON.parse(dataAll.textContent);
+      var currentRoleIds = JSON.parse(dataCurrent.textContent);
 
-  document.getElementById('moveRight').addEventListener('click', function() { moveSelected('available'); });
-  document.getElementById('moveLeft').addEventListener('click', function() { moveSelected('assigned'); });
-  document.getElementById('moveAllRight').addEventListener('click', function() { moveAll('available'); });
-  document.getElementById('moveAllLeft').addEventListener('click', function() { moveAll('assigned'); });
+      var availableRoles = [];
+      var assignedRoles = [];
+      var selectedAvailable = null;
+      var selectedAssigned = null;
 
-  searchAvailable.addEventListener('input', renderLists);
-  searchAssigned.addEventListener('input', renderLists);
+      var availableList = document.getElementById('availableList');
+      var assignedList = document.getElementById('assignedList');
+      var searchAvailable = document.getElementById('searchAvailable');
+      var searchAssigned = document.getElementById('searchAssigned');
+      var availableCount = document.getElementById('availableCount');
+      var assignedCount = document.getElementById('assignedCount');
+      var hiddenField = document.querySelector('[name="groups_selected"]');
 
-  init();
+      if (!availableList || !assignedList || !searchAvailable || !searchAssigned || !hiddenField) {
+        console.error('[roles_form] Faltan elementos del DOM necesarios para el selector de roles.');
+        return;
+      }
 
-  var form = document.getElementById('rolesForm');
-  form.addEventListener('submit', function(e) {
-    e.preventDefault();
-    
-    var currentIds = assignedRoles.map(function(r) { return r.id; }).sort().join(',');
-    var originalIds = currentRoleIds.slice().sort().join(',');
-    
-    if (currentIds === originalIds) {
-      Swal.fire({
-        icon: 'info',
-        title: 'Sin cambios',
-        text: 'No se detectaron cambios en los roles asignados.',
-        confirmButtonColor: '#1a7fe8'
-      });
-      return;
-    }
-    
-    var roleNames = assignedRoles.map(function(r) { return r.name; }).join(', ');
-    Swal.fire({
-      title: '¿Guardar roles?',
-      html: 'Se asignarán <strong>' + assignedRoles.length + '</strong> roles al empleado:<br><br>' +
-             '<span style="color:#1a7fe8;font-weight:500;">' + (roleNames || 'Ningún rol') + '</span>',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#1a7fe8',
-      confirmButtonText: '<i class="fas fa-save"></i> Sí, guardar',
-      cancelButtonText: '<i class="fas fa-times"></i> Cancelar'
-    }).then(function(result) {
-      if (result.isConfirmed) {
-        Swal.fire({
-          title: 'Guardando...',
-          allowOutsideClick: false,
-          didOpen: function() { Swal.showLoading(); }
+      function init() {
+        availableRoles = allRoles.filter(function(r) {
+          return currentRoleIds.indexOf(r.id) === -1;
         });
-        form.submit();
+        assignedRoles = allRoles.filter(function(r) {
+          return currentRoleIds.indexOf(r.id) !== -1;
+        });
+        renderLists();
       }
-    });
-  });
-});
+
+      function renderLists() {
+        renderAvailableList();
+        renderAssignedList();
+        updateCounts();
+        updateHiddenField();
+      }
+
+      function renderAvailableList() {
+        var searchTerm = searchAvailable.value.toLowerCase();
+        var filtered = availableRoles.filter(function(r) {
+          return r.name.toLowerCase().includes(searchTerm);
+        });
+
+        if (filtered.length === 0) {
+          availableList.innerHTML = '<li class="empty-message">' + (searchTerm ? 'No hay coincidencias' : 'No hay roles disponibles') + '</li>';
+          return;
+        }
+
+        var html = '';
+        filtered.forEach(function(r) {
+          var selectedClass = (selectedAvailable === r.id) ? 'selected' : '';
+          html += '<li data-id="' + r.id + '" class="' + selectedClass + '">';
+          html += '<span class="role-name"><i class="fas fa-user-tag" style="color:#64748b;font-size:0.7rem;"></i> ' + r.name + '</span>';
+          html += '<span class="role-badge"><i class="fas fa-users"></i> Rol</span>';
+          html += '</li>';
+        });
+        availableList.innerHTML = html;
+
+        availableList.querySelectorAll('li').forEach(function(li) {
+          li.addEventListener('click', function() {
+            var id = parseInt(this.dataset.id);
+            selectedAvailable = (selectedAvailable === id) ? null : id;
+            renderLists();
+          });
+        });
+      }
+
+      function renderAssignedList() {
+        var searchTerm = searchAssigned.value.toLowerCase();
+        var filtered = assignedRoles.filter(function(r) {
+          return r.name.toLowerCase().includes(searchTerm);
+        });
+
+        if (filtered.length === 0) {
+          assignedList.innerHTML = '<li class="empty-message">' + (searchTerm ? 'No hay coincidencias' : 'Sin roles asignados') + '</li>';
+          return;
+        }
+
+        var html = '';
+        filtered.forEach(function(r) {
+          var selectedClass = (selectedAssigned === r.id) ? 'selected' : '';
+          html += '<li data-id="' + r.id + '" class="' + selectedClass + '">';
+          html += '<span class="role-name"><i class="fas fa-user-check" style="color:#10b981;font-size:0.7rem;"></i> ' + r.name + '</span>';
+          html += '<span class="role-badge"><i class="fas fa-users"></i> Rol</span>';
+          html += '</li>';
+        });
+        assignedList.innerHTML = html;
+
+        assignedList.querySelectorAll('li').forEach(function(li) {
+          li.addEventListener('click', function() {
+            var id = parseInt(this.dataset.id);
+            selectedAssigned = (selectedAssigned === id) ? null : id;
+            renderLists();
+          });
+        });
+      }
+
+      function updateCounts() {
+        availableCount.textContent = availableRoles.length;
+        assignedCount.textContent = assignedRoles.length;
+      }
+
+      function updateHiddenField() {
+        var ids = assignedRoles.map(function(r) { return r.id; });
+        hiddenField.value = ids.join(',');
+      }
+
+      function moveSelected(from) {
+        var selectedId = from === 'available' ? selectedAvailable : selectedAssigned;
+        if (selectedId === null) {
+          Swal.fire({
+            icon: 'info',
+            title: 'Seleccione un rol',
+            text: 'Por favor, haga clic en un rol para seleccionarlo antes de moverlo.',
+            confirmButtonColor: '#1a7fe8'
+          });
+          return;
+        }
+
+        var fromList = from === 'available' ? availableRoles : assignedRoles;
+        var toList = from === 'available' ? assignedRoles : availableRoles;
+
+        var index = fromList.findIndex(function(r) { return r.id === selectedId; });
+        if (index === -1) return;
+
+        var item = fromList.splice(index, 1)[0];
+        toList.push(item);
+        toList.sort(function(a, b) { return a.name.localeCompare(b.name); });
+
+        if (from === 'available') { selectedAvailable = null; } else { selectedAssigned = null; }
+        renderLists();
+      }
+
+      function moveAll(from) {
+        var fromList = from === 'available' ? availableRoles : assignedRoles;
+        var toList = from === 'available' ? assignedRoles : availableRoles;
+
+        if (fromList.length === 0) {
+          Swal.fire({
+            icon: 'info',
+            title: 'No hay roles',
+            text: from === 'available' ? 'No hay roles disponibles para mover.' : 'No hay roles asignados para mover.',
+            confirmButtonColor: '#1a7fe8'
+          });
+          return;
+        }
+
+        while (fromList.length > 0) { toList.push(fromList.pop()); }
+        toList.sort(function(a, b) { return a.name.localeCompare(b.name); });
+
+        selectedAvailable = null;
+        selectedAssigned = null;
+        renderLists();
+      }
+
+      document.getElementById('moveRight').addEventListener('click', function() { moveSelected('available'); });
+      document.getElementById('moveLeft').addEventListener('click', function() { moveSelected('assigned'); });
+      document.getElementById('moveAllRight').addEventListener('click', function() { moveAll('available'); });
+      document.getElementById('moveAllLeft').addEventListener('click', function() { moveAll('assigned'); });
+
+      searchAvailable.addEventListener('input', renderLists);
+      searchAssigned.addEventListener('input', renderLists);
+
+      init();
+
+      var form = document.getElementById('rolesForm');
+      form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        var currentIds = assignedRoles.map(function(r) { return r.id; }).sort().join(',');
+        var originalIds = currentRoleIds.slice().sort().join(',');
+
+        if (currentIds === originalIds) {
+          Swal.fire({
+            icon: 'info',
+            title: 'Sin cambios',
+            text: 'No se detectaron cambios en los roles asignados.',
+            confirmButtonColor: '#1a7fe8'
+          });
+          return;
+        }
+
+        var roleNames = assignedRoles.map(function(r) { return r.name; }).join(', ');
+        Swal.fire({
+          title: '¿Guardar roles?',
+          html: 'Se asignarán <strong>' + assignedRoles.length + '</strong> roles al empleado:<br><br>' +
+                 '<span style="color:#1a7fe8;font-weight:500;">' + (roleNames || 'Ningún rol') + '</span>',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#1a7fe8',
+          confirmButtonText: '<i class="fas fa-save"></i> Sí, guardar',
+          cancelButtonText: '<i class="fas fa-times"></i> Cancelar'
+        }).then(function(result) {
+          if (result.isConfirmed) {
+            Swal.fire({
+              title: 'Guardando...',
+              allowOutsideClick: false,
+              didOpen: function() { Swal.showLoading(); }
+            });
+            form.submit();
+          }
+        });
+      });
+
+    } catch (err) {
+      console.error('[roles_form] Error inicializando el selector de roles:', err);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciar);
+  } else {
+    iniciar();
+  }
+})();
 </script>
 {% endblock %}

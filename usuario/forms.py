@@ -243,6 +243,10 @@ class AsignarRolesForm(forms.Form):
         label='Roles seleccionados'
     )
 
+# forms.py
+from django import forms
+from django.contrib.auth.models import Group, Permission
+
 class GrupoForm(forms.ModelForm):
     name = forms.CharField(
         max_length=150,
@@ -289,7 +293,7 @@ from caja.models import Caja
 
 class AsignarCajaForm(forms.Form):
     caja = forms.ModelChoiceField(
-        queryset=Caja.objects.filter(empleado__isnull=True, estado=True),
+        queryset=Caja.objects.none(),
         required=True,
         widget=forms.Select(attrs={'class': 'form-control'}),
         label='Seleccione una caja disponible'
@@ -298,10 +302,25 @@ class AsignarCajaForm(forms.Form):
     def __init__(self, *args, **kwargs):
         empleado = kwargs.pop('empleado', None)
         super().__init__(*args, **kwargs)
-        if empleado and empleado.caja_set.exists():
-            caja_actual = empleado.caja_set.first()
-            self.fields['caja'].queryset = Caja.objects.filter(
-                empleado__isnull=True, estado=True
-            ) | Caja.objects.filter(id=caja_actual.id)
-            self.fields['caja'].initial = caja_actual.id
-            self.fields['caja'].label = 'Caja actual (puede cambiarla)'
+        
+        if empleado:
+            sucursal_id = empleado.sucursal_id
+
+            queryset = Caja.objects.filter(
+                sucursal_codigo=sucursal_id,
+                estado=True,
+                empleado__isnull=True
+            ) | Caja.objects.filter(
+                sucursal_codigo=sucursal_id,
+                estado=True,
+                empleado=empleado
+            )
+            self.fields['caja'].queryset = queryset
+            # Si el empleado ya tiene una caja, seleccionarla por defecto
+            if empleado.caja_set.exists():
+                caja_actual = empleado.caja_set.first()
+                if caja_actual in queryset:
+                    self.fields['caja'].initial = caja_actual.id
+        else:
+            # Si no hay empleado (por seguridad), mostrar vacío
+            self.fields['caja'].queryset = Caja.objects.none()

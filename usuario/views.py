@@ -233,9 +233,9 @@ def empleado_reenviar_credenciales(request, pk):
     
     return redirect('empleado_list')
 
-
 from django.contrib.auth.models import Group, Permission
 from .forms import GrupoForm
+from auditoria.models import Auditoria
 
 @login_required
 @permission_required('auth.view_group', raise_exception=True)
@@ -253,11 +253,7 @@ def grupo_create(request):
     if request.method == 'POST':
         form = GrupoForm(request.POST)
         if form.is_valid():
-            grupo = form.save()
-            
-            permissions = form.cleaned_data.get('permissions')
-            if permissions:
-                grupo.permissions.set(permissions)
+            grupo = form.save()  # El método save ya asigna los permisos
             
             # Auditoría
             Auditoria.objects.create(
@@ -277,10 +273,15 @@ def grupo_create(request):
     else:
         form = GrupoForm()
     
+    all_permissions = list(Permission.objects.all().values('id', 'name', 'codename'))
+    current_permission_ids = []  # Para creación, no hay permisos asignados
+    
     return render(request, 'grupo_form.html', {
         'form': form,
         'title': 'Crear Grupo',
-        'editing': False
+        'editing': False,
+        'all_permissions': all_permissions,
+        'current_permission_ids': current_permission_ids,
     })
 
 @login_required
@@ -298,12 +299,6 @@ def grupo_edit(request, pk):
         if form.is_valid():
             grupo = form.save()
             
-            permissions = form.cleaned_data.get('permissions')
-            if permissions:
-                grupo.permissions.set(permissions)
-            else:
-                grupo.permissions.clear()
-            
             new_data = {
                 'name': grupo.name,
                 'permissions': list(grupo.permissions.values_list('codename', flat=True))
@@ -318,28 +313,28 @@ def grupo_edit(request, pk):
                 descripcion=f'Edición de grupo "{grupo.name}" por {request.user.username}'
             )
             
-            messages.success(request, f' Grupo "{grupo.name}" actualizado correctamente.')
+            messages.success(request, f'✅ Grupo "{grupo.name}" actualizado correctamente.')
             return redirect('grupo_list')
     else:
         form = GrupoForm(instance=grupo)
-    
+
+    all_permissions = list(Permission.objects.all().values('id', 'name', 'codename'))
+    current_permission_ids = list(grupo.permissions.values_list('id', flat=True))
     return render(request, 'grupo_form.html', {
         'form': form,
         'title': 'Editar Grupo',
-        'editing': True
+        'editing': True,
+        'all_permissions': all_permissions,
+        'current_permission_ids': current_permission_ids,
     })
 
-
-from django.http import JsonResponse
-from django.contrib.auth.models import Permission
-
+# API para obtener permisos (opcional, pero la incluimos)
 @login_required
 @permission_required('auth.view_group', raise_exception=True)
 def get_all_permissions(request):
     permissions = Permission.objects.select_related('content_type').order_by(
         'content_type__app_label', 'content_type__model', 'codename'
     )
-    
     data = []
     for perm in permissions:
         data.append({
@@ -349,7 +344,6 @@ def get_all_permissions(request):
             'app_label': perm.content_type.app_label,
             'model': perm.content_type.model,
         })
-    
     return JsonResponse({'success': True, 'permissions': data})
 
 from .forms import AsignarRolesForm
@@ -405,6 +399,10 @@ from .forms import AsignarCajaForm
 def empleado_asignar_caja(request, pk):
     empleado = get_object_or_404(Empleado, pk=pk)
     
+    if not empleado.sucursal:
+        messages.error(request, ' El empleado no tiene una sucursal asignada. No se le puede asignar caja.')
+        return redirect('empleado_list')
+    
     if not empleado.groups.filter(name='Vendedor').exists():
         messages.error(request, ' Este empleado no pertenece al rol "Vendedor". No se le puede asignar caja.')
         return redirect('empleado_list')
@@ -418,7 +416,7 @@ def empleado_asignar_caja(request, pk):
             if caja_anterior and caja_anterior != caja:
                 caja_anterior.empleado = None
                 caja_anterior.save()
-            
+
             caja.empleado = empleado
             caja.save()
             

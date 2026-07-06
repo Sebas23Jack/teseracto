@@ -7,7 +7,7 @@
   <title>{% block title %}Sistema de Inventario{% endblock %}</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
   <style>
     /* Tus estilos existentes (se mantienen igual) */
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -136,6 +136,12 @@
     {% endblock %}
   </div>
 </main>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 {% if messages %}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -153,6 +159,7 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 {% endif %}
+
 <script>
   const btn = document.getElementById('menuToggleBtn');
   const sidebar = document.getElementById('sidebar');
@@ -174,6 +181,97 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   document.getElementById('logoutForm')?.addEventListener('submit', (e) => { if (!confirm('¿Cerrar sesión?')) e.preventDefault(); });
 
+</script>
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+$(document).ready(function() {
+
+    $(document).on('click', '.btnCambiarEstado', function() {
+        var url = $(this).data('url');
+        var nombre = $(this).data('nombre');
+        var estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
+        var accion = estadoActual ? 'desactivar' : 'activar';
+        var entity = 'elemento';
+        if (url && url.includes('sucursal')) entity = 'sucursal';
+        else if (url && url.includes('empleado')) entity = 'empleado';
+        else if (url && url.includes('empresa')) entity = 'empresa';
+        
+        
+        Swal.fire({
+            title: `${accion === 'activar' ? 'Activar' : 'Desactivar'} ${entity}`,
+            html: `¿Estás seguro de <strong>${accion}</strong> ${entity} <br><strong>${nombre}</strong>?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: estadoActual ? '#ef4444' : '#10b981',
+            confirmButtonText: `Sí, ${accion}`,
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({ title: `${accion === 'activar' ? 'Activando' : 'Desactivando'}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                window.location.href = url;
+            }
+        });
+    });
+
+    $(document).on('click', '.btnDesactivarCaja', function() {
+        var url = $(this).data('url');
+        var nombre = $(this).data('nombre');
+        Swal.fire({
+            title: '¿Desactivar caja?',
+            html: `¿Estás seguro de desactivar la caja <strong>${nombre}</strong>?<br><small>La caja debe estar cerrada para desactivarla.</small>`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#64748b',
+            confirmButtonText: 'Sí, desactivar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({ title: 'Procesando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                window.location.href = url;
+            }
+        });
+    });
+
+    $(document).on('click', '.btnQuitarCaja', function() {
+        var url = $(this).data('url');
+        var nombre = $(this).data('nombre');
+        Swal.fire({
+            title: '¿Quitar caja de esta sucursal?',
+            html: `La caja <strong>${nombre}</strong> quedará disponible para otras sucursales.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: 'Sí, quitar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({ title: 'Procesando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                window.location.href = url;
+            }
+        });
+    });
+
+    $(document).on('click', '.btnReenviarCredenciales', function() {
+        var url = $(this).data('url');
+        var nombre = $(this).data('nombre');
+        Swal.fire({
+            title: '¿Reenviar credenciales?',
+            html: `Se generará una nueva contraseña y se enviará al correo de <strong>${nombre}</strong>.`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#10b981',
+            confirmButtonText: 'Sí, reenviar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({ title: 'Enviando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                window.location.href = url;
+            }
+        });
+    });
+});
 </script>
 
 </body>

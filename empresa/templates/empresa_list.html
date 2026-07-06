@@ -99,8 +99,11 @@
                     <td>{% if emp.estado %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
                     <td>
                         <a href="{% url 'empresa_edit' emp.id %}" class="btn-accion btn-editar"><i class="fas fa-pencil-alt"></i></a>
-                        <button class="btn-accion btn-estado btnCambiarEstado" data-id="{{ emp.id }}" data-nombre="{{ emp.nombre }}" data-estado="{{ emp.estado|yesno:'true,false' }}">
-                            <i class="fas {% if emp.estado %}fa-toggle-off{% else %}fa-toggle-on{% endif %}"></i>
+                        <button class="btn-accion btn-estado btnCambiarEstado" 
+                                data-url="{% url 'empresa_toggle_estado' emp.id %}"
+                                data-nombre="{{ emp.nombre }}"
+                                data-estado="{{ emp.estado|yesno:'true,false' }}">
+                            <i class="fas {% if emp.estado %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i>
                         </button>
                         {% if emp.estado %}
                             <a href="{% url 'sucursal_list' empresa_pk=emp.id %}" class="btn-accion btn-sucursales" title="Ver sucursales">
@@ -131,10 +134,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 $(document).ready(function() {
     if ($.fn.DataTable.isDataTable('#tablaEmpresas')) {
@@ -158,25 +157,5 @@ $(document).ready(function() {
     });
 });
 
-$(document).on('click', '.btnCambiarEstado', function() {
-    var empId = $(this).data('id');
-    var empNombre = $(this).data('nombre');
-    var estadoActual = $(this).data('estado') === true || $(this).data('estado') === 'true';
-    var accion = estadoActual ? 'desactivar' : 'activar';
-    Swal.fire({
-        title: `${accion === 'activar' ? 'Activar' : 'Desactivar'} empresa`,
-        html: `¿Estás seguro de <strong>${accion}</strong> la empresa <br><strong>${empNombre}</strong>?`,
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: estadoActual ? '#ef4444' : '#10b981',
-        confirmButtonText: `Sí, ${accion}`,
-        cancelButtonText: 'Cancelar'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire({ title: `${accion === 'activar' ? 'Activando' : 'Desactivando'}...`, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            window.location.href = "{% url 'empresa_toggle_estado' 0 %}".replace('0', empId);
-        }
-    });
-});
 </script>
 {% endblock %}
