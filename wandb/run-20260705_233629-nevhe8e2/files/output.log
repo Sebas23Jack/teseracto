@@ -1,0 +1,94 @@
+config.json: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████████| 855/855 [00:00<00:00, 571kB/s]
+C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py:139: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\Usuario\.cache\huggingface\hub\models--meta-llama--Llama-3.1-8B-Instruct. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+tokenizer_config.json: 100%|███████████████████████████████████████████████████████████████████████████████████████████████| 55.4k/55.4k [00:00<00:00, 696kB/s]
+tokenizer.json: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████| 9.09M/9.09M [00:02<00:00, 3.61MB/s]
+special_tokens_map.json: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████| 296/296 [00:00<00:00, 161kB/s]
+model.safetensors.index.json: 100%|███████████████████████████████████████████████████████████████████████████████████████| 23.9k/23.9k [00:00<00:00, 28.1MB/s]
+Fetching 4 files: 100%|█████████████████████████████████████████████████████████████████████████████████████████████████████████| 4/4 [46:41<00:00, 700.32s/it]
+Download complete: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████| 16.1G/16.1G [46:42<00:00, 5.73MB/s]
+[34m[1mwandb[0m: [33mWARNING[0m Calling wandb.login() after wandb.init() has no effect.
+[34m[1mwandb[0m: wandb.init() called while a run is active and reinit is set to 'default', so returning the previous run.
+Exception in thread django-main-thread:
+Traceback (most recent call last):
+  File [35m"C:\Users\Usuario\AppData\Local\Programs\Python\Python314\Lib\threading.py"[0m, line [35m1082[0m, in [35m_bootstrap_inner[0m
+    [31mself._context.run[0m[1;31m(self.run)[0m
+    [31m~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\AppData\Local\Programs\Python\Python314\Lib\threading.py"[0m, line [35m1024[0m, in [35mrun[0m
+    [31mself._target[0m[1;31m(*self._args, **self._kwargs)[0m
+    [31m~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\utils\autoreload.py"[0m, line [35m64[0m, in [35mwrapper[0m
+    [31mfn[0m[1;31m(*args, **kwargs)[0m
+    [31m~~[0m[1;31m^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\core\management\commands\runserver.py"[0m, line [35m134[0m, in [35minner_run[0m
+    [31mself.check[0m[1;31m(**check_kwargs)[0m
+    [31m~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\core\management\base.py"[0m, line [35m496[0m, in [35mcheck[0m
+    all_issues = checks.run_checks(
+        app_configs=app_configs,
+    ...<2 lines>...
+        databases=databases,
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\core\checks\registry.py"[0m, line [35m89[0m, in [35mrun_checks[0m
+    new_errors = check(app_configs=app_configs, databases=databases)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\core\checks\urls.py"[0m, line [35m136[0m, in [35mcheck_custom_error_handlers[0m
+    handler = resolver.resolve_error_handler(status_code)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\urls\resolvers.py"[0m, line [35m743[0m, in [35mresolve_error_handler[0m
+    callback = getattr([1;31mself.urlconf_module[0m, "handler%s" % view_type, None)
+                       [1;31m^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\utils\functional.py"[0m, line [35m47[0m, in [35m__get__[0m
+    res = instance.__dict__[self.name] = [31mself.func[0m[1;31m(instance)[0m
+                                         [31m~~~~~~~~~[0m[1;31m^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\urls\resolvers.py"[0m, line [35m722[0m, in [35murlconf_module[0m
+    return import_module(self.urlconf_name)
+  File [35m"C:\Users\Usuario\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py"[0m, line [35m88[0m, in [35mimport_module[0m
+    return [31m_bootstrap._gcd_import[0m[1;31m(name[level:], package, level)[0m
+           [31m~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1398[0m, in [35m_gcd_import[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1371[0m, in [35m_find_and_load[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1342[0m, in [35m_find_and_load_unlocked[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m938[0m, in [35m_load_unlocked[0m
+  File [35m"<frozen importlib._bootstrap_external>"[0m, line [35m759[0m, in [35mexec_module[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m491[0m, in [35m_call_with_frames_removed[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\teseracto\urls.py"[0m, line [35m28[0m, in [35m<module>[0m
+    path('',[31minclude[0m[1;31m('chat.urls')[0m),
+            [31m~~~~~~~[0m[1;31m^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\urls\conf.py"[0m, line [35m39[0m, in [35minclude[0m
+    urlconf_module = import_module(urlconf_module)
+  File [35m"C:\Users\Usuario\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py"[0m, line [35m88[0m, in [35mimport_module[0m
+    return [31m_bootstrap._gcd_import[0m[1;31m(name[level:], package, level)[0m
+           [31m~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1398[0m, in [35m_gcd_import[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1371[0m, in [35m_find_and_load[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1342[0m, in [35m_find_and_load_unlocked[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m938[0m, in [35m_load_unlocked[0m
+  File [35m"<frozen importlib._bootstrap_external>"[0m, line [35m759[0m, in [35mexec_module[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m491[0m, in [35m_call_with_frames_removed[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\chat\urls.py"[0m, line [35m2[0m, in [35m<module>[0m
+    from . import views
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\chat\views.py"[0m, line [35m11[0m, in [35m<module>[0m
+    from .llm_service import generate_report
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\chat\llm_service.py"[0m, line [35m27[0m, in [35m<module>[0m
+    model = AutoModelForCausalLM.from_pretrained(
+        BASE_MODEL,
+        quantization_config=quant_config,
+        device_map="auto"
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\models\auto\auto_factory.py"[0m, line [35m402[0m, in [35mfrom_pretrained[0m
+    return [31mmodel_class.from_pretrained[0m[1;31m([0m
+           [31m~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^[0m
+        [1;31mpretrained_model_name_or_path, *model_args, config=config, **hub_kwargs, **kwargs[0m
+        [1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1;31m)[0m
+    [1;31m^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\modeling_utils.py"[0m, line [35m4348[0m, in [35mfrom_pretrained[0m
+    device_map = _get_device_map(model, device_map, max_memory, hf_quantizer)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\integrations\accelerate.py"[0m, line [35m374[0m, in [35m_get_device_map[0m
+    [31mhf_quantizer.validate_environment[0m[1;31m(device_map=device_map)[0m
+    [31m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\quantizers\quantizer_bnb_8bit.py"[0m, line [35m74[0m, in [35mvalidate_environment[0m
+    raise ValueError(
+    ...<6 lines>...
+    )
+[1;35mValueError[0m: [35mSome modules are dispatched on the CPU or the disk. Make sure you have enough GPU RAM to fit the quantized model. If you want to dispatch the model on the CPU or the disk while keeping these modules in 32-bit, you need to set `llm_int8_enable_fp32_cpu_offload=True` and pass a custom `device_map` to `from_pretrained`. Check https://huggingface.co/docs/transformers/main/en/main_classes/quantization#offload-between-cpu-and-gpu for more details. [0m

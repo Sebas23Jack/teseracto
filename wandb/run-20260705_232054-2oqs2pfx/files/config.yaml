@@ -1,0 +1,53 @@
+_wandb:
+    value:
+        cli_version: 0.28.0
+        e:
+            2acq6pv3ai4s4bwi6its9zzrqa81qmeh:
+                args:
+                    - migrate
+                codePath: manage.py
+                codePathLocal: manage.py
+                cpu_count: 10
+                cpu_count_logical: 12
+                disk:
+                    /:
+                        total: "1023159562240"
+                        used: "559779971072"
+                email: jhonnatanporras23@gmail.com
+                executable: C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Scripts\python.exe
+                git:
+                    commit: 1499656ac3d5c0170492683785714e7532f43142
+                    remote: https://gitlab.com/jhonnatanporras23/teseracto.git
+                host: DESKTOP-TQ6JBU5
+                memory:
+                    total: "16849256448"
+                os: Windows-11-10.0.26200-SP0
+                program: C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\manage.py
+                python: CPython 3.14.3
+                root: C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto
+                startedAt: "2026-07-06T04:20:54.978127Z"
+                writerId: 2acq6pv3ai4s4bwi6its9zzrqa81qmeh
+        m: []
+        python_version: 3.14.3
+        t:
+            "1":
+                - 1
+                - 11
+                - 49
+                - 71
+                - 98
+            "2":
+                - 1
+                - 11
+                - 49
+                - 71
+                - 98
+            "3":
+                - 13
+            "4": 3.14.3
+            "5": 0.28.0
+            "6": 5.13.0
+            "8":
+                - 3
+            "12": 0.28.0
+            "13": windows-amd64

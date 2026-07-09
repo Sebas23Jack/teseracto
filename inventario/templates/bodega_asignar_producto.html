@@ -1,0 +1,104 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card { background: white; border-radius: 20px; padding: 2rem; max-width: 700px; margin: 0 auto; box-shadow: 0 8px 20px rgba(0,0,0,0.05); }
+    .form-title { font-size: 1.75rem; font-weight: 600; color: #1e293b; }
+    .form-subtitle { color: #4a5b6e; margin-bottom: 2rem; border-bottom: 1px solid #eef2f6; padding-bottom: 1rem; }
+    .form-group { margin-bottom: 1.5rem; }
+    label { font-weight: 500; display: block; margin-bottom: 0.4rem; }
+    input, select { width: 100%; padding: 0.7rem 1rem; border: 1px solid #d1d9e6; border-radius: 12px; }
+    .btn-primary { background: #1a7fe8; border: none; padding: 0.7rem 1.8rem; border-radius: 40px; font-weight: 500; color: white; cursor: pointer; }
+    .btn-secondary { background: #f1f5f9; border: 1px solid #e2e8f0; padding: 0.7rem 1.8rem; border-radius: 40px; color: #1e293b; text-decoration: none; }
+    .form-actions { margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end; }
+    .checkbox-group { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .checkbox-group input { width: auto; margin: 0; }
+    .info-box { background: #f8fafc; padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 1.5rem; border-left: 4px solid #1a7fe8; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="form-title"><i class="fas fa-warehouse" style="color:#1a7fe8;"></i> {{ title }}</div>
+    <div class="form-subtitle">
+        Seleccione el producto y el stock. Los precios se calcularán automáticamente al guardar.
+    </div>
+
+    <div class="info-box">
+        <strong>Configuraciones:</strong><br>
+        Costo de producción: <span class="badge bg-info">{{ costo_produccion|default:"0" }}</span><br>
+        Porcentaje de ganancia: <span class="badge bg-success">{{ porcentaje_ganancia|default:"0" }}%</span>
+    </div>
+
+    <form method="post" id="asignacionForm">
+        {% csrf_token %}
+
+        <div class="form-group">
+            {{ form.producto.label_tag }}
+            {{ form.producto }}
+            {% if form.producto.errors %}
+            <ul class="errorlist">
+                {% for error in form.producto.errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        <div class="checkbox-group">
+            {{ form.aplicar_incremento }}
+            <label for="id_aplicar_incremento">
+                {{ form.aplicar_incremento.label }}
+                <small>(Aplica {{ porcentaje_ganancia }}% de ganancia adicional)</small>
+            </label>
+        </div>
+
+        <div class="form-group" style="margin-top: 1.5rem;">
+            {{ form.stock.label_tag }}
+            {{ form.stock }}
+            {% if form.stock.errors %}
+            <ul class="errorlist">
+                {% for error in form.stock.errors %}
+                <li>{{ error }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            {{ form.estado.label_tag }}
+            {{ form.estado }}
+        </div>
+
+        <!-- Campos ocultos de precios (no se muestran) -->
+        {{ form.precio_compra }}
+        {{ form.porcentaje_cliente }}
+        {{ form.precio_venta_cliente }}
+        {{ form.porcentaje_distribuidor }}
+        {{ form.precio_venta_distribuidor }}
+        {{ form.porcentaje_promocion }}
+        {{ form.precio_venta_promocion }}
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Asignar producto</button>
+            <a href="{% url 'bodega_list' %}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    $('#id_producto').change(function() {
+        var producto = $(this).find('option:selected').text();
+        if (producto) {
+            console.log('Producto seleccionado:', producto);
+        }
+    });
+});
+</script>
+{% endblock %}

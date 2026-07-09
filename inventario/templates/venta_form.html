@@ -1,0 +1,238 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ... mismo estilo que compra_form.html ... */
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="form-title">
+        <i class="fas fa-cash-register" style="color:#10b981;"></i> {{ title }}
+    </div>
+    <div class="form-subtitle">
+        Complete los datos de la venta. Los campos con * son obligatorios.
+    </div>
+
+    <form method="post" id="ventaForm">
+        {% csrf_token %}
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Cliente *</label>
+                    <select name="cliente" id="id_cliente" class="form-control" required>
+                        <option value="">Seleccione un cliente</option>
+                        {% for c in form.fields.cliente.choices %}
+                            {% if c.0 %}<option value="{{ c.0 }}">{{ c.1 }}</option>{% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Caja *</label>
+                    <select name="caja" id="id_caja" class="form-control" required>
+                        <option value="">Seleccione una caja</option>
+                        {% for c in form.fields.caja.choices %}
+                            {% if c.0 %}<option value="{{ c.0 }}">{{ c.1 }}</option>{% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Bodega *</label>
+                    {{ form.bodega }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Fecha *</label>
+                    {{ form.fecha }}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Nº Comprobante *</label>
+                    {{ form.numero_comprobante }}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label>Forma de Pago *</label>
+                    {{ form.forma_pago }}
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Nº Cuotas</label>
+                    {{ form.numero_cuotas }}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>% Interés</label>
+                    {{ form.porcentaje_interes }}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Entrada</label>
+                    {{ form.entrada }}
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="form-group">
+                    <label>Descuento</label>
+                    {{ form.descuento }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Archivo Contrato</label>
+            {{ form.archivo_contrato }}
+        </div>
+
+        <hr>
+        <h4><i class="fas fa-list"></i> Detalle de Productos</h4>
+        <div id="detalleContainer">
+            <div class="detalle-row" id="detalleTemplate" style="display:none;">
+                <input type="text" class="producto-autocomplete" placeholder="Buscar producto..." style="flex:2;">
+                <input type="hidden" class="producto-id" name="producto_id[]">
+                <input type="text" class="nombre-producto" name="nombre_producto[]" placeholder="Nombre" style="flex:2;" readonly>
+                <input type="number" class="cantidad" name="cantidad[]" placeholder="Cantidad" step="0.01" style="flex:1;">
+                <input type="number" class="precio-venta" name="precio_venta[]" placeholder="Precio Venta" step="0.01" style="flex:1;">
+                <input type="text" class="detalles" name="detalles[]" placeholder="Detalles" style="flex:2;">
+                <button type="button" class="btn-remove" onclick="removeDetalle(this)"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <button type="button" class="btn-success" onclick="addDetalle()"><i class="fas fa-plus"></i> Agregar Producto</button>
+
+        <div class="totales-box" id="totalesBox">
+            <div class="item"><span class="label">Subtotal</span><span class="value" id="subtotal">0.00</span></div>
+            <div class="item"><span class="label">IVA</span><span class="value" id="iva">0.00</span></div>
+            <div class="item"><span class="label">Descuento</span><span class="value" id="descuentoTotal">0.00</span></div>
+            <div class="item"><span class="label">Total</span><span class="value" id="total">0.00</span></div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary" id="btnGuardar">
+                <i class="fas fa-save"></i> Guardar Venta
+            </button>
+            <a href="{% url 'venta_list' %}" class="btn-secondary">
+                <i class="fas fa-arrow-left"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+// Similar al de compra_form.html pero ajustando campos para venta
+let detalleCount = 0;
+
+function addDetalle() {
+    const template = document.getElementById('detalleTemplate');
+    const clone = template.cloneNode(true);
+    clone.style.display = 'flex';
+    clone.id = `detalle_${detalleCount}`;
+    clone.querySelectorAll('input').forEach(el => {
+        if (el.type !== 'hidden') el.value = '';
+        else el.value = '';
+    });
+    document.getElementById('detalleContainer').appendChild(clone);
+    detalleCount++;
+    // Autocomplete producto
+    const input = clone.querySelector('.producto-autocomplete');
+    const prodId = clone.querySelector('.producto-id');
+    const prodNombre = clone.querySelector('.nombre-producto');
+    const precioInput = clone.querySelector('.precio-venta');
+    input.addEventListener('input', function() {
+        const query = this.value;
+        if (query.length < 2) return;
+        fetch(`/productos/api/buscar/?q=${query}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.results && data.results.length > 0) {
+                    prodId.value = data.results[0].id;
+                    prodNombre.value = data.results[0].nombre;
+                    // Cargar precio de venta si existe
+                    fetch(`/productos/api/precio/${data.results[0].id}/`)
+                        .then(r => r.json())
+                        .then(p => { if (p.precio) precioInput.value = p.precio; });
+                }
+            });
+    });
+    clone.querySelector('.cantidad').addEventListener('input', calcularTotales);
+    clone.querySelector('.precio-venta').addEventListener('input', calcularTotales);
+    calcularTotales();
+}
+
+function removeDetalle(btn) {
+    btn.closest('.detalle-row').remove();
+    calcularTotales();
+}
+
+function calcularTotales() {
+    let subtotal = 0;
+    document.querySelectorAll('.detalle-row').forEach(row => {
+        if (row.id === 'detalleTemplate') return;
+        const cant = parseFloat(row.querySelector('.cantidad').value) || 0;
+        const prec = parseFloat(row.querySelector('.precio-venta').value) || 0;
+        subtotal += cant * prec;
+    });
+    const descuento = parseFloat(document.querySelector('[name="descuento"]')?.value) || 0;
+    const iva = subtotal * 0.15; // 15% IVA
+    const total = subtotal + iva - descuento;
+    document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+    document.getElementById('iva').textContent = iva.toFixed(2);
+    document.getElementById('descuentoTotal').textContent = descuento.toFixed(2);
+    document.getElementById('total').textContent = total.toFixed(2);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    addDetalle();
+    document.querySelector('[name="descuento"]')?.addEventListener('input', calcularTotales);
+});
+
+document.getElementById('ventaForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const data = { venta: {}, detalles: [], pago: {}, detalles_pago: [] };
+    // Recolectar datos similar a compra_form
+    // ... (adaptar según estructura)
+    Swal.fire({ title: 'Guardando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    fetch('{% url "producto:venta_create" %}', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+        body: JSON.stringify(data)
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.success) {
+            Swal.fire({ icon: 'success', title: 'Venta registrada', timer: 2000, showConfirmButton: false });
+            setTimeout(() => window.location.href = "{% url 'producto:venta_list' %}", 2000);
+        } else {
+            Swal.fire('Error', res.error || 'Error al guardar la venta.', 'error');
+        }
+    })
+    .catch(err => Swal.fire('Error', 'Error de conexión.', 'error'));
+});
+</script>
+{% endblock %}

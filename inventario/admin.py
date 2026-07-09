@@ -1,7 +1,9 @@
 from django.contrib import admin
-from .models import UnidadMedida, CategoriaProducto, SubcategoriaProducto, Bodega
+from .models import  Bodega,BodegaProducto, Categoria, Marca, UnidadMedida, Producto
 # Register your models here.
-admin.site.register(UnidadMedida)
-admin.site.register(CategoriaProducto) 
-admin.site.register(SubcategoriaProducto)
 admin.site.register(Bodega)
+admin.site.register(BodegaProducto)
+admin.site.register(Categoria)
+admin.site.register(Marca)
+admin.site.register(UnidadMedida)
+admin.site.register(Producto)

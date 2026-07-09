@@ -1,0 +1,240 @@
+[34m[1mwandb[0m: [33mWARNING[0m Calling wandb.login() after wandb.init() has no effect.
+[34m[1mwandb[0m: wandb.init() called while a run is active and reinit is set to 'default', so returning the previous run.
+Exception in thread django-main-thread:
+Traceback (most recent call last):
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\utils\_http.py"[0m, line [35m795[0m, in [35mhf_raise_for_status[0m
+    [31mresponse.raise_for_status[0m[1;31m()[0m
+    [31m~~~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\httpx\_models.py"[0m, line [35m829[0m, in [35mraise_for_status[0m
+    raise HTTPStatusError(message, request=request, response=self)
+[1;35mhttpx.HTTPStatusError[0m: [35mClient error '401 Unauthorized' for url 'https://huggingface.co/meta-llama/Meta-Llama-3.1-8B-Instruct/resolve/main/config.json'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401[0m
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\utils\hub.py"[0m, line [35m437[0m, in [35mcached_files[0m
+    [31mhf_hub_download[0m[1;31m([0m
+    [31m~~~~~~~~~~~~~~~[0m[1;31m^[0m
+        [1;31mpath_or_repo_id,[0m
+        [1;31m^^^^^^^^^^^^^^^^[0m
+    ...<10 lines>...
+        [1;31mtqdm_class=tqdm_class,[0m
+        [1;31m^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1;31m)[0m
+    [1;31m^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\utils\_validators.py"[0m, line [35m88[0m, in [35m_inner_fn[0m
+    return fn(*args, **kwargs)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py"[0m, line [35m1018[0m, in [35mhf_hub_download[0m
+    return _hf_hub_download_to_cache_dir(
+        # Destination
+    ...<15 lines>...
+        dry_run=dry_run,
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py"[0m, line [35m1170[0m, in [35m_hf_hub_download_to_cache_dir[0m
+    [31m_raise_on_head_call_error[0m[1;31m(head_call_error, force_download, local_files_only)[0m
+    [31m~~~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py"[0m, line [35m1869[0m, in [35m_raise_on_head_call_error[0m
+    raise head_call_error
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py"[0m, line [35m1712[0m, in [35m_get_metadata_or_catch_error[0m
+    metadata = get_hf_file_metadata(
+        url=url,
+    ...<4 lines>...
+        retry_on_errors=retry_on_errors,
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\utils\_validators.py"[0m, line [35m88[0m, in [35m_inner_fn[0m
+    return fn(*args, **kwargs)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py"[0m, line [35m1620[0m, in [35mget_hf_file_metadata[0m
+    response = _httpx_follow_relative_redirects_with_backoff(
+        method="HEAD", url=url, headers=hf_headers, timeout=timeout, retry_on_errors=retry_on_errors
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\utils\_http.py"[0m, line [35m726[0m, in [35m_httpx_follow_relative_redirects_with_backoff[0m
+    [31mhf_raise_for_status[0m[1;31m(response)[0m
+    [31m~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\utils\_http.py"[0m, line [35m821[0m, in [35mhf_raise_for_status[0m
+    raise _format(GatedRepoError, message, response, repo_type=repo_type, repo_id=repo_id) from e
+[1;35mhuggingface_hub.errors.GatedRepoError[0m: [35m401 Client Error. (Request ID: Root=1-6a4b2e8c-4fe19748471aa12f6bbd5403;b02a811b-0c10-4cdb-ba16-6366a14222b8)
+
+Cannot access gated repo for url https://huggingface.co/meta-llama/Meta-Llama-3.1-8B-Instruct/resolve/main/config.json.
+Access to model meta-llama/Llama-3.1-8B-Instruct is restricted. You must have access to it and be authenticated to access it. Please log in.[0m
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py"[0m, line [35m746[0m, in [35mfrom_pretrained[0m
+    config = AutoConfig.from_pretrained(
+        pretrained_model_name_or_path, trust_remote_code=trust_remote_code, **kwargs
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\models\auto\configuration_auto.py"[0m, line [35m376[0m, in [35mfrom_pretrained[0m
+    config_dict, unused_kwargs = [31mPreTrainedConfig.get_config_dict[0m[1;31m(pretrained_model_name_or_path, **kwargs)[0m
+                                 [31m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\configuration_utils.py"[0m, line [35m705[0m, in [35mget_config_dict[0m
+    config_dict, kwargs = [31mcls._get_config_dict[0m[1;31m(pretrained_model_name_or_path, **kwargs)[0m
+                          [31m~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\configuration_utils.py"[0m, line [35m760[0m, in [35m_get_config_dict[0m
+    resolved_config_file = cached_file(
+        pretrained_model_name_or_path,
+    ...<9 lines>...
+        _commit_hash=commit_hash,
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\utils\hub.py"[0m, line [35m293[0m, in [35mcached_file[0m
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\utils\hub.py"[0m, line [35m503[0m, in [35mcached_files[0m
+    raise OSError(
+    ...<2 lines>...
+    ) from e
+[1;35mOSError[0m: [35mYou are trying to access a gated repo.
+Make sure to have access to it at https://huggingface.co/meta-llama/Meta-Llama-3.1-8B-Instruct.
+401 Client Error. (Request ID: Root=1-6a4b2e8c-4fe19748471aa12f6bbd5403;b02a811b-0c10-4cdb-ba16-6366a14222b8)
+
+Cannot access gated repo for url https://huggingface.co/meta-llama/Meta-Llama-3.1-8B-Instruct/resolve/main/config.json.
+Access to model meta-llama/Llama-3.1-8B-Instruct is restricted. You must have access to it and be authenticated to access it. Please log in.[0m
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\utils\_http.py"[0m, line [35m795[0m, in [35mhf_raise_for_status[0m
+    [31mresponse.raise_for_status[0m[1;31m()[0m
+    [31m~~~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\httpx\_models.py"[0m, line [35m829[0m, in [35mraise_for_status[0m
+    raise HTTPStatusError(message, request=request, response=self)
+[1;35mhttpx.HTTPStatusError[0m: [35mClient error '401 Unauthorized' for url 'https://huggingface.co/meta-llama/Meta-Llama-3.1-8B-Instruct/resolve/main/config.json'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/401[0m
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\utils\hub.py"[0m, line [35m437[0m, in [35mcached_files[0m
+    [31mhf_hub_download[0m[1;31m([0m
+    [31m~~~~~~~~~~~~~~~[0m[1;31m^[0m
+        [1;31mpath_or_repo_id,[0m
+        [1;31m^^^^^^^^^^^^^^^^[0m
+    ...<10 lines>...
+        [1;31mtqdm_class=tqdm_class,[0m
+        [1;31m^^^^^^^^^^^^^^^^^^^^^^[0m
+    [1;31m)[0m
+    [1;31m^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\utils\_validators.py"[0m, line [35m88[0m, in [35m_inner_fn[0m
+    return fn(*args, **kwargs)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py"[0m, line [35m1018[0m, in [35mhf_hub_download[0m
+    return _hf_hub_download_to_cache_dir(
+        # Destination
+    ...<15 lines>...
+        dry_run=dry_run,
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py"[0m, line [35m1170[0m, in [35m_hf_hub_download_to_cache_dir[0m
+    [31m_raise_on_head_call_error[0m[1;31m(head_call_error, force_download, local_files_only)[0m
+    [31m~~~~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py"[0m, line [35m1869[0m, in [35m_raise_on_head_call_error[0m
+    raise head_call_error
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py"[0m, line [35m1712[0m, in [35m_get_metadata_or_catch_error[0m
+    metadata = get_hf_file_metadata(
+        url=url,
+    ...<4 lines>...
+        retry_on_errors=retry_on_errors,
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\utils\_validators.py"[0m, line [35m88[0m, in [35m_inner_fn[0m
+    return fn(*args, **kwargs)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\file_download.py"[0m, line [35m1620[0m, in [35mget_hf_file_metadata[0m
+    response = _httpx_follow_relative_redirects_with_backoff(
+        method="HEAD", url=url, headers=hf_headers, timeout=timeout, retry_on_errors=retry_on_errors
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\utils\_http.py"[0m, line [35m726[0m, in [35m_httpx_follow_relative_redirects_with_backoff[0m
+    [31mhf_raise_for_status[0m[1;31m(response)[0m
+    [31m~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\huggingface_hub\utils\_http.py"[0m, line [35m821[0m, in [35mhf_raise_for_status[0m
+    raise _format(GatedRepoError, message, response, repo_type=repo_type, repo_id=repo_id) from e
+[1;35mhuggingface_hub.errors.GatedRepoError[0m: [35m401 Client Error. (Request ID: Root=1-6a4b2e8c-1315396f6de8dc4441dd29bc;d5e4af50-594f-4d5c-971d-5facd7851f16)
+
+Cannot access gated repo for url https://huggingface.co/meta-llama/Meta-Llama-3.1-8B-Instruct/resolve/main/config.json.
+Access to model meta-llama/Llama-3.1-8B-Instruct is restricted. You must have access to it and be authenticated to access it. Please log in.[0m
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File [35m"C:\Users\Usuario\AppData\Local\Programs\Python\Python314\Lib\threading.py"[0m, line [35m1082[0m, in [35m_bootstrap_inner[0m
+    [31mself._context.run[0m[1;31m(self.run)[0m
+    [31m~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\AppData\Local\Programs\Python\Python314\Lib\threading.py"[0m, line [35m1024[0m, in [35mrun[0m
+    [31mself._target[0m[1;31m(*self._args, **self._kwargs)[0m
+    [31m~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\utils\autoreload.py"[0m, line [35m64[0m, in [35mwrapper[0m
+    [31mfn[0m[1;31m(*args, **kwargs)[0m
+    [31m~~[0m[1;31m^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\core\management\commands\runserver.py"[0m, line [35m134[0m, in [35minner_run[0m
+    [31mself.check[0m[1;31m(**check_kwargs)[0m
+    [31m~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\core\management\base.py"[0m, line [35m496[0m, in [35mcheck[0m
+    all_issues = checks.run_checks(
+        app_configs=app_configs,
+    ...<2 lines>...
+        databases=databases,
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\core\checks\registry.py"[0m, line [35m89[0m, in [35mrun_checks[0m
+    new_errors = check(app_configs=app_configs, databases=databases)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\core\checks\urls.py"[0m, line [35m136[0m, in [35mcheck_custom_error_handlers[0m
+    handler = resolver.resolve_error_handler(status_code)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\urls\resolvers.py"[0m, line [35m743[0m, in [35mresolve_error_handler[0m
+    callback = getattr([1;31mself.urlconf_module[0m, "handler%s" % view_type, None)
+                       [1;31m^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\utils\functional.py"[0m, line [35m47[0m, in [35m__get__[0m
+    res = instance.__dict__[self.name] = [31mself.func[0m[1;31m(instance)[0m
+                                         [31m~~~~~~~~~[0m[1;31m^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\urls\resolvers.py"[0m, line [35m722[0m, in [35murlconf_module[0m
+    return import_module(self.urlconf_name)
+  File [35m"C:\Users\Usuario\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py"[0m, line [35m88[0m, in [35mimport_module[0m
+    return [31m_bootstrap._gcd_import[0m[1;31m(name[level:], package, level)[0m
+           [31m~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1398[0m, in [35m_gcd_import[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1371[0m, in [35m_find_and_load[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1342[0m, in [35m_find_and_load_unlocked[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m938[0m, in [35m_load_unlocked[0m
+  File [35m"<frozen importlib._bootstrap_external>"[0m, line [35m759[0m, in [35mexec_module[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m491[0m, in [35m_call_with_frames_removed[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\teseracto\urls.py"[0m, line [35m28[0m, in [35m<module>[0m
+    path('',[31minclude[0m[1;31m('chat.urls')[0m),
+            [31m~~~~~~~[0m[1;31m^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\django\urls\conf.py"[0m, line [35m39[0m, in [35minclude[0m
+    urlconf_module = import_module(urlconf_module)
+  File [35m"C:\Users\Usuario\AppData\Local\Programs\Python\Python314\Lib\importlib\__init__.py"[0m, line [35m88[0m, in [35mimport_module[0m
+    return [31m_bootstrap._gcd_import[0m[1;31m(name[level:], package, level)[0m
+           [31m~~~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1398[0m, in [35m_gcd_import[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1371[0m, in [35m_find_and_load[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m1342[0m, in [35m_find_and_load_unlocked[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m938[0m, in [35m_load_unlocked[0m
+  File [35m"<frozen importlib._bootstrap_external>"[0m, line [35m759[0m, in [35mexec_module[0m
+  File [35m"<frozen importlib._bootstrap>"[0m, line [35m491[0m, in [35m_call_with_frames_removed[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\chat\urls.py"[0m, line [35m2[0m, in [35m<module>[0m
+    from . import views
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\chat\views.py"[0m, line [35m11[0m, in [35m<module>[0m
+    from .llm_service import generate_report
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\chat\llm_service.py"[0m, line [35m23[0m, in [35m<module>[0m
+    tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\models\auto\tokenization_auto.py"[0m, line [35m750[0m, in [35mfrom_pretrained[0m
+    config = PreTrainedConfig.from_pretrained(pretrained_model_name_or_path, **kwargs)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\configuration_utils.py"[0m, line [35m664[0m, in [35mfrom_pretrained[0m
+    config_dict, kwargs = [31mcls.get_config_dict[0m[1;31m(pretrained_model_name_or_path, **kwargs)[0m
+                          [31m~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\configuration_utils.py"[0m, line [35m705[0m, in [35mget_config_dict[0m
+    config_dict, kwargs = [31mcls._get_config_dict[0m[1;31m(pretrained_model_name_or_path, **kwargs)[0m
+                          [31m~~~~~~~~~~~~~~~~~~~~[0m[1;31m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\configuration_utils.py"[0m, line [35m760[0m, in [35m_get_config_dict[0m
+    resolved_config_file = cached_file(
+        pretrained_model_name_or_path,
+    ...<9 lines>...
+        _commit_hash=commit_hash,
+    )
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\utils\hub.py"[0m, line [35m293[0m, in [35mcached_file[0m
+    file = cached_files(path_or_repo_id=path_or_repo_id, filenames=[filename], **kwargs)
+  File [35m"C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Lib\site-packages\transformers\utils\hub.py"[0m, line [35m503[0m, in [35mcached_files[0m
+    raise OSError(
+    ...<2 lines>...
+    ) from e
+[1;35mOSError[0m: [35mYou are trying to access a gated repo.
+Make sure to have access to it at https://huggingface.co/meta-llama/Meta-Llama-3.1-8B-Instruct.
+401 Client Error. (Request ID: Root=1-6a4b2e8c-1315396f6de8dc4441dd29bc;d5e4af50-594f-4d5c-971d-5facd7851f16)
+
+Cannot access gated repo for url https://huggingface.co/meta-llama/Meta-Llama-3.1-8B-Instruct/resolve/main/config.json.
+Access to model meta-llama/Llama-3.1-8B-Instruct is restricted. You must have access to it and be authenticated to access it. Please log in.[0m
+C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\teseracto\settings.py changed, reloading.

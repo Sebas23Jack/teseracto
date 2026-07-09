@@ -1,0 +1,89 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Ventas | Listado{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
+<style>
+    .wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
+    .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
+    .btn-nuevo { background: linear-gradient(135deg, #10b981, #059669); padding: 0.6rem 1.5rem; border-radius: 10px; color: white; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .card-modern { background: white; border-radius: 20px; padding: 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .badge-registrada { background: #f59e0b; color: white; padding: 4px 12px; border-radius: 30px; }
+    .badge-facturada { background: #10b981; color: white; padding: 4px 12px; border-radius: 30px; }
+    .badge-anulada { background: #ef4444; color: white; padding: 4px 12px; border-radius: 30px; }
+    .btn-accion { padding: 6px 12px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; margin: 2px; border: none; cursor: pointer; }
+    .btn-ver { background: #3b82f6; color: white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="main-header">
+        <h1><i class="fas fa-cash-register"></i> Gestión de Ventas</h1>
+        <p>Administra las ventas realizadas a clientes</p>
+        <br>
+    </div>
+    <div>
+        <a href="{% url 'venta_create' %}" class="btn-nuevo"><i class="fas fa-plus-circle"></i> Nueva Venta</a>
+    </div>
+    <br>
+    <div class="card-modern">
+        <table id="tablaVentas" class="display responsive" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Comprobante</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Subtotal</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in ventas %}
+                <tr>
+                    <td>{{ v.numero_comprobante }}</td>
+                    <td>{{ v.cliente_id }}</td>
+                    <td>{{ v.fecha_crea|date:"d/m/Y H:i" }}</td>
+                    <td>$ {{ v.sub_total|floatformat:2 }}</td>
+                    <td>$ {{ v.total|floatformat:2 }}</td>
+                    <td>
+                        {% if v.estado == 'REGISTRADA' %}<span class="badge-registrada">Registrada</span>
+                        {% elif v.estado == 'FACTURADA' %}<span class="badge-facturada">Facturada</span>
+                        {% elif v.estado == 'ANULADA' %}<span class="badge-anulada">Anulada</span>
+                        {% else %}{{ v.estado }}{% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'venta_detail' v.id %}" class="btn-accion btn-ver"><i class="fas fa-eye"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" style="text-align:center;color:#5b6e8c;padding:2rem;">No hay ventas registradas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<script>
+$(document).ready(function() {
+    $('#tablaVentas').DataTable({
+        responsive: true,
+        pageLength: 10,
+        language: { search: "Buscar:", lengthMenu: "Mostrar _MENU_ registros" },
+        order: [[0, 'desc']]
+    });
+});
+</script>
+{% endblock %}

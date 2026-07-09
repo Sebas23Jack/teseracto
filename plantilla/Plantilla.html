@@ -197,6 +197,8 @@ $(document).ready(function() {
         if (url && url.includes('sucursal')) entity = 'sucursal';
         else if (url && url.includes('empleado')) entity = 'empleado';
         else if (url && url.includes('empresa')) entity = 'empresa';
+        else if (url && url.includes('marca')) entity = 'marca';
+        else if (url && url.includes('unidadmedida')) entity = 'unidad de medida';
         
         
         Swal.fire({
@@ -234,6 +236,24 @@ $(document).ready(function() {
         });
     });
 
+    $(document).on('click', '.btnDesactivarCategoria', function() {
+        var url = $(this).data('url');
+        var nombre = $(this).data('nombre');
+        Swal.fire({
+            title: '¿Desactivar categoría?',
+            html: `¿Estás seguro de desactivar la categoría <strong>${nombre}</strong>?<br><small>La categoría debe estar vacía (sin productos asociados) para desactivarla.</small>`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#64748b',
+            confirmButtonText: 'Sí, desactivar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({ title: 'Procesando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                window.location.href = url;
+            }
+        });
+    });
     $(document).on('click', '.btnQuitarCaja', function() {
         var url = $(this).data('url');
         var nombre = $(this).data('nombre');
@@ -274,5 +294,98 @@ $(document).ready(function() {
 });
 </script>
 
+<script>
+$(document).ready(function() {
+    function calcularPrecioVenta(precioCompra, porcentaje) {
+        if (precioCompra === '' || isNaN(precioCompra) || parseFloat(precioCompra) < 0) return '';
+        if (porcentaje === '' || isNaN(porcentaje)) return '';
+        precioCompra = parseFloat(precioCompra);
+        porcentaje = parseFloat(porcentaje);
+        if (porcentaje < 0) return '';
+        return (precioCompra * (1 + porcentaje / 100)).toFixed(2);
+    }
+
+    function calcularPorcentaje(precioCompra, precioVenta) {
+        if (precioCompra === '' || isNaN(precioCompra) || parseFloat(precioCompra) <= 0) return '';
+        if (precioVenta === '' || isNaN(precioVenta) || parseFloat(precioVenta) < 0) return '';
+        precioCompra = parseFloat(precioCompra);
+        precioVenta = parseFloat(precioVenta);
+        if (precioVenta < precioCompra) return '';
+        return (((precioVenta / precioCompra) - 1) * 100).toFixed(2);
+    }
+
+    function actualizarDisplayPrecioCompra() {
+        var precio = $('#id_precio_compra').val();
+        if (precio && !isNaN(precio) && parseFloat(precio) >= 0) {
+            $('#precioCompraDisplay').text(parseFloat(precio).toFixed(2));
+        } else {
+            $('#precioCompraDisplay').text('0.00');
+        }
+    }
+
+    function recalcularTodosLosPreciosDesdePorcentajes() {
+        var precioCompra = $('#id_precio_compra').val();
+        if (precioCompra === '' || isNaN(precioCompra) || parseFloat(precioCompra) < 0) {
+            return;
+        }
+        var pares = [
+            { porcentajeId: 'id_porcentaje_cliente', precioId: 'id_precio_venta_cliente' },
+            { porcentajeId: 'id_porcentaje_distribuidor', precioId: 'id_precio_venta_distribuidor' },
+            { porcentajeId: 'id_porcentaje_promocion', precioId: 'id_precio_venta_promocion' }
+        ];
+        pares.forEach(function(par) {
+            var porcentaje = $('#' + par.porcentajeId).val();
+            if (porcentaje !== '' && !isNaN(porcentaje) && parseFloat(porcentaje) >= 0) {
+                var precioVenta = calcularPrecioVenta(precioCompra, porcentaje);
+                if (precioVenta !== '') {
+                    $('#' + par.precioId).val(precioVenta);
+                }
+            }
+        });
+    }
+
+    $('#id_precio_compra').on('input', function() {
+        actualizarDisplayPrecioCompra();
+        recalcularTodosLosPreciosDesdePorcentajes();
+    });
+
+    var pares = [
+        { porcentajeId: 'id_porcentaje_cliente', precioId: 'id_precio_venta_cliente' },
+        { porcentajeId: 'id_porcentaje_distribuidor', precioId: 'id_precio_venta_distribuidor' },
+        { porcentajeId: 'id_porcentaje_promocion', precioId: 'id_precio_venta_promocion' }
+    ];
+
+    pares.forEach(function(par) {
+        $('#' + par.porcentajeId).on('input', function() {
+            var precioCompra = $('#id_precio_compra').val();
+            var porcentaje = $(this).val();
+            var precioVenta = calcularPrecioVenta(precioCompra, porcentaje);
+            if (precioVenta !== '') {
+                $('#' + par.precioId).val(precioVenta);
+            } else {
+                $('#' + par.precioId).val('');
+            }
+        });
+
+        $('#' + par.precioId).on('input', function() {
+            var precioCompra = $('#id_precio_compra').val();
+            var precioVenta = $(this).val();
+            var porcentaje = calcularPorcentaje(precioCompra, precioVenta);
+            if (porcentaje !== '') {
+                $('#' + par.porcentajeId).val(porcentaje);
+            } else {
+                $('#' + par.porcentajeId).val('');
+            }
+        });
+    });
+
+    actualizarDisplayPrecioCompra();
+    recalcularTodosLosPreciosDesdePorcentajes();
+
+    setTimeout(function() {
+        recalcularTodosLosPreciosDesdePorcentajes();
+    }, 100);
+});
+</script>
 </body>
 </html>
