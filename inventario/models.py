@@ -41,7 +41,7 @@ class Categoria(models.Model):
         related_name='subcategorias'
     )
     nombre = models.CharField(max_length=100)
-    descripcion = models.TextField()
+    descripcion = models.TextField(blank=True, null=True)
     estado = models.BooleanField(default=True)
     usuario_crea = models.IntegerField()
     usuario_actualiza = models.IntegerField(null=True, blank=True)
@@ -111,7 +111,7 @@ class Producto(models.Model):
     marca = models.ForeignKey(Marca, on_delete=models.CASCADE, related_name='productos')
     nombre = models.CharField(max_length=150)
     modelo = models.CharField(max_length=255, blank=True, null=True)
-    descripcion = models.TextField()
+    descripcion = models.TextField(blank=True, null=True)
     stock_minimo = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     stock_maximo = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     empresa_id = models.IntegerField(null=True, blank=True)
@@ -183,9 +183,15 @@ class BodegaProducto(models.Model):
 
 class Compra(models.Model):
     ESTADO_CHOICES = (
-        ('REGISTRADA', 'Registrada'),
-        ('PROCESADA', 'Procesada'),
+        ('PENDIENTE', 'Pendiente'),
+        ('PAGADA', 'Pagada'),
+        ('RECIBIDA', 'Recibida'),
         ('ANULADA', 'Anulada'),
+        ('COMPLETA', 'Completa'),
+    )
+    TIPO_CHOICES = (
+        ('ACTIVO CORRIENTE', 'Activo Corriente'),
+        ('ACTIVO FIJO', 'Activo Fijo'),
     )
 
     id = models.AutoField(primary_key=True)
@@ -193,7 +199,12 @@ class Compra(models.Model):
     proveedor_id = models.IntegerField()
     usuario_codigo = models.IntegerField()
     numero_autorizacion = models.CharField(max_length=255, blank=True, null=True)
-    estado_compra = models.CharField(max_length=255, default='REGISTRADA')
+    estado_compra = models.CharField(
+        max_length=25,
+        choices=ESTADO_CHOICES,
+        default='Pendiente',
+        verbose_name='Estado de compra'
+    )
     base_imponible = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     impuesto_1 = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     impuesto_2 = models.DecimalField(max_digits=12, decimal_places=2, default=0)
@@ -201,15 +212,16 @@ class Compra(models.Model):
     sub_total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     descuento = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    forma_pago = models.CharField(max_length=255)
-    numero_cuotas = models.IntegerField(default=0)
-    porcentaje_interes = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-    monto_cuota = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    total_con_interes = models.DecimalField(max_digits=12, decimal_places=2, default=0)
-    tipo = models.CharField(max_length=1, default='C')
+    tipo = models.CharField(
+        max_length=25,
+        choices=TIPO_CHOICES,
+        default='ACTIVO CORRIENTE',
+        verbose_name='Tipo de compra'
+    )
     fecha_contable = models.DateTimeField()
+    proforma = models.ImageField(upload_to='compras/', blank=True, null=True, verbose_name='Compra')
     fecha_documento = models.DateTimeField()
-    estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default='REGISTRADA')
+    estado = models.BooleanField(default=True)
     fecha_crea = models.DateTimeField(auto_now_add=True)
     fecha_actualiza = models.DateTimeField(auto_now=True)
 
@@ -239,13 +251,22 @@ class CompraDetalle(models.Model):
 
 
 class DetallePagoCompra(models.Model):
+    FORMA_CHOICES = (
+        ('EFECTIVO', 'Efectivo'),
+        ('TRANSFERENCIA', 'Transferencia'),
+        ('CHEQUE', 'Cheque'),
+    )
     id = models.AutoField(primary_key=True)
-    compra = models.ForeignKey(Compra, on_delete=models.CASCADE, related_name='pagos')
-    numero_cuota = models.IntegerField()
-    forma_pago = models.CharField(max_length=30)
+    compra_id = models.ForeignKey(Compra, on_delete=models.CASCADE, related_name='pagos')
+    forma_pago = models.CharField(
+        max_length=25,
+        choices=FORMA_CHOICES,
+        default='Efectivo',
+        verbose_name='Forma de pago'
+    )
     monto = models.DecimalField(max_digits=12, decimal_places=2)
     descripcion = models.CharField(max_length=200, blank=True, null=True)
-    estado = models.BooleanField(default=True)
+    estado = models.BooleanField(default=False)
     usuario_crea = models.IntegerField()
     usuario_actualiza = models.IntegerField(null=True, blank=True)
     fecha_crea = models.DateTimeField(auto_now_add=True)

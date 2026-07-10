@@ -181,62 +181,13 @@
   </form>
 </div>
 {% endblock %}
-
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('sucursalForm');
     const provincia = document.getElementById('id_provincia');
     const canton = document.getElementById('id_canton');
     const parroquia = document.getElementById('id_parroquia');
-
-    function filtrarOpciones(selectElement, padreId) {
-      const padreSelect = document.getElementById(padreId);
-      if (!padreSelect) return;
-      const padreValue = padreSelect.value;
-      const options = selectElement.querySelectorAll('option');
-      let visibleCount = 0;
-      options.forEach(opt => {
-        if (opt.value === '') {
-          opt.style.display = '';
-          return;
-        }
-        const padre = opt.getAttribute('data-padre');
-        if (!padreValue || padre === padreValue) {
-          opt.style.display = '';
-          visibleCount++;
-        } else {
-          opt.style.display = 'none';
-        }
-      });
-      if (visibleCount === 0) {
-        selectElement.value = '';
-      } else {
-        const selectedOption = selectElement.options[selectElement.selectedIndex];
-        if (selectedOption && selectedOption.value !== '' && selectedOption.style.display === 'none') {
-          selectElement.value = '';
-        }
-      }
-    }
-
-    if (provincia && canton) {
-      provincia.addEventListener('change', function() {
-        filtrarOpciones(canton, 'id_provincia');
-        if (parroquia) {
-          parroquia.value = '';
-          filtrarOpciones(parroquia, 'id_canton');
-        }
-      });
-      filtrarOpciones(canton, 'id_provincia');
-    }
-
-    if (canton && parroquia) {
-      canton.addEventListener('change', function() {
-        filtrarOpciones(parroquia, 'id_canton');
-      });
-      filtrarOpciones(parroquia, 'id_canton');
-    }
 
     function isValidText(value) {
       return /^[a-zA-Z0-9\s]+$/.test(value);
@@ -244,6 +195,8 @@
     function isValidPhone(value) {
       return /^\d+$/.test(value);
     }
+
+    const form = document.getElementById('sucursalForm');
 
     form.addEventListener('submit', function(e) {
       e.preventDefault();
@@ -266,6 +219,7 @@
         Swal.fire('Error', 'El nombre no puede exceder 120 caracteres.', 'error');
         return;
       }
+
       if (!provinciaVal) {
         Swal.fire('Error', 'Debe seleccionar una provincia.', 'error');
         return;
@@ -274,10 +228,12 @@
         Swal.fire('Error', 'Debe seleccionar un cantón.', 'error');
         return;
       }
+
       if (direccion && direccion.length > 200) {
         Swal.fire('Error', 'La dirección no puede exceder 200 caracteres.', 'error');
         return;
       }
+
       if (telefono) {
         if (!isValidPhone(telefono)) {
           Swal.fire('Error', 'El teléfono solo puede contener dígitos.', 'error');
@@ -288,26 +244,31 @@
           return;
         }
       }
-      
-      Swal.fire({
-        title: '¿Guardar sucursal?',
-        text: 'Verifique que los datos sean correctos.',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#1a7fe8',
-        confirmButtonText: '<i class="fas fa-check"></i> Sí, guardar',
-        cancelButtonText: '<i class="fas fa-times"></i> Cancelar'
-      }).then((result) => {
-        if (result.isConfirmed) {
-          Swal.fire({
-            title: 'Guardando...',
-            allowOutsideClick: false,
-            didOpen: () => Swal.showLoading()
-          });
-          form.submit();
-        }
-      });
+
+      window.mostrarConfirmacionYEnviar(form);
     });
   });
+</script>
+<script>
+  window.mostrarConfirmacionYEnviar = function(form) {
+    Swal.fire({
+      title: '¿Guardar sucursal?',
+      text: 'Verifique que los datos sean correctos.',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#1a7fe8',
+      confirmButtonText: '<i class="fas fa-check"></i> Sí, guardar',
+      cancelButtonText: '<i class="fas fa-times"></i> Cancelar'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire({
+          title: 'Guardando...',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+        form.submit();
+      }
+    });
+  };
 </script>
 {% endblock %}

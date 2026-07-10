@@ -387,5 +387,60 @@ $(document).ready(function() {
     }, 100);
 });
 </script>
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Filtro jerárquico para localidades
+    function filtrarOpciones(selectElement, padreId) {
+      const padreSelect = document.getElementById(padreId);
+      if (!padreSelect) return;
+      const padreValue = padreSelect.value;
+      const options = selectElement.querySelectorAll('option');
+      let visibleCount = 0;
+      options.forEach(opt => {
+        if (opt.value === '') {
+          opt.style.display = '';
+          return;
+        }
+        const padre = opt.getAttribute('data-padre');
+        if (!padreValue || padre === padreValue) {
+          opt.style.display = '';
+          visibleCount++;
+        } else {
+          opt.style.display = 'none';
+        }
+      });
+      if (visibleCount === 0) {
+        selectElement.value = '';
+      } else {
+        const selectedOption = selectElement.options[selectElement.selectedIndex];
+        if (selectedOption && selectedOption.value !== '' && selectedOption.style.display === 'none') {
+          selectElement.value = '';
+        }
+      }
+    }
+
+    const provincia = document.getElementById('id_provincia');
+    const canton = document.getElementById('id_canton');
+    const parroquia = document.getElementById('id_parroquia');
+
+    if (provincia && canton) {
+      provincia.addEventListener('change', function() {
+        filtrarOpciones(canton, 'id_provincia');
+        if (parroquia) {
+          parroquia.value = '';
+          filtrarOpciones(parroquia, 'id_canton');
+        }
+      });
+      filtrarOpciones(canton, 'id_provincia');
+    }
+
+    if (canton && parroquia) {
+      canton.addEventListener('change', function() {
+        filtrarOpciones(parroquia, 'id_canton');
+      });
+      filtrarOpciones(parroquia, 'id_canton');
+    }
+  });
+</script>
 </body>
 </html>

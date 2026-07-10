@@ -191,6 +191,12 @@
                         {% endif %}
                     </td>
                 </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: #5b6e8c; padding: 2rem;">
+                            <i class="fas fa-info-circle"></i> No hay sucursales registradas.
+                        </td>
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>

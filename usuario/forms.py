@@ -316,7 +316,6 @@ class AsignarCajaForm(forms.Form):
                 empleado=empleado
             )
             self.fields['caja'].queryset = queryset
-            # Si el empleado ya tiene una caja, seleccionarla por defecto
             if empleado.caja_set.exists():
                 caja_actual = empleado.caja_set.first()
                 if caja_actual in queryset:

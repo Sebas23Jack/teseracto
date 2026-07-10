@@ -767,7 +767,6 @@ def bodega_asignar_producto(request, bodega_id):
         if form.is_valid():
             with transaction.atomic():
                 producto = form.cleaned_data['producto']
-
                 aplicar_incremento = form.cleaned_data.get('aplicar_incremento', False)
 
                 bp = form.save(
@@ -781,6 +780,41 @@ def bodega_asignar_producto(request, bodega_id):
                 bp.usuario_crea = request.user.id
                 bp.usuario_actualiza = request.user.id
                 bp.save()
+
+                datos_nuevos = {
+                    'bodega_id': bp.bodega_id,
+                    'producto_id': bp.producto_id,
+                    'stock': float(bp.stock),
+                    'precio_compra': float(bp.precio_compra),
+                    'porcentaje_cliente': float(bp.porcentaje_cliente),
+                    'precio_venta_cliente': float(bp.precio_venta_cliente),
+                    'porcentaje_distribuidor': float(bp.porcentaje_distribuidor),
+                    'precio_venta_distribuidor': float(bp.precio_venta_distribuidor),
+                    'porcentaje_promocion': float(bp.porcentaje_promocion),
+                    'precio_venta_promocion': float(bp.precio_venta_promocion),
+                    'estado': bp.estado,
+                    'costo_produccion_aplicado': float(costo_produccion),
+                    'porcentaje_ganancia_aplicado': float(porcentaje_ganancia),
+                    'aplicar_incremento': aplicar_incremento,
+                }
+
+                descripcion = (
+                    f"Asignación del producto '{producto.nombre}' (ID: {producto.id}) "
+                    f"a la bodega '{bodega.nombre}' (ID: {bodega.id}) "
+                    f"con stock {bp.stock} por {request.user.username}. "
+                    f"Costo producción: {costo_produccion}, "
+                    f"Incremento ganancia: {'Sí' if aplicar_incremento else 'No'}"
+                )
+
+                Auditoria.objects.create(
+                    tabla_afectada='bodega_producto',
+                    operacion='CREATE',
+                    registro_id=bp.id,
+                    datos_anteriores=None,
+                    datos_nuevos=datos_nuevos,
+                    usuario_crea=request.user.id,
+                    descripcion=descripcion
+                )
 
             messages.success(request, f'Producto "{producto.nombre}" asignado a bodega "{bodega.nombre}" correctamente.')
             return redirect('bodega_list')

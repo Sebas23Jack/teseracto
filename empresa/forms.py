@@ -111,9 +111,9 @@ class EmpresaForm(forms.ModelForm):
 
     def save(self, commit=True):
         instance = super().save(commit=False)
-        provincia = self.cleaned_data.get('provincia')
-        canton = self.cleaned_data.get('canton')
-        parroquia = self.cleaned_data.get('parroquia')
+        provincia = self.cleaned_data.get('PROVINCIA')
+        canton = self.cleaned_data.get('CANTON')
+        parroquia = self.cleaned_data.get('PARROQUIA')
 
         if parroquia:
             instance.localidad = parroquia
@@ -127,6 +127,7 @@ class EmpresaForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+    
 class SucursalForm(forms.ModelForm):
     nombre = forms.CharField(
         max_length=120,

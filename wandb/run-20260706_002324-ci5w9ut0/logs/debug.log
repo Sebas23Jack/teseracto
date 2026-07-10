@@ -1,7 +1,0 @@
-2026-07-06 00:23:24,816 INFO    django-main-thread:17460 [wandb_init.py:setup_run_log_directory():725] Logging user logs to C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\wandb\run-20260706_002324-ci5w9ut0\logs\debug.log
-2026-07-06 00:23:24,818 INFO    django-main-thread:17460 [wandb_init.py:setup_run_log_directory():726] Logging internal logs to C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\wandb\run-20260706_002324-ci5w9ut0\logs\debug-internal.log
-2026-07-06 00:23:24,818 INFO    django-main-thread:17460 [wandb_init.py:init():768] calling init triggers
-2026-07-06 00:23:24,819 INFO    django-main-thread:17460 [wandb_init.py:init():773] wandb.init called with sweep_config: {}
-config: {'_wandb': {}}
-2026-07-06 00:28:27,588 INFO    wandb-AsyncioManager-main:17460 [service_client.py:_forward_responses():122] [no run ID] Reached EOF.
-2026-07-06 00:28:27,590 INFO    wandb-AsyncioManager-main:17460 [mailbox.py:close():154] [no run ID] Closing mailbox, abandoning 2 handles.

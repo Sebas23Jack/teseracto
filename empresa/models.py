@@ -15,7 +15,8 @@ class Localidad(models.Model):
 
     TIPO_CHOICES = (
         ('PROVINCIA', 'Provincia'),
-        ('CANTON', 'Ciudad'),
+        ('CANTON', 'Canton'),
+        ('PARROQUIA', 'Parroquia'),
     )
 
     tipo = models.CharField(

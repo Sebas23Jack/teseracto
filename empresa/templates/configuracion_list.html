@@ -144,7 +144,6 @@
         <table id="tablaConfigs" class="display responsive" style="width:100%">
             <thead>
                 <tr>
-                    <th>ID</th>
                     <th>Nombre</th>
                     <th>Descripción</th>
                     <th>ID Auxiliar</th>
@@ -155,7 +154,6 @@
             <tbody>
                 {% for cfg in configuraciones %}
                 <tr>
-                    <td>{{ cfg.id }}</td>
                     <td>{{ cfg.nombre }}</td>
                     <td>{{ cfg.descripcion }}</td>
                     <td>{{ cfg.id_auxiliar|default:"—" }}</td>
@@ -173,6 +171,12 @@
                         </button>
                     </td>
                 </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #5b6e8c; padding: 2rem;">
+                            <i class="fas fa-info-circle"></i> No hay configuraciones registradas.
+                        </td>
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>

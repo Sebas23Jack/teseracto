@@ -58,7 +58,7 @@
         <a href="{% url 'bodega_asignar_producto' bodega.id %}" class="btn-nuevo" style="background: linear-gradient(135deg, #3b82f6, #2563eb); padding: 0.6rem 1.5rem; border-radius: 10px; color: white; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
             <i class="fas fa-plus-circle"></i> Asignar producto
         </a>
-        <a href="{% url 'bodega_list' %}" class="btn-secondary">
+        <a href="{% url 'bodega_list' %}?sucursal={{ bodega.sucursal.id }}" class="btn-secondary">
             <i class="fas fa-arrow-left"></i> Volver a Bodegas
         </a>
     </div>
@@ -67,7 +67,6 @@
         <table id="tablaAsignados" class="display responsive" style="width:100%">
             <thead>
                 <tr>
-                    <th>ID</th>
                     <th>Código</th>
                     <th>Producto</th>
                     <th>Stock</th>
@@ -100,6 +99,12 @@
                     <td>
                     </td>
                 </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="9" style="text-align: center; color: #5b6e8c; padding: 2rem;">
+                            <i class="fas fa-info-circle"></i> No hay productos asignados a esta bodega.
+                        </td>
+                    </tr>
                 {% endfor %}
             </tbody>
         </table>
