@@ -127,7 +127,6 @@
   <form method="post" id="bodegaForm">
     {% csrf_token %}
     
-    <!-- Campo oculto para enviar el ID de la sucursal -->
     {% if sucursal_id %}
       <input type="hidden" name="sucursal" value="{{ sucursal_id }}">
     {% endif %}

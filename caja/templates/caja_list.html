@@ -4,10 +4,6 @@
 {% block title %}Cajas | Listado{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
     .cajas-wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
     .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
@@ -51,7 +47,9 @@
         <br>
     </div>
     <div>
+        {% if perms.caja.add_caja %}
         <a href="{% url 'caja_create' %}" class="btn-nuevo"><i class="fas fa-plus-circle"></i> Nueva Caja</a>
+        {% endif %}
     </div>
     <br>
     <div class="card-modern">
@@ -91,38 +89,34 @@
                         {% endif %}
                     </td>
                     <td>
-                        <a href="{% url 'caja_edit' c.id %}" class="btn-accion btn-editar" title="Editar"><i class="fas fa-pencil-alt"></i></a>
-                        <a href="{% url 'caja_historial' c.id %}" class="btn-accion btn-historial" title="Historial"><i class="fas fa-history"></i></a>
+                        {% if perms.caja.change_caja %}
+                                <a href="{% url 'caja_edit' c.id %}" class="btn-accion btn-editar" title="Editar"><i class="fas fa-pencil-alt"></i></a>
+                        {% endif %}
+                        {% if perms.caja.view_caja %}<a href="{% url 'caja_historial' c.id %}" class="btn-accion btn-historial" title="Historial"><i class="fas fa-history"></i></a>{% endif %}
                         
                         {% if c.estado %}
                             {% if c.estado_caja %}
-                                <span class="btn-accion btn-abrir btn-accion-disabled" title="Ya está abierta"><i class="fas fa-door-open"></i></span>
-                                <a href="{% url 'caja_arqueo' c.id %}" class="btn-accion btn-arqueo" title="Realizar arqueo"><i class="fas fa-check-double"></i></a>
-                                <a href="{% url 'caja_cerrar' c.id %}" class="btn-accion btn-cerrar" title="Cerrar caja"><i class="fas fa-door-closed"></i></a>
-                                <a href="{% url 'caja_movimiento' c.id %}" class="btn-accion btn-movimiento" title="Realizar movimiento"><i class="fas fa-exchange-alt"></i></a>
+                                {% if perms.caja.change_caja %}<span class="btn-accion btn-abrir btn-accion-disabled" title="Ya está abierta"><i class="fas fa-door-open"></i></span>{% endif %}
+                                {% if perms.caja.change_caja %}<a href="{% url 'caja_arqueo' c.id %}" class="btn-accion btn-arqueo" title="Realizar arqueo"><i class="fas fa-check-double"></i></a>{% endif %}
+                                {% if perms.caja.change_caja %}<a href="{% url 'caja_cerrar' c.id %}" class="btn-accion btn-cerrar" title="Cerrar caja"><i class="fas fa-door-closed"></i></a>{% endif %}
+                                {% if perms.caja.add_cajamovimiento %}<a href="{% url 'caja_movimiento' c.id %}" class="btn-accion btn-movimiento" title="Realizar movimiento"><i class="fas fa-exchange-alt"></i></a>{% endif %}
                                 
                             {% else %}
-                                <a href="{% url 'caja_abrir' c.id %}" class="btn-accion btn-abrir" title="Abrir caja"><i class="fas fa-door-open"></i></a>
-                                <button class="btn-accion btn-desactivar btnDesactivarCaja" data-url="{% url 'caja_desactivar' c.id %}" data-nombre="{{ c.nombre }}" title="Desactivar"><i class="fas fa-toggle-off"></i></button>
-                                <span class="btn-accion btn-arqueo btn-accion-disabled" title="La caja debe estar abierta para arqueo"><i class="fas fa-check-double"></i></span>
-                                <span class="btn-accion btn-cerrar btn-accion-disabled" title="Ya está cerrada"><i class="fas fa-door-closed"></i></span>
-                                <span class="btn-accion btn-movimiento btn-accion-disabled" title="Caja cerrada"><i class="fas fa-exchange-alt"></i></span>
+                                {% if perms.caja.change_caja %}<a href="{% url 'caja_abrir' c.id %}" class="btn-accion btn-abrir" title="Abrir caja"><i class="fas fa-door-open"></i></a>{% endif %}
+                                {% if perms.caja.delete_caja %}<button class="btn-accion btn-desactivar btnDesactivarCaja" data-url="{% url 'caja_desactivar' c.id %}" data-nombre="{{ c.nombre }}" title="Desactivar"><i class="fas fa-toggle-off"></i></button>{% endif %}
+                                {% if perms.caja.change_caja %}<span class="btn-accion btn-arqueo btn-accion-disabled" title="La caja debe estar abierta para arqueo"><i class="fas fa-check-double"></i></span>{% endif %}
+                                {% if perms.caja.change_caja %}<span class="btn-accion btn-cerrar btn-accion-disabled" title="Ya está cerrada"><i class="fas fa-door-closed"></i></span>{% endif %}
+                                {% if perms.caja.add_cajamovimiento %}<span class="btn-accion btn-movimiento btn-accion-disabled" title="Caja cerrada"><i class="fas fa-exchange-alt"></i></span>{% endif %}
                                 
                             {% endif %}
                             
                         {% else %}
-                            <span class="btn-accion btn-abrir btn-accion-disabled" title="Inactiva"><i class="fas fa-door-open"></i></span>
-                            <span class="btn-accion btn-arqueo btn-accion-disabled" title="Inactiva"><i class="fas fa-check-double"></i></span>
-                            <span class="btn-accion btn-cerrar btn-accion-disabled" title="Inactiva"><i class="fas fa-door-closed"></i></span>
-                            <span class="btn-accion btn-movimiento btn-accion-disabled" title="Inactiva"><i class="fas fa-exchange-alt"></i></span>
-                            <span class="btn-accion btn-desactivar btn-accion-disabled" title="Inactiva"><i class="fas fa-toggle-off"></i></span>
+                            {% if perms.caja.change_caja %}<span class="btn-accion btn-abrir btn-accion-disabled" title="Inactiva"><i class="fas fa-door-open"></i></span>{% endif %}
+                            {% if perms.caja.change_caja %}<span class="btn-accion btn-arqueo btn-accion-disabled" title="Inactiva"><i class="fas fa-check-double"></i></span>{% endif %}
+                            {% if perms.caja.change_caja %}<span class="btn-accion btn-cerrar btn-accion-disabled" title="Inactiva"><i class="fas fa-door-closed"></i></span>{% endif %}
+                            {% if perms.caja.add_cajamovimiento %}<span class="btn-accion btn-movimiento btn-accion-disabled" title="Inactiva"><i class="fas fa-exchange-alt"></i></span>{% endif %}
+                            {% if perms.caja.delete_caja %}<span class="btn-accion btn-desactivar btn-accion-disabled" title="Inactiva"><i class="fas fa-toggle-off"></i></span>{% endif %}
                         {% endif %}
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="9" style="text-align: center; color: #5b6e8c; padding: 2rem;">
-                        <i class="fas fa-info-circle"></i> No hay cajas registradas.
                     </td>
                 </tr>
                 {% endfor %}

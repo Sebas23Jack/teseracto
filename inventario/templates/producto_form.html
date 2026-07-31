@@ -109,6 +109,33 @@
         .form-actions { flex-direction: column; }
         .btn-primary, .btn-secondary { justify-content: center; }
     }
+    .btn-quick-add {
+        width: 38px; height: 38px; border-radius: 10px; border: 2px solid #1a7fe8;
+        background: #f0f7ff; color: #1a7fe8; cursor: pointer; font-size: 0.85rem;
+        display: flex; align-items: center; justify-content: center; transition: 0.15s;
+        flex-shrink: 0;
+    }
+    .btn-quick-add:hover { background: #1a7fe8; color: #fff; }
+    .modal-box {
+        background: #fff; border-radius: 18px; max-width: 450px; width: 92%;
+        padding: 1.6rem; box-shadow: 0 20px 45px rgba(15,27,45,0.35);
+        max-height: 90vh; overflow-y: auto;
+    }
+    .modal-header-custom {
+        display: flex; justify-content: space-between; align-items: center;
+        border-bottom: 1px solid #eef2f6; padding-bottom: 0.9rem; margin-bottom: 1.2rem;
+    }
+    .modal-header-custom h5 { font-weight: 700; font-size: 1.05rem; margin: 0; display: flex; align-items: center; gap: 0.5rem; color: #1e293b; }
+    .modal-header-custom h5 i { color: #1a7fe8; }
+    .modal-close-btn { background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 8px; font-size: 1.25rem; cursor: pointer; color: #64748b; }
+    .modal-close-btn:hover { background: #fee2e2; color: #dc2626; }
+    .modal-form-group { margin-bottom: 1rem; }
+    .modal-form-group label { display: block; font-weight: 500; font-size: 0.85rem; margin-bottom: 0.3rem; color: #1e293b; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed #eef2f6; }
+    .btn-modal-save { background: #1a7fe8; color: white; border: none; padding: 0.6rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer; }
+    .btn-modal-save:hover { background: #0e6ad1; }
+    .btn-modal-cancel { background: #f1f5f9; color: #334155; border: none; padding: 0.6rem 1.3rem; border-radius: 10px; font-weight: 600; cursor: pointer; }
+    .btn-modal-cancel:hover { background: #e2e8f0; }
 </style>
 {% endblock %}
 
@@ -127,7 +154,22 @@
     {% for field in form %}
       <div class="form-group">
         {{ field.label_tag }}
-        {{ field }}
+        <div style="display:flex;gap:8px;align-items:center;">
+          {{ field }}
+          {% if field.name == 'categoria' %}
+            <button type="button" class="btn-quick-add" onclick="abrirModal('categoria')" title="Crear categoria">
+              <i class="fas fa-plus"></i>
+            </button>
+          {% elif field.name == 'unidad_medida' %}
+            <button type="button" class="btn-quick-add" onclick="abrirModal('unidad')" title="Crear unidad de medida">
+              <i class="fas fa-plus"></i>
+            </button>
+          {% elif field.name == 'marca' %}
+            <button type="button" class="btn-quick-add" onclick="abrirModal('marca')" title="Crear marca">
+              <i class="fas fa-plus"></i>
+            </button>
+          {% endif %}
+        </div>
         {% if field.errors %}
           <ul class="errorlist">
             {% for error in field.errors %}
@@ -151,29 +193,116 @@
     </div>
   </form>
 </div>
+
+<div class="modal" id="modalQuickAdd" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,27,45,0.55); z-index:1050; justify-content:center; align-items:center; backdrop-filter: blur(2px);">
+  <div class="modal-box">
+    <div class="modal-header-custom">
+      <h5 id="modalTitle"><i class="fas fa-plus"></i> Crear Registro</h5>
+      <button type="button" class="modal-close-btn" onclick="cerrarModal()">&times;</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const form = document.getElementById('productoForm');
-    form.addEventListener('submit', function(e) {
-        e.preventDefault();
-        Swal.fire({
-            title: '¿Está seguro?',
-            text: "Se guardarán los cambios del producto.",
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#1a7fe8',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Sí, guardar',
-            cancelButtonText: 'Cancelar'
-        }).then((result) => {
-            if (result.isConfirmed) {
+  var csrfToken = '{{ csrf_token }}';
+
+  function abrirModal(tipo) {
+    var modal = document.getElementById('modalQuickAdd');
+    var title = document.getElementById('modalTitle');
+    var body = document.getElementById('modalBody');
+    
+    var forms = {
+      categoria: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Electrónicos"></div><div class="modal-form-group"><label>Descripcion</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripcion (opcional)"></textarea></div>',
+      unidad: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Kilogramo"></div><div class="modal-form-group"><label>Abreviatura *</label><input type="text" id="modal-abreviatura" class="form-control" placeholder="Ej: kg" maxlength="10"></div>',
+      marca: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Samsung"></div><div class="modal-form-group"><label>Descripcion</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripcion (opcional)"></textarea></div>'
+    };
+    
+    var titles = {
+      categoria: '<i class="fas fa-folder-plus"></i> Crear Categoría',
+      unidad: '<i class="fas fa-ruler-vertical"></i> Crear Unidad de Medida',
+      marca: '<i class="fas fa-tags"></i> Crear Marca'
+    };
+    
+    title.innerHTML = titles[tipo];
+    body.innerHTML = forms[tipo] + '<div class="modal-actions"><button type="button" class="btn-modal-cancel" onclick="cerrarModal()">Cancelar</button><button type="button" class="btn-modal-save" onclick="guardarModal(\'' + tipo + '\')"><i class="fas fa-check"></i> Guardar</button></div>';
+    modal.style.display = 'flex';
+  }
+
+  function cerrarModal() {
+    document.getElementById('modalQuickAdd').style.display = 'none';
+  }
+
+  function guardarModal(tipo) {
+    var nombre = document.getElementById('modal-nombre').value.trim();
+    if (!nombre) {
+      Swal.fire('Aviso', 'El nombre es obligatorio.', 'warning');
+      return;
+    }
+    
+    var urls = {
+      categoria: '{% url "categoria_create" %}',
+      unidad: '{% url "unidadmedida_create" %}',
+      marca: '{% url "marca_create" %}'
+    };
+    
+    var data = new FormData();
+    data.append('csrfmiddlewaretoken', csrfToken);
+    data.append('nombre', nombre);
+    
+    if (tipo === 'categoria' || tipo === 'marca') {
+      var desc = document.getElementById('modal-descripcion');
+      if (desc) data.append('descripcion', desc.value);
+    }
+    if (tipo === 'unidad') {
+      var abrev = document.getElementById('modal-abreviatura');
+      if (abrev) data.append('abreviatura', abrev.value.trim());
+    }
+    
+    fetch(urls[tipo], {
+      method: 'POST',
+      body: data,
+      credentials: 'same-origin'
+    }).then(function(resp) {
+      return resp.text().then(function(text) {
+        return { ok: resp.ok, text: text, status: resp.status };
+      });
+    }).then(function(result) {
+      if (result.ok && result.status === 200) {
+        Swal.fire('Exito', 'Registro creado correctamente.', 'success');
+        cerrarModal();
+        var selectMap = { categoria: 'id_categoria', unidad: 'id_unidad_medida', marca: 'id_marca' };
+        location.reload();
+      } else {
+        Swal.fire('Error', 'No se pudo crear el registro. Verifique los datos.', 'error');
+      }
+    }).catch(function() {
+      Swal.fire('Error', 'Error de conexion.', 'error');
+    });
+  }
+
+  window.addEventListener('click', function(e) {
+    if (e.target.id === 'modalQuickAdd') cerrarModal();
+  });
+
+  document.getElementById('productoForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    Swal.fire({
+        title: '¿Está seguro?',
+        text: "Se guardarán los cambios del producto.",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#1a7fe8',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Sí, guardar',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
             form.submit();
-            }
-        });
+        }
     });
   });
 </script>

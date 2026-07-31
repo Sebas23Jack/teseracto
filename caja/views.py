@@ -12,7 +12,10 @@ from auditoria.models import Auditoria
 @login_required
 @permission_required('caja.view_caja', raise_exception=True)
 def caja_list(request):
-    cajas = Caja.objects.select_related('empleado').all().order_by('nombre')
+    qs = Caja.objects.select_related('empleado')
+    if not request.user.is_superuser:
+        qs = qs.filter(empleado=request.user.empleado)
+    cajas = qs.all().order_by('nombre')
     return render(request, 'caja_list.html', {'cajas': cajas})
 
 @login_required
@@ -50,16 +53,49 @@ def caja_create(request):
 @permission_required('caja.change_caja', raise_exception=True)
 def caja_edit(request, pk):
     caja = get_object_or_404(Caja, pk=pk)
+    datos_anteriores = {
+        'nombre': caja.nombre,
+        'efectivo': float(caja.efectivo),
+        'transferencia': float(caja.transferencia),
+        'cheque': float(caja.cheque),
+        'monto_total': float(caja.monto_total),
+        'estado': caja.estado,
+        'estado_caja': caja.estado_caja,
+    }
+
     if request.method == 'POST':
         form = CajaEditForm(request.POST, instance=caja)
         if form.is_valid():
-            caja = form.save(commit=False)
-            caja.usuario_actualiza = request.user.id
-            caja.save()
-            messages.success(request, f' Caja "{caja.nombre}" actualizada correctamente.')
+            with transaction.atomic():
+                caja = form.save(commit=False)
+                caja.usuario_actualiza = request.user.id
+                caja.save()
+
+                datos_nuevos = {
+                    'nombre': caja.nombre,
+                    'efectivo': float(caja.efectivo),
+                    'transferencia': float(caja.transferencia),
+                    'cheque': float(caja.cheque),
+                    'monto_total': float(caja.monto_total),
+                    'estado': caja.estado,
+                    'estado_caja': caja.estado_caja,
+                }
+
+                Auditoria.objects.create(
+                    tabla_afectada='caja',
+                    operacion='UPDATE',
+                    registro_id=caja.id,
+                    datos_anteriores=datos_anteriores,
+                    datos_nuevos=datos_nuevos,
+                    usuario_crea=request.user.id,
+                    descripcion=f"Edición de caja '{caja.nombre}' (ID: {caja.id}) por {request.user.username}."
+                )
+
+            messages.success(request, f'Caja "{caja.nombre}" actualizada correctamente.')
             return redirect('caja_list')
     else:
         form = CajaEditForm(instance=caja)
+
     return render(request, 'caja_form.html', {'form': form, 'title': 'Editar Caja', 'caja': caja})
 
 

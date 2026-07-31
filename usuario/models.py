@@ -14,6 +14,7 @@ class Persona(AbstractUser):
     usuario_actualiza = models.IntegerField(null=True, blank=True)
     fecha_crea = models.DateTimeField(auto_now_add=True)
     fecha_actualiza = models.DateTimeField(auto_now=True)
+    password_changed = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = 'persona'
@@ -24,18 +25,56 @@ class Persona(AbstractUser):
         return self.get_full_name() or self.username
 
 class Cliente(Persona):
+
+    
+    TIPO_CLIENTE_CHOICES = (
+        ('MINORISTA', 'Minorista'),
+        ('MAYORISTA', 'Mayorista'),
+        ('DISTRIBUIDOR', 'Distribuidor'),
+        ('EMPRESA', 'Empresa'),
+    )
+
+    tipo_cliente = models.CharField(
+        max_length=20,
+        choices=TIPO_CLIENTE_CHOICES,
+        default='MINORISTA'
+    )
+
     limite_credito = models.DecimalField(
         max_digits=12,
         decimal_places=2,
         default=0
     )
-    tipo_persona = models.CharField(
-        max_length=20,
-        choices=[
-            ('NATURAL', 'Natural'),
-            ('JURIDICA', 'Jurídica')
-        ],
-        default='NATURAL'
+
+    saldo = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0
+    )
+
+    dias_credito = models.PositiveSmallIntegerField(
+        default=0,
+        help_text="0 = contado"
+    )
+
+    limite_mora = models.PositiveSmallIntegerField(
+        default=30,
+        help_text="Días permitidos antes de bloquear el crédito"
+    )
+
+
+    acepta_credito = models.BooleanField(
+        default=False
+    )
+
+    estado_credito = models.BooleanField(
+        default=True,
+        help_text="False = Cliente bloqueado para compras a crédito"
+    )
+
+    observacion = models.TextField(
+        blank=True,
+        null=True
     )
 
     class Meta:

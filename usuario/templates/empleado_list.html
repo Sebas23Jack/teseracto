@@ -4,10 +4,6 @@
 {% block title %}Empleados | Listado{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
     .wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
     .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
@@ -60,7 +56,9 @@
         <br>
     </div>
     <div>
+        {% if perms.usuario.add_empleado %}
         <a href="{% url 'empleado_create' %}" class="btn-nuevo"><i class="fas fa-plus-circle"></i> Nuevo Empleado</a>
+        {% endif %}
     </div>
     <br>
     <div class="card-modern">
@@ -102,9 +100,12 @@
                         {% endif %}
                     </td>
                     <td>
+                        {% if perms.usuario.change_empleado %}
                         <a href="{% url 'empleado_edit' emp.id %}" class="btn-accion btn-editar" title="Editar">
                             <i class="fas fa-pencil-alt"></i>
                         </a>
+                        {% endif %}
+                        {% if perms.usuario.change_empleado %}
                         <button class="btn-accion btn-estado btnCambiarEstado" 
                                 data-url="{% url 'empleado_toggle_estado' emp.id %}"
                                 data-nombre="{{ emp.get_full_name }}"
@@ -112,30 +113,31 @@
                                 title="Cambiar estado">
                             <i class="fas {% if emp.estado %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i>
                         </button>
+                        {% endif %}
+                        {% if perms.usuario.change_empleado %}
                         <button class="btn-accion btn-enviar btnReenviarCredenciales" 
                                 data-url="{% url 'empleado_reenviar_credenciales' emp.id %}"
                                 data-nombre="{{ emp.get_full_name }}"
                                 title="Reenviar credenciales">
                             <i class="fas fa-envelope"></i>
                         </button>
+                        {% endif %}
+                        {% if perms.usuario.change_empleado %}
                         <a href="{% url 'empleado_asignar_roles' emp.id %}" class="btn-accion btn-roles" title="Asignar roles">
                             <i class="fas fa-user-tag"></i>
                         </a>
+                        {% endif %}
                         {% for group in emp.groups.all %}
                             {% if group.name == 'Vendedor' %}
+                                {% if perms.usuario.change_empleado %}
                                 <a href="{% url 'empleado_asignar_caja' emp.id %}" class="btn-accion btn-caja" title="Asignar caja">
                                     <i class="fas fa-cash-register"></i>
                                 </a>
+                                {% endif %}
                             {% endif %}
                         {% endfor %}
                     </td>
                 </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="8" style="text-align: center; color: #5b6e8c; padding: 2rem;">
-                            <i class="fas fa-info-circle"></i> No hay empleados registrados.
-                        </td>
-                    </tr>
                 {% endfor %}
             </tbody>
         </table>

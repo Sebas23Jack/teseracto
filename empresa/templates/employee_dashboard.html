@@ -1,0 +1,195 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Mi Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dash-wrapper { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+    .dash-header { margin-bottom: 1.5rem; }
+    .dash-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; margin: 0; }
+    .dash-header p { color: #64748b; margin: 4px 0 0; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .kpi-card { background: white; border-radius: 16px; padding: 1rem 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #eef2f6; }
+    .kpi-label { font-size: 0.75rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.6rem; font-weight: 700; color: #1e293b; margin-top: 2px; font-family: 'IBM Plex Mono', monospace; }
+    .kpi-icon { font-size: 1.1rem; color: #1a7fe8; margin-bottom: 4px; }
+    .info-card { background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #eef2f6; margin-bottom: 1.5rem; }
+    .info-card h3 { font-size: 1rem; font-weight: 700; margin: 0 0 1rem; display: flex; align-items: center; gap: 8px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+    .info-item .label { font-weight: 600; color: #64748b; font-size: 0.85rem; }
+    .info-item .value { color: #1e293b; }
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+    .chart-card { background: white; border-radius: 16px; padding: 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #eef2f6; }
+    .chart-card h3 { font-size: 0.9rem; font-weight: 700; margin: 0 0 0.5rem; display: flex; align-items: center; gap: 6px; }
+    .chart-card canvas { max-height: 200px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 0.75rem; font-weight: 600; color: #64748b; text-transform: uppercase; padding: 0.6rem 0.5rem; border-bottom: 1px solid #eef2f6; }
+    td { padding: 0.5rem; font-size: 0.88rem; border-bottom: 1px solid #f1f5f9; }
+    .quick-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1rem; }
+    .btn-quick { background: #1a7fe8; color: white; padding: 0.6rem 1.2rem; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+    .btn-quick:hover { background: #0e6ad1; color: white; transform: translateY(-1px); }
+    .btn-quick-secondary { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+    .btn-quick-secondary:hover { background: #e2e8f0; color: #1e293b; }
+    .badge-caja-open { background: #d1fae5; color: #065f46; padding: 4px 12px; border-radius: 20px; font-weight: 600; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px; }
+    .badge-estado { padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; }
+    .badge-pendiente { background: #fef3c7; color: #92400e; }
+    .badge-autorizada { background: #dbeafe; color: #1e40af; }
+    .badge-anulada { background: #fee2e2; color: #991b1b; }
+    .badge-registrada { background: #e0e7ff; color: #3730a3; }
+    @media (max-width: 768px) { .chart-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+    <div class="dash-header">
+        <h1><i class="fas fa-user-tie" style="color:#1a7fe8;"></i> Bienvenido, {{ user.first_name|default:user.username }}</h1>
+        <p>Tu panel personal de ventas y caja</p>
+    </div>
+
+    <div class="info-card">
+        <h3><i class="fas fa-info-circle"></i> Tu Informacion</h3>
+        <div class="info-grid">
+            <div class="info-item"><span class="label">Sucursal:</span> <span class="value">{{ sucursal.nombre|default:"Sin asignar" }}</span></div>
+            <div class="info-item">
+                <span class="label">Caja:</span>
+                <span class="value">
+                    {% if caja_actual %}
+                        <span class="badge-caja-open"><i class="fas fa-circle" style="font-size:0.5rem;"></i> {{ caja_actual.nombre }}</span>
+                    {% else %}
+                        <span style="color:#dc2626;">Sin caja abierta</span>
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-shopping-bag"></i></div>
+            <div class="kpi-label">Ventas Hoy</div>
+            <div class="kpi-value">{{ num_ventas_hoy }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div class="kpi-label">Total Hoy</div>
+            <div class="kpi-value">${{ total_ventas_hoy|floatformat:2 }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-calendar-month"></i></div>
+            <div class="kpi-label">Ventas Mes</div>
+            <div class="kpi-value">{{ num_ventas_mes }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="kpi-label">Total Mes</div>
+            <div class="kpi-value">${{ total_ventas_mes|floatformat:2 }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-receipt"></i></div>
+            <div class="kpi-label">Ticket Prom.</div>
+            <div class="kpi-value">${{ ticket_promedio_mes|floatformat:2 }}</div>
+        </div>
+    </div>
+
+    <div class="quick-actions">
+        <a href="{% url 'venta_create' %}" class="btn-quick"><i class="fas fa-plus-circle"></i> Nueva Venta</a>
+        {% if sucursal and not caja_actual %}
+        <a href="{% url 'caja_list_sucursal' sucursal_codigo=sucursal.id %}" class="btn-quick btn-quick-secondary"><i class="fas fa-cash-register"></i> Abrir Caja</a>
+        {% endif %}
+        <a href="{% url 'venta_list' %}" class="btn-quick btn-quick-secondary"><i class="fas fa-receipt"></i> Mis Ventas</a>
+        <a href="{% url 'producto_list' %}" class="btn-quick btn-quick-secondary"><i class="fas fa-box"></i> Productos</a>
+    </div>
+
+    <div class="chart-grid">
+        <div class="chart-card">
+            <h3><i class="fas fa-chart-area" style="color:#1a7fe8;"></i> Ventas del Mes por Dia</h3>
+            <canvas id="chartVentasDia"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3><i class="fas fa-chart-pie" style="color:#1a7fe8;"></i> Metodo de Pago</h3>
+            <canvas id="chartMetodoPago"></canvas>
+        </div>
+    </div>
+
+    <div class="info-card">
+        <h3><i class="fas fa-history"></i> Tus Ultimas Ventas</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cliente</th>
+                    <th>Total</th>
+                    <th>Tipo</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venta in ventas_recientes %}
+                <tr>
+                    <td>{{ venta.numero_comprobante }}</td>
+                    <td>{{ venta.cliente.get_full_name }}</td>
+                    <td>${{ venta.total|floatformat:2 }}</td>
+                    <td>{{ venta.get_tipo_venta_display }}</td>
+                    <td><span class="badge-estado badge-{{ venta.estado|lower }}">{{ venta.get_estado_display }}</span></td>
+                    <td>{{ venta.fecha|date:"d/m/Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align:center;color:#94a3b8;">No tienes ventas registradas</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var azul = '#1a7fe8', verde = '#10b981', naranja = '#f97316', violeta = '#8b5cf6';
+
+    // Ventas por dia del mes
+    var ctx1 = document.getElementById('chartVentasDia');
+    if (ctx1) {
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: {{ dias_labels|safe }},
+                datasets: [{
+                    label: 'Ventas ($)',
+                    data: {{ dias_valores|safe }},
+                    borderColor: azul,
+                    backgroundColor: azul + '11',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: azul,
+                    pointRadius: 3,
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    // Metodo de pago
+    var ctx2 = document.getElementById('chartMetodoPago');
+    if (ctx2) {
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: {{ metodo_labels|safe }},
+                datasets: [{
+                    data: {{ metodo_valores|safe }},
+                    backgroundColor: [azul, verde, naranja, violeta],
+                    borderWidth: 0,
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } } }
+        });
+    }
+});
+</script>
+{% endblock %}

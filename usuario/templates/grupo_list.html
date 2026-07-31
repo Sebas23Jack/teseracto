@@ -4,10 +4,6 @@
 {% block title %}Grupos | Listado{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
     .wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
     .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
@@ -90,12 +86,6 @@
                         </a>
                     </td>
                 </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="4" style="text-align: center; color: #5b6e8c; padding: 2rem;">
-                            <i class="fas fa-info-circle"></i> No hay grupos registrados.
-                        </td>
-                    </tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -104,10 +94,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 $(document).ready(function() {
     if ($.fn.DataTable.isDataTable('#tablaGrupos')) {

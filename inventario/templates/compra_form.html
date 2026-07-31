@@ -1,52 +1,321 @@
 {% extends 'Plantilla.html' %}
 {% load static %}
 
-{% block title %}{{ title }}{% endblock %}
+{% block title %}Nueva Compra{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
+    
     .form-card {
         background: #ffffff;
         border-radius: 20px;
         box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
-        padding: 2rem;
-        max-width: 1000px;
-        margin: 0 auto;
+        padding: 2.5rem;
+        max-width: 1100px;
+        margin: 2rem auto;
         border: 1px solid #eef2f6;
     }
-    .form-title { font-size: 1.75rem; font-weight: 600; color: #000000; margin-bottom: 0.5rem; }
-    .form-subtitle { color: #4a5b6e; font-size: 0.9rem; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid #eef2f6; }
-    .form-group { margin-bottom: 1.5rem; }
-    label { display: block; font-weight: 500; font-size: 0.85rem; margin-bottom: 0.4rem; color: #1e293b; }
-    input, select, textarea { width: 100%; padding: 0.7rem 1rem; border: 1px solid #d1d9e6; border-radius: 12px; font-size: 0.9rem; transition: all 0.2s ease; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: #1a7fe8; box-shadow: 0 0 0 3px rgba(26,127,232,0.15); }
-    .btn-primary { background: #1a7fe8; border: none; padding: 0.7rem 1.8rem; border-radius: 40px; font-weight: 500; color: white; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
-    .btn-primary:hover { background: #0e6ad1; transform: translateY(-1px); }
-    .btn-success { background: #10b981; border: none; padding: 0.7rem 1.8rem; border-radius: 40px; font-weight: 500; color: white; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
-    .btn-success:hover { background: #059669; transform: translateY(-1px); }
-    .btn-danger { background: #ef4444; border: none; padding: 0.7rem 1.8rem; border-radius: 40px; font-weight: 500; color: white; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
-    .btn-danger:hover { background: #dc2626; transform: translateY(-1px); }
-    .btn-secondary { background: #f1f5f9; border: 1px solid #e2e8f0; padding: 0.7rem 1.8rem; border-radius: 40px; font-weight: 500; color: #1e293b; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; }
-    .btn-secondary:hover { background: #e6edf4; text-decoration: none; color: #0f172a; }
-    .form-actions { margin-top: 2rem; display: flex; gap: 1rem; justify-content: flex-end; flex-wrap: wrap; }
-    .errorlist { color: #dc2626; font-size: 0.75rem; margin-top: 0.3rem; list-style: none; padding-left: 0; }
-    .help-text { font-size: 0.7rem; color: #5b6e8c; margin-top: 4px; display: block; }
-    .detalle-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; padding: 0.5rem; background: #f8fafc; border-radius: 8px; margin-bottom: 0.5rem; }
-    .detalle-row input, .detalle-row select { flex: 1; min-width: 80px; }
-    .detalle-row .btn-remove { background: #ef4444; color: white; border: none; border-radius: 6px; padding: 0.3rem 0.8rem; cursor: pointer; }
-    .detalle-row .btn-remove:hover { background: #dc2626; }
-    .totales-box { background: #f0f7ff; border-radius: 12px; padding: 1rem; margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; }
-    .totales-box .item { text-align: center; }
-    .totales-box .item .label { font-size: 0.75rem; color: #64748b; }
-    .totales-box .item .value { font-size: 1.2rem; font-weight: 600; color: #1a7fe8; }
-    .pagos-box { margin-top: 1rem; padding: 1rem; background: #f8fafc; border-radius: 12px; }
-    .pago-row { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+
+    .form-title {
+        font-size: 1.75rem;
+        font-weight: 600;
+        color: #0b1b33;
+        margin-bottom: 0.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .form-subtitle {
+        color: #4a5b6e;
+        font-size: 0.9rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #eef2f6;
+    }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        margin: 0 -0.75rem;
+    }
+
+    .col-12, .col-md-6, .col-md-4, .col-md-3 {
+        padding: 0 0.75rem;
+        flex: 0 0 100%;
+    }
+
+    @media (min-width: 768px) {
+        .col-md-6 { flex: 0 0 50%; }
+        .col-md-4 { flex: 0 0 33.333%; }
+        .col-md-3 { flex: 0 0 25%; }
+    }
+
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+
+    label {
+        display: block;
+        font-weight: 500;
+        font-size: 0.85rem;
+        margin-bottom: 0.3rem;
+        color: #1e293b;
+    }
+
+    input, textarea, select {
+        width: 100%;
+        padding: 0.6rem 1rem;
+        border: 1px solid #d1d9e6;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        background: #fff;
+    }
+
+    input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #1a7fe8;
+        box-shadow: 0 0 0 3px rgba(26,127,232,0.15);
+    }
+
+    .help-text {
+        font-size: 0.7rem;
+        color: #5b6e8c;
+        margin-top: 4px;
+        display: block;
+    }
+
+    .errorlist {
+        color: #dc2626;
+        font-size: 0.75rem;
+        margin-top: 0.3rem;
+        list-style: none;
+        padding-left: 0;
+    }
+
+    .alert-danger {
+        background: #fee2e2;
+        border-left: 4px solid #dc2626;
+        padding: 1rem;
+        border-radius: 10px;
+        margin-bottom: 1.5rem;
+        color: #991b1b;
+    }
+
+    .btn {
+        border: none;
+        padding: 0.6rem 1.5rem;
+        border-radius: 40px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+        text-decoration: none;
+    }
+
+    .btn-primary {
+        background: #1a7fe8;
+        color: white;
+    }
+    .btn-primary:hover {
+        background: #0e6ad1;
+        transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        color: #1e293b;
+    }
+    .btn-secondary:hover {
+        background: #e6edf4;
+        color: #0f172a;
+    }
+
+    .btn-success {
+        background: #10b981;
+        color: white;
+        padding: 0.6rem 1.2rem;
+    }
+    .btn-success:hover {
+        background: #059669;
+    }
+
+    .btn-danger {
+        background: #ef4444;
+        color: white;
+        padding: 0.3rem 0.7rem;
+        border-radius: 8px;
+    }
+    .btn-danger:hover {
+        background: #dc2626;
+    }
+
+    .form-actions {
+        margin-top: 2.5rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        border-top: 1px solid #eef2f6;
+        padding-top: 2rem;
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #0b1b33;
+        margin: 2rem 0 1rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .productos-wrapper {
+        background: #fafbfc;
+        border-radius: 16px;
+        padding: 1.25rem;
+        border: 1px solid #eef2f6;
+    }
+
+    .add-product-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .add-product-row .form-group {
+        flex: 1 1 180px;
+        margin-bottom: 0;
+    }
+
+    .add-product-row .btn {
+        flex: 0 0 auto;
+    }
+
+    
+    .table-responsive {
+        overflow-x: auto;
+        margin-top: 1rem;
+    }
+
+    .table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.9rem;
+    }
+
+    .table th, .table td {
+        padding: 10px 12px;
+        border: 1px solid #e2e8f0;
+        vertical-align: middle;
+    }
+
+    .table th {
+        background: #f1f5f9;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .table tfoot td {
+        background: #f8fafc;
+        font-weight: 600;
+    }
+
+    .total-compra {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #1a7fe8;
+    }
+
+    .cantidad-input {
+        width: 80px;
+        text-align: center;
+    }
+
+    .file-input-container {
+        position: relative;
+        width: 100%;
+    }
+
+    .file-input-container input[type="file"] {
+        opacity: 0;
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+        z-index: 2;
+    }
+
+    .file-input-label {
+        display: block;
+        padding: 0.75rem 1rem;
+        border: 2px dashed #d1d9e6;
+        border-radius: 12px;
+        text-align: center;
+        background: #f8fafc;
+        color: #4a5b6e;
+        transition: 0.2s;
+        cursor: pointer;
+        font-size: 0.9rem;
+    }
+
+    .file-input-label i {
+        font-size: 1.75rem;
+        display: block;
+        margin-bottom: 4px;
+        color: #1a7fe8;
+    }
+
+    .file-input-label:hover {
+        border-color: #1a7fe8;
+        background: #f0f7ff;
+    }
+
+    .file-preview {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f1f5f9;
+        padding: 8px 14px;
+        border-radius: 8px;
+        margin-top: 8px;
+    }
+
+    .file-preview i {
+        font-size: 1.4rem;
+        color: #dc2626;
+    }
+
+    .file-preview .file-name {
+        flex: 1;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    .file-preview .remove-file {
+        color: #ef4444;
+        cursor: pointer;
+        font-size: 1.2rem;
+    }
+    .file-preview .remove-file:hover {
+        color: #dc2626;
+    }
+
+    
     @media (max-width: 768px) {
-        .form-card { margin: 1rem; padding: 1.5rem; }
-        .form-actions { flex-direction: column; }
-        .btn-primary, .btn-success, .btn-danger, .btn-secondary { justify-content: center; }
-        .detalle-row { flex-direction: column; }
-        .detalle-row input, .detalle-row select { width: 100%; }
+        .form-card { padding: 1.5rem; margin: 1rem; }
+        .form-actions { flex-direction: column; align-items: stretch; }
+        .form-actions .btn { justify-content: center; }
+        .add-product-row { flex-direction: column; align-items: stretch; }
+        .add-product-row .form-group { flex: 1 1 auto; }
+        .add-product-row .btn { align-self: flex-start; }
     }
 </style>
 {% endblock %}
@@ -54,31 +323,55 @@
 {% block content %}
 <div class="form-card">
     <div class="form-title">
-        <i class="fas fa-shopping-cart" style="color:#1a7fe8;"></i> {{ title }}
+        <i class="fas fa-shopping-cart" style="color:#1a7fe8;"></i> Nueva Compra
     </div>
     <div class="form-subtitle">
-        Complete los datos de la compra. Los campos con * son obligatorios.
+        Complete los datos de la compra. Los campos marcados con <span class="text-danger">*</span> son obligatorios.
     </div>
 
-    <form method="post" id="compraForm">
+    <form method="post" enctype="multipart/form-data" id="formCompra" novalidate>
         {% csrf_token %}
 
+        {% if errores_formulario or form.non_field_errors %}
+            <div class="alert-danger">
+                <strong><i class="fas fa-exclamation-circle"></i> Por favor, corrija los siguientes errores:</strong>
+                <ul>
+                    {% for error in errores_formulario %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
         <div class="row">
             <div class="col-md-6">
                 <div class="form-group">
-                    <label>Proveedor *</label>
-                    <select name="proveedor" id="id_proveedor" class="form-control" required>
-                        <option value="">Seleccione un proveedor</option>
-                        {% for p in form.fields.proveedor.choices %}
-                            {% if p.0 %}<option value="{{ p.0 }}">{{ p.1 }}</option>{% endif %}
+                    <label for="id_proveedor">Proveedor *</label>
+                    <select name="proveedor_id" id="id_proveedor" class="form-control" required>
+                        <option value="" selected disabled>Seleccione un proveedor</option>
+                        {% for proveedor in proveedores %}
+                            <option value="{{ proveedor.id }}"
+                                {% if form.proveedor_id.value|stringformat:"s" == proveedor.id|stringformat:"s" %}selected{% endif %}>
+                                {{ proveedor.get_full_name|default:proveedor.username }}
+                            </option>
                         {% endfor %}
                     </select>
+                    {% if form.proveedor_id.errors %}
+                        <div class="errorlist">{{ form.proveedor_id.errors }}</div>
+                    {% endif %}
                 </div>
             </div>
+
             <div class="col-md-6">
                 <div class="form-group">
-                    <label>Bodega *</label>
-                    {{ form.bodega }}
+                    <label for="id_tipo">Tipo de compra *</label>
+                    {{ form.tipo }}
+                    {% if form.tipo.errors %}
+                        <div class="errorlist">{{ form.tipo.errors }}</div>
+                    {% endif %}
                 </div>
             </div>
         </div>
@@ -86,97 +379,138 @@
         <div class="row">
             <div class="col-md-6">
                 <div class="form-group">
-                    <label>Fecha Contable *</label>
-                    {{ form.fecha_contable }}
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="form-group">
-                    <label>Fecha Documento *</label>
+                    <label for="id_fecha_documento">Fecha del documento *</label>
                     {{ form.fecha_documento }}
+                    {% if form.fecha_documento.errors %}
+                        <div class="errorlist">{{ form.fecha_documento.errors }}</div>
+                    {% endif %}
                 </div>
             </div>
-        </div>
 
-        <div class="row">
-            <div class="col-md-4">
+            <div class="col-md-6">
                 <div class="form-group">
-                    <label>Nº Autorización</label>
+                    <label for="id_numero_autorizacion">Número de autorización <small class="text-muted">(opcional)</small></label>
                     {{ form.numero_autorizacion }}
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label>Forma de Pago *</label>
-                    {{ form.forma_pago }}
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="form-group">
-                    <label>Nº Cuotas</label>
-                    {{ form.numero_cuotas }}
+                    {% if form.numero_autorizacion.errors %}
+                        <div class="errorlist">{{ form.numero_autorizacion.errors }}</div>
+                    {% endif %}
                 </div>
             </div>
         </div>
 
         <div class="row">
-            <div class="col-md-4">
+            <div class="col-md-6">
                 <div class="form-group">
-                    <label>% Interés</label>
-                    {{ form.porcentaje_interes }}
+                    <label for="id_proforma">Proforma <small class="text-muted">(PDF, opcional)</small></label>
+                    <div class="file-input-container">
+                        {{ form.proforma }}
+                        <label for="id_proforma" class="file-input-label">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <span>Seleccionar archivo PDF (máx 2MB)</span>
+                        </label>
+                    </div>
+                    <div id="file-preview-container" style="display:none;" class="file-preview">
+                        <i class="fas fa-file-pdf"></i>
+                        <span class="file-name" id="file-name"></span>
+                        <span class="remove-file" id="remove-file"><i class="fas fa-times-circle"></i></span>
+                    </div>
+                    <small class="help-text">Solo se permiten archivos PDF de hasta 2 MB.</small>
+                    {% if form.proforma.errors %}
+                        <div class="errorlist">{{ form.proforma.errors }}</div>
+                    {% endif %}
                 </div>
             </div>
-            <div class="col-md-8">
+        </div>
+
+        <div class="section-title">
+            <i class="fas fa-boxes"></i> Productos a comprar
+        </div>
+
+        <div class="productos-wrapper">
+            <div class="add-product-row">
                 <div class="form-group">
-                    <label>Observación</label>
-                    {{ form.observacion }}
+                    <label for="select-producto">Producto *</label>
+                    <select id="select-producto" class="form-control">
+                        <option value="" selected disabled>Seleccione un producto</option>
+                    </select>
                 </div>
+
+                <div class="form-group">
+                    <label for="cantidad-producto">Cantidad *</label>
+                    <input type="number" id="cantidad-producto" class="form-control" value="1" min="1" step="1">
+                </div>
+
+                <button type="button" class="btn btn-success" id="btnAgregarProducto">
+                    <i class="fas fa-plus"></i> Agregar
+                </button>
+            </div>
+
+            
+            <div class="table-responsive">
+                <table class="table" id="tablaProductos">
+                    <thead>
+                        <tr>
+                            <th style="width:30%;">Producto</th>
+                            <th style="width:18%;">Precio unitario ($)</th>
+                            <th style="width:15%;">Cantidad</th>
+                            <th style="width:18%;">Subtotal ($)</th>
+                            <th style="width:10%;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productosBody">
+                        
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" style="text-align: right;"><strong>Subtotal:</strong></td>
+                            <td id="subtotal">0.00</td>
+                            <td></td>
+                        </tr>
+                        <tr id="fila-iva">
+                            <td colspan="3" style="text-align: right;">
+                                <strong>IVA (<span id="label-iva">{{ base_imponible|floatformat:2 }}</span>%):</strong>
+                            </td>
+                            <td id="iva">0.00</td>
+                            <td></td>
+                        </tr>
+                        <tr id="fila-impuesto1"{% if impuesto_1 <= 0 %} style="display:none;"{% endif %}>
+                            <td colspan="3" style="text-align: right;">
+                                <strong>Impuesto 1 (<span id="label-impuesto1">{{ impuesto_1|floatformat:2 }}</span>%):</strong>
+                            </td>
+                            <td id="impuesto1">0.00</td>
+                            <td></td>
+                        </tr>
+                        <tr id="fila-impuesto2"{% if impuesto_2 <= 0 %} style="display:none;"{% endif %}>
+                            <td colspan="3" style="text-align: right;">
+                                <strong>Impuesto 2 (<span id="label-impuesto2">{{ impuesto_2|floatformat:2 }}</span>%):</strong>
+                            </td>
+                            <td id="impuesto2">0.00</td>
+                            <td></td>
+                        </tr>
+                        <tr id="fila-impuesto3"{% if impuesto_3 <= 0 %} style="display:none;"{% endif %}>
+                            <td colspan="3" style="text-align: right;">
+                                <strong>Impuesto 3 (<span id="label-impuesto3">{{ impuesto_3|floatformat:2 }}</span>%):</strong>
+                            </td>
+                            <td id="impuesto3">0.00</td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td colspan="3" style="text-align: right; font-weight: bold; font-size: 1.05rem;">Total:</td>
+                            <td id="total" class="total-compra">0.00</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
             </div>
         </div>
 
-        <hr>
-        <h4><i class="fas fa-list"></i> Detalle de Productos</h4>
-        <div id="detalleContainer">
-            <div class="detalle-row" id="detalleTemplate" style="display:none;">
-                <input type="text" class="producto-autocomplete" placeholder="Buscar producto..." style="flex:2;">
-                <input type="hidden" class="producto-id" name="producto_id[]">
-                <input type="text" class="nombre-producto" name="nombre_producto[]" placeholder="Nombre" style="flex:2;" readonly>
-                <input type="number" class="cantidad" name="cantidad[]" placeholder="Cantidad" step="0.01" style="flex:1;">
-                <input type="number" class="precio" name="precio[]" placeholder="Precio" step="0.01" style="flex:1;">
-                <input type="text" class="detalles" name="detalles[]" placeholder="Detalles" style="flex:2;">
-                <button type="button" class="btn-remove" onclick="removeDetalle(this)"><i class="fas fa-times"></i></button>
-            </div>
-        </div>
-        <button type="button" class="btn-success" onclick="addDetalle()"><i class="fas fa-plus"></i> Agregar Producto</button>
-
-        <div class="totales-box" id="totalesBox">
-            <div class="item"><span class="label">Subtotal</span><span class="value" id="subtotal">0.00</span></div>
-            <div class="item"><span class="label">Descuento</span><span class="value" id="descuentoTotal">0.00</span></div>
-            <div class="item"><span class="label">Total</span><span class="value" id="total">0.00</span></div>
-        </div>
-
-        <hr>
-        <h4><i class="fas fa-credit-card"></i> Pagos</h4>
-        <div id="pagoContainer">
-            <div class="pago-row" id="pagoTemplate" style="display:none;">
-                <input type="number" class="pago-cuota" name="pago_cuota[]" placeholder="Cuota Nº" style="flex:1;">
-                <select class="pago-forma" name="pago_forma[]" style="flex:1;">
-                    <option value="EFECTIVO">Efectivo</option>
-                    <option value="TRANSFERENCIA">Transferencia</option>
-                    <option value="CHEQUE">Cheque</option>
-                </select>
-                <input type="number" class="pago-monto" name="pago_monto[]" placeholder="Monto" step="0.01" style="flex:1;">
-                <input type="text" class="pago-descripcion" name="pago_descripcion[]" placeholder="Descripción" style="flex:2;">
-                <button type="button" class="btn-remove" onclick="removePago(this)"><i class="fas fa-times"></i></button>
-            </div>
-        </div>
-        <button type="button" class="btn-success" onclick="addPago()"><i class="fas fa-plus"></i> Agregar Pago</button>
+        <input type="hidden" name="productos_data" id="productosData">
 
         <div class="form-actions">
-            <button type="submit" class="btn-primary" id="btnGuardar">
+            <button type="submit" class="btn btn-primary" id="btnGuardar">
                 <i class="fas fa-save"></i> Guardar Compra
             </button>
-            <a href="{% url 'compra_list' %}" class="btn-secondary">
+            <a href="{% url 'compra_list' %}" class="btn btn-secondary">
                 <i class="fas fa-arrow-left"></i> Cancelar
             </a>
         </div>
@@ -185,182 +519,335 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
-let detalleCount = 0;
-let pagoCount = 0;
+$(document).ready(function() {
 
-function addDetalle() {
-    const template = document.getElementById('detalleTemplate');
-    const clone = template.cloneNode(true);
-    clone.style.display = 'flex';
-    clone.id = `detalle_${detalleCount}`;
-    clone.querySelectorAll('input').forEach(el => {
-        if (el.type !== 'hidden') el.value = '';
-        else el.value = '';
-    });
-    document.getElementById('detalleContainer').appendChild(clone);
-    detalleCount++;
-    // Auto completar producto
-    const input = clone.querySelector('.producto-autocomplete');
-    const prodId = clone.querySelector('.producto-id');
-    const prodNombre = clone.querySelector('.nombre-producto');
-    input.addEventListener('input', function() {
-        const query = this.value;
-        if (query.length < 2) return;
-        fetch(`/productos/api/buscar/?q=${query}`)
-            .then(r => r.json())
-            .then(data => {
-                if (data.results && data.results.length > 0) {
-                    prodId.value = data.results[0].id;
-                    prodNombre.value = data.results[0].nombre;
-                }
-            });
-    });
-    // Recalcular totales al cambiar cantidad o precio
-    clone.querySelector('.cantidad').addEventListener('input', calcularTotales);
-    clone.querySelector('.precio').addEventListener('input', calcularTotales);
-    calcularTotales();
-}
+    var productosSeleccionados = [];
+    var ivaPorcentaje = {{ base_imponible|default:"0" }}, imp1Porcentaje = {{ impuesto_1|default:"0" }}, imp2Porcentaje = {{ impuesto_2|default:"0" }}, imp3Porcentaje = {{ impuesto_3|default:"0" }};
 
-function removeDetalle(btn) {
-    btn.closest('.detalle-row').remove();
-    calcularTotales();
-}
-
-function addPago() {
-    const template = document.getElementById('pagoTemplate');
-    const clone = template.cloneNode(true);
-    clone.style.display = 'flex';
-    clone.id = `pago_${pagoCount}`;
-    clone.querySelectorAll('input').forEach(el => el.value = '');
-    document.getElementById('pagoContainer').appendChild(clone);
-    pagoCount++;
-}
-
-function removePago(btn) {
-    btn.closest('.pago-row').remove();
-}
-
-function calcularTotales() {
-    let subtotal = 0;
-    document.querySelectorAll('.detalle-row').forEach(row => {
-        if (row.id === 'detalleTemplate') return;
-        const cant = parseFloat(row.querySelector('.cantidad').value) || 0;
-        const prec = parseFloat(row.querySelector('.precio').value) || 0;
-        subtotal += cant * prec;
-    });
-    const descuento = parseFloat(document.querySelector('[name="descuento"]')?.value) || 0;
-    const total = subtotal - descuento;
-    document.getElementById('subtotal').textContent = subtotal.toFixed(2);
-    document.getElementById('descuentoTotal').textContent = descuento.toFixed(2);
-    document.getElementById('total').textContent = total.toFixed(2);
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-    // Agregar campo descuento al formulario si no existe
-    const form = document.getElementById('compraForm');
-    const descuentoField = document.querySelector('[name="descuento"]');
-    if (!descuentoField) {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = 'descuento';
-        input.value = '0';
-        form.appendChild(input);
-    }
-    // Agregar primer detalle por defecto
-    addDetalle();
-    // Calcular totales al cambiar descuento
-    document.querySelector('[name="descuento"]')?.addEventListener('input', calcularTotales);
-});
-
-// Submit con AJAX
-document.getElementById('compraForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const formData = new FormData(this);
-    const data = {
-        compra: {
-            proveedor_id: formData.get('proveedor'),
-            bodega_id: formData.get('bodega'),
-            fecha_contable: formData.get('fecha_contable'),
-            fecha_documento: formData.get('fecha_documento'),
-            numero_autorizacion: formData.get('numero_autorizacion'),
-            forma_pago: formData.get('forma_pago'),
-            numero_cuotas: formData.get('numero_cuotas'),
-            porcentaje_interes: formData.get('porcentaje_interes') || 0,
-            descuento: formData.get('descuento') || 0,
-            sub_total: document.getElementById('subtotal').textContent,
-            total: document.getElementById('total').textContent,
-        },
-        detalles: [],
-        pagos: []
-    };
-    // Recoger detalles
-    document.querySelectorAll('.detalle-row').forEach(row => {
-        if (row.id === 'detalleTemplate') return;
-        const prodId = row.querySelector('.producto-id').value;
-        const nombre = row.querySelector('.nombre-producto').value;
-        const cantidad = row.querySelector('.cantidad').value;
-        const precio = row.querySelector('.precio').value;
-        const detalles = row.querySelector('.detalles').value;
-        if (prodId && cantidad && precio) {
-            data.detalles.push({
-                producto_id: parseInt(prodId),
-                nombre_producto: nombre,
-                cantidad: parseFloat(cantidad),
-                precio: parseFloat(precio),
-                detalles: detalles || ''
-            });
+    function cargarProveedores(empresaId) {
+        var proveedorSelect = $('#id_proveedor');
+        proveedorSelect.html('<option value="" selected disabled>Cargando...</option>');
+        if (!empresaId) {
+            proveedorSelect.html('<option value="" selected disabled>Seleccione una empresa primero</option>');
+            return;
         }
-    });
-    // Recoger pagos
-    document.querySelectorAll('.pago-row').forEach(row => {
-        if (row.id === 'pagoTemplate') return;
-        const cuota = row.querySelector('.pago-cuota').value;
-        const forma = row.querySelector('.pago-forma').value;
-        const monto = row.querySelector('.pago-monto').value;
-        const desc = row.querySelector('.pago-descripcion').value;
-        if (cuota && monto) {
-            data.pagos.push({
-                numero_cuota: parseInt(cuota),
-                forma_pago: forma,
-                monto: parseFloat(monto),
-                descripcion: desc || ''
-            });
-        }
-    });
-    if (data.detalles.length === 0) {
-        Swal.fire('Error', 'Agregue al menos un producto al detalle.', 'error');
-        return;
-    }
-    Swal.fire({
-        title: '¿Guardar compra?',
-        text: 'Verifique que los datos sean correctos.',
-        icon: 'question',
-        showCancelButton: true,
-        confirmButtonColor: '#1a7fe8',
-        confirmButtonText: 'Sí, guardar',
-        cancelButtonText: 'Cancelar'
-    }).then(result => {
-        if (result.isConfirmed) {
-            Swal.fire({ title: 'Guardando...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
-            fetch('{% url "compra_create" %}', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
-                body: JSON.stringify(data)
-            })
-            .then(r => r.json())
-            .then(res => {
-                if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Compra registrada', timer: 2000, showConfirmButton: false });
-                    setTimeout(() => window.location.href = "{% url 'compra_list' %}", 2000);
+        $.ajax({
+            url: "{% url 'proveedores_por_empresa_json' %}",
+            data: { 'empresa_id': empresaId },
+            dataType: 'json',
+            success: function(data) {
+                var options = '<option value="" selected disabled>Seleccione un proveedor</option>';
+                if (data.length === 0) {
+                    options = '<option value="" disabled>No hay proveedores</option>';
                 } else {
-                    Swal.fire('Error', res.error || 'Error al guardar la compra.', 'error');
+                    $.each(data, function(i, item) {
+                        options += `<option value="${item.id}">${item.nombre}</option>`;
+                    });
                 }
-            })
-            .catch(err => Swal.fire('Error', 'Error de conexión.', 'error'));
+                proveedorSelect.html(options);
+                productosSeleccionados = [];
+                $('#productosBody').empty();
+                actualizarTotales();
+                $('#select-producto').html('<option value="" selected disabled>Seleccione un producto</option>');
+                ivaPorcentaje = imp1Porcentaje = imp2Porcentaje = imp3Porcentaje = 0;
+                actualizarTotales();
+                $('#label-iva').text('0.00');
+                $('#fila-impuesto1').hide();
+                $('#fila-impuesto2').hide();
+                $('#fila-impuesto3').hide();
+            },
+            error: function() {
+                proveedorSelect.html('<option value="" disabled>Error al cargar</option>');
+            }
+        });
+    }
+
+    function cargarImpuestos(proveedorId) {
+        if (!proveedorId) {
+            ivaPorcentaje = imp1Porcentaje = imp2Porcentaje = imp3Porcentaje = 0;
+            actualizarTotales();
+            return;
+        }
+        $.ajax({
+            url: "{% url 'impuestos_por_proveedor_json' %}",
+            data: { 'proveedor_id': proveedorId },
+            dataType: 'json',
+            success: function(data) {
+                ivaPorcentaje = parseFloat(data.iva) || 0;
+                imp1Porcentaje = parseFloat(data.impuesto_1) || 0;
+                imp2Porcentaje = parseFloat(data.impuesto_2) || 0;
+                imp3Porcentaje = parseFloat(data.impuesto_3) || 0;
+                $('#label-iva').text(ivaPorcentaje.toFixed(2));
+                $('#fila-impuesto1').toggle(imp1Porcentaje > 0);
+                if (imp1Porcentaje > 0) $('#label-impuesto1').text(imp1Porcentaje.toFixed(2));
+                $('#fila-impuesto2').toggle(imp2Porcentaje > 0);
+                if (imp2Porcentaje > 0) $('#label-impuesto2').text(imp2Porcentaje.toFixed(2));
+                $('#fila-impuesto3').toggle(imp3Porcentaje > 0);
+                if (imp3Porcentaje > 0) $('#label-impuesto3').text(imp3Porcentaje.toFixed(2));
+                actualizarTotales();
+            },
+            error: function() {
+                ivaPorcentaje = imp1Porcentaje = imp2Porcentaje = imp3Porcentaje = 0;
+                actualizarTotales();
+            }
+        });
+    }
+
+    function cargarProductos(proveedorId) {
+        if (!proveedorId) {
+            $('#select-producto').html('<option value="" selected disabled>Seleccione un producto</option>');
+            return;
+        }
+        $('#select-producto').html('<option value="">Cargando...</option>');
+        $.ajax({
+            url: "{% url 'productos_por_proveedor_json' %}",
+            data: { 'proveedor_id': proveedorId },
+            dataType: 'json',
+            success: function(data) {
+                var options = '<option value="" selected disabled>Seleccione un producto</option>';
+                if (data.length === 0) {
+                    options = '<option value="" disabled>Este proveedor no tiene productos</option>';
+                } else {
+                    $.each(data, function(i, item) {
+                        options += `<option value="${item.producto_id}" data-precio="${item.precio_compra}">${item.producto_nombre} - $${item.precio_compra}</option>`;
+                    });
+                }
+                $('#select-producto').html(options);
+            },
+            error: function() {
+                Swal.fire('Error', 'No se pudieron cargar los productos.', 'error');
+                $('#select-producto').html('<option value="" disabled>Error al cargar</option>');
+            }
+        });
+    }
+
+    $('#id_empresa').change(function() {
+        cargarProveedores($(this).val());
+        productosSeleccionados = [];
+        $('#productosBody').empty();
+        actualizarTotales();
+        $('#select-producto').html('<option value="" selected disabled>Seleccione un producto</option>');
+        ivaPorcentaje = imp1Porcentaje = imp2Porcentaje = imp3Porcentaje = 0;
+        actualizarTotales();
+    });
+
+    $('#id_proveedor').change(function() {
+        var proveedorId = $(this).val();
+        if (proveedorId) {
+            cargarProductos(proveedorId);
+            cargarImpuestos(proveedorId);
+            productosSeleccionados = [];
+            $('#productosBody').empty();
+            actualizarTotales();
+        } else {
+            $('#select-producto').html('<option value="" selected disabled>Seleccione un producto</option>');
+            cargarImpuestos(null);
         }
     });
+
+    function actualizarTotales() {
+        var subtotal = 0;
+        productosSeleccionados.forEach(function(p) { subtotal += p.subtotal; });
+        $('#subtotal').text(subtotal.toFixed(2));
+        var iva = subtotal * (ivaPorcentaje / 100);
+        var imp1 = subtotal * (imp1Porcentaje / 100);
+        var imp2 = subtotal * (imp2Porcentaje / 100);
+        var imp3 = subtotal * (imp3Porcentaje / 100);
+        $('#iva').text(iva.toFixed(2));
+        $('#impuesto1').text(imp1.toFixed(2));
+        $('#impuesto2').text(imp2.toFixed(2));
+        $('#impuesto3').text(imp3.toFixed(2));
+        $('#fila-impuesto1').toggle(imp1Porcentaje > 0);
+        $('#fila-impuesto2').toggle(imp2Porcentaje > 0);
+        $('#fila-impuesto3').toggle(imp3Porcentaje > 0);
+        var total = subtotal + iva + imp1 + imp2 + imp3;
+        $('#total').text(total.toFixed(2));
+    }
+
+    function actualizarDatosOcultos() {
+        var data = productosSeleccionados.map(function(p) {
+            return { producto_id: p.producto_id, cantidad: p.cantidad, precio: p.precio };
+        });
+        $('#productosData').val(JSON.stringify(data));
+    }
+
+    $('#btnAgregarProducto').click(function() {
+        var productoSelect = $('#select-producto');
+        var productoId = productoSelect.val();
+        if (!productoId) {
+            Swal.fire('Error', 'Debe seleccionar un producto.', 'warning');
+            return;
+        }
+        var productoNombre = productoSelect.find('option:selected').text().split(' - ')[0];
+        var precio = parseFloat(productoSelect.find('option:selected').data('precio')) || 0;
+        var cantidad = parseInt($('#cantidad-producto').val()) || 1;
+        if (cantidad < 1) {
+            Swal.fire('Error', 'La cantidad debe ser mayor a 0.', 'warning');
+            return;
+        }
+        var existente = productosSeleccionados.findIndex(p => p.producto_id == productoId);
+        if (existente !== -1) {
+            productosSeleccionados[existente].cantidad += cantidad;
+            productosSeleccionados[existente].subtotal = productosSeleccionados[existente].precio * productosSeleccionados[existente].cantidad;
+            var fila = $(`#fila-producto-${productoId}`);
+            fila.find('.cantidad-input').val(productosSeleccionados[existente].cantidad);
+            fila.find('.subtotal').text(productosSeleccionados[existente].subtotal.toFixed(2));
+        } else {
+            var subtotal = precio * cantidad;
+            productosSeleccionados.push({
+                producto_id: productoId,
+                nombre: productoNombre,
+                precio: precio,
+                cantidad: cantidad,
+                subtotal: subtotal
+            });
+            var row = `
+                <tr id="fila-producto-${productoId}">
+                    <td>${productoNombre}</td>
+                    <td>
+                        <input type="number" class="form-control precio-input" 
+                               value="${precio.toFixed(2)}" 
+                               step="0.01" min="0.01" 
+                               onchange="actualizarPrecio(${productoId}, this.value)">
+                    </td>
+                    <td>
+                        <input type="number" class="form-control cantidad-input" 
+                               value="${cantidad}" min="1" step="1" 
+                               onchange="actualizarCantidad(${productoId}, this.value)">
+                    </td>
+                    <td class="subtotal">${subtotal.toFixed(2)}</td>
+                    <td>
+                        <button type="button" class="btn btn-danger btn-sm" 
+                                onclick="eliminarProducto(${productoId})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+            $('#productosBody').append(row);
+        }
+        actualizarTotales();
+        actualizarDatosOcultos();
+        $('#select-producto').val('');
+        $('#cantidad-producto').val(1);
+    });
+
+    window.actualizarPrecio = function(id, nuevoPrecio) {
+        var index = productosSeleccionados.findIndex(p => p.producto_id == id);
+        if (index === -1) return;
+        nuevoPrecio = parseFloat(nuevoPrecio) || 0;
+        if (nuevoPrecio <= 0) {
+            Swal.fire('Error', 'El precio debe ser mayor a 0.', 'warning');
+            $(`#fila-producto-${id} .precio-input`).val(productosSeleccionados[index].precio);
+            return;
+        }
+        productosSeleccionados[index].precio = nuevoPrecio;
+        productosSeleccionados[index].subtotal = nuevoPrecio * productosSeleccionados[index].cantidad;
+
+        $(`#fila-producto-${id} .subtotal`).text(productosSeleccionados[index].subtotal.toFixed(2));
+
+        actualizarTotales();
+        actualizarDatosOcultos();
+    };
+
+    window.actualizarCantidad = function(id, nuevaCantidad) {
+        var index = productosSeleccionados.findIndex(p => p.producto_id == id);
+        if (index === -1) return;
+        nuevaCantidad = parseInt(nuevaCantidad) || 1;
+        if (nuevaCantidad < 1) {
+            Swal.fire('Error', 'Cantidad debe ser mayor a 0.', 'warning');
+            $(`#fila-producto-${id} .cantidad-input`).val(productosSeleccionados[index].cantidad);
+            return;
+        }
+        productosSeleccionados[index].cantidad = nuevaCantidad;
+        productosSeleccionados[index].subtotal = productosSeleccionados[index].precio * nuevaCantidad;
+        $(`#fila-producto-${id} .subtotal`).text(productosSeleccionados[index].subtotal.toFixed(2));
+        actualizarTotales();
+        actualizarDatosOcultos();
+    };
+
+    window.eliminarProducto = function(id) {
+        Swal.fire({
+            title: '¿Eliminar producto?',
+            text: 'El producto será removido de la lista',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $(`#fila-producto-${id}`).remove();
+                productosSeleccionados = productosSeleccionados.filter(p => p.producto_id != id);
+                actualizarTotales();
+                actualizarDatosOcultos();
+            }
+        });
+    };
+
+    const fileInput = document.getElementById('id_proforma');
+    const filePreviewContainer = document.getElementById('file-preview-container');
+    const fileNameSpan = document.getElementById('file-name');
+    const removeFileBtn = document.getElementById('remove-file');
+    fileInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            if (file.type !== 'application/pdf' || file.size / 1024 / 1024 > 2) {
+                Swal.fire('Error', 'Solo se permiten archivos PDF de hasta 2MB.', 'error');
+                this.value = '';
+                filePreviewContainer.style.display = 'none';
+                return;
+            }
+            fileNameSpan.textContent = file.name;
+            filePreviewContainer.style.display = 'flex';
+        } else {
+            filePreviewContainer.style.display = 'none';
+        }
+    });
+    removeFileBtn.addEventListener('click', function() {
+        fileInput.value = '';
+        filePreviewContainer.style.display = 'none';
+    });
+
+    $('#formCompra').on('submit', function(e) {
+        e.preventDefault();
+        if (!$('#id_proveedor').val()) {
+            Swal.fire('Error', 'Debe seleccionar un proveedor.', 'error');
+            return;
+        }
+        if (!$('#id_fecha_documento').val()) {
+            Swal.fire('Error', 'Debe ingresar la fecha del documento.', 'error');
+            return;
+        }
+        if (productosSeleccionados.length === 0) {
+            Swal.fire('Error', 'Debe agregar al menos un producto.', 'error');
+            return;
+        }
+        var total = parseFloat($('#total').text()) || 0;
+        
+        Swal.fire({
+            title: '¿Guardar compra?',
+            text: 'Verifique que los datos sean correctos.',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#1a7fe8',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Sí, guardar',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                this.submit();
+            }
+        });
+    });
+
+    var proveedorInicial = $('#id_proveedor').val();
+    if (proveedorInicial) {
+        cargarProductos(proveedorInicial);
+        cargarImpuestos(proveedorInicial);
+    }
 });
 </script>
 {% endblock %}

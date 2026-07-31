@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pagare - {{ cuota.pago.venta.numero_comprobante }}</title>
+    <style>
+        @page { size: letter; margin: 25mm; }
+        * { margin: 0; padding: 0; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 10.5px; color: #000; line-height: 1.6; }
+
+        .header-table { width: 100%; border-collapse: collapse; border-bottom: 2px solid #000; margin-bottom: 14px; padding-bottom: 10px; }
+        .header-table td { vertical-align: top; padding: 0; }
+        .brand-name { font-size: 18px; font-weight: 700; }
+        .brand-data { font-size: 9px; color: #444; line-height: 1.4; }
+        .doc-title { font-size: 22px; font-weight: 800; text-align: right; letter-spacing: 1px; }
+        .doc-num { font-size: 10px; font-weight: 600; text-align: right; margin-top: 2px; }
+        .doc-fecha { font-size: 9px; color: #666; text-align: right; margin-top: 2px; }
+
+        .pagare-box { padding: 8px 0; margin: 8px 0; }
+        .pagare-box .valor-titulo { font-size: 11px; font-weight: 700; margin-bottom: 4px; }
+        .pagare-box .monto-linea { text-align: center; font-weight: 600; font-size: 10px; padding: 4px 0; margin: 4px 0; border-bottom: 1px solid #000; }
+        .pagare-box p { margin: 5px 0; text-align: justify; font-size: 10px; }
+
+        .datos { width: 100%; border-collapse: collapse; margin: 14px 0; }
+        .datos td { padding: 5px 8px; font-size: 10px; border-bottom: 1px solid #ccc; }
+        .datos td.label { font-weight: 600; width: 130px; color: #444; }
+
+        .fila-firmas { width: 100%; border-collapse: collapse; }
+        .firma-col { text-align: center; vertical-align: top; padding: 0 8px; }
+        .firma-nombre { font-weight: 700; font-size: 9.5px; margin-top: 32px; }
+        .firma-detalle { font-size: 8.5px; color: #444; }
+        .firma-linea { border-top: 1.5px solid #000; margin-top: 3px; padding-top: 3px; }
+
+        .footer { text-align: center; font-size: 9px; color: #999; margin-top: 14px; border-top: 1px solid #ccc; padding-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width:65%;">
+                <div class="brand-name">{{ empresa.nombre|default:"EMPRESA" }}</div>
+                <div class="brand-data">
+                    RUC: {{ empresa.ruc|default:"-" }}<br>
+                    {{ empresa.direccion|default:"-" }}
+                </div>
+            </td>
+            <td style="width:35%;">
+                <div class="doc-title">PAGARE</div>
+                <div class="doc-num">No. {{ cuota.pago.venta.numero_comprobante }}-CU{{ cuota.numero_cuota }}</div>
+                <div class="doc-fecha">{{ fecha|date:"d/m/Y" }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="pagare-box">
+        <div class="valor-titulo">VALOR: US$ {{ monto_pagado|floatformat:2 }}</div>
+        <div class="monto-linea">___________________________________________ DOLARES DE LOS ESTADOS UNIDOS DE AMERICA (US$ {{ monto_pagado|floatformat:2 }})</div>
+        <p>Yo, <strong>{{ cliente.get_full_name }}</strong>, portador(a) de la cedula de ciudadania No. <strong>{{ cliente.cedula }}</strong>, por medio del presente <strong>PAGARE A LA ORDEN</strong>, prometo pagar incondicionalmente a la orden de <strong>{{ empresa.nombre|default:"EL VENDEDOR" }}</strong>, o a quien legalmente corresponda, la cantidad indicada en la linea superior.</p>
+        <p>Este valor corresponde al pago de la cuota No. <strong>{{ cuota.numero_cuota }}</strong> del credito derivado de la compraventa realizada con fecha {{ cuota.pago.venta.fecha|date:"d/m/Y" }}, conforme al contrato de compraventa a credito celebrado entre las partes.</p>
+        <p>El pago debera realizarse en la ciudad de {{ empresa.localidad.nombre|default:"Quito" }}, provincia de Pichincha, Ecuador, de conformidad con la legislacion ecuatoriana aplicable.</p>
+        <p><strong>Clausula de Aceleracion:</strong> En caso de falta de pago de una o mas cuotas, el tenedor legitimo de este pagare podra dar por vencido el plazo y exigir el pago total e inmediato del saldo adeudado, mas los intereses de mora legales.</p>
+        <p>El suscriptor declara aceptar expresamente las obligaciones contenidas en el presente pagare y reconoce la deuda representada por este documento.</p>
+    </div>
+
+    <table class="datos">
+        <tr><td class="label">Deudor</td><td>{{ cliente.get_full_name }}</td></tr>
+        <tr><td class="label">Cedula</td><td>{{ cliente.cedula }}</td></tr>
+        <tr><td class="label">Direccion</td><td>{{ cliente.direccion|default:"-" }}</td></tr>
+        <tr><td class="label">Telefono</td><td>{{ cliente.telefono|default:"-" }}</td></tr>
+        <tr><td class="label">Cuota No.</td><td>{{ cuota.numero_cuota }} de {{ cuota.pago.numero_cuotas }}</td></tr>
+        <tr><td class="label">Vencimiento</td><td>{{ cuota.fecha_vencimiento|date:"d/m/Y" }}</td></tr>
+        <tr><td class="label">Acreedor</td><td>{{ empresa.nombre|default:"-" }}</td></tr>
+        <tr><td class="label">RUC</td><td>{{ empresa.ruc|default:"-" }}</td></tr>
+    </table>
+
+    <table class="fila-firmas">
+        <tr>
+            <td class="firma-col" style="width:48%; height:70px;"></td>
+            <td style="width:4%;"></td>
+            <td class="firma-col" style="width:48%; height:70px;"></td>
+        </tr>
+        <tr>
+            <td class="firma-col"><div class="firma-linea">Firma del Suscriptor</div></td>
+            <td></td>
+            <td class="firma-col"><div class="firma-linea">Firma y Sello</div></td>
+        </tr>
+        <tr>
+            <td class="firma-col" style="padding-top:4px;">
+                <div class="firma-nombre">{{ cliente.get_full_name }}</div>
+                <div class="firma-detalle">C.I.: {{ cliente.cedula }}</div>
+                <div class="firma-detalle">Huella dactilar: _________________________</div>
+            </td>
+            <td></td>
+            <td class="firma-col" style="padding-top:4px;">
+                <div class="firma-nombre">{{ empresa.nombre|default:"EL VENDEDOR" }}</div>
+                <div class="firma-detalle">RUC: {{ empresa.ruc|default:"-" }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="footer">
+        Documento generado electronicamente por {{ empresa.nombre|default:"Sistema" }} — {{ fecha|date:"d/m/Y" }}
+    </div>
+
+</body>
+</html>

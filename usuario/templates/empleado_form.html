@@ -196,4 +196,45 @@
     </div>
   </form>
 </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    function cargarSucursales(empresaId, selectedId) {
+        var sucursalSelect = $('#id_sucursal');
+        if (empresaId) {
+            $.ajax({
+                url: "{% url 'sucursales_por_empresa' %}",
+                data: { empresa_id: empresaId },
+                dataType: 'json',
+                success: function(data) {
+                    sucursalSelect.empty();
+                    sucursalSelect.append('<option value="">Seleccione una sucursal</option>');
+                    $.each(data, function(i, item) {
+                        var sel = (item.id == selectedId) ? ' selected' : '';
+                        sucursalSelect.append('<option value="' + item.id + '"' + sel + '>' + item.nombre + '</option>');
+                    });
+                },
+                error: function() {
+                    sucursalSelect.empty().append('<option value="">Error al cargar sucursales</option>');
+                }
+            });
+        } else {
+            sucursalSelect.empty().append('<option value="">Seleccione una empresa primero</option>');
+        }
+    }
+
+    $('#id_empresa').change(function() {
+        cargarSucursales($(this).val(), '');
+    });
+
+    var empresaInicial = $('#id_empresa').val();
+    if (empresaInicial) {
+        var sucursalActual = $('#id_sucursal').val();
+        cargarSucursales(empresaInicial, sucursalActual);
+    }
+});
+</script>
 {% endblock %}

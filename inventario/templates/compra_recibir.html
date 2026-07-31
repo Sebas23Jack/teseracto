@@ -1,0 +1,164 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Recibir compra {{ compra.codigo_compra }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .receive-card {
+        max-width: 900px;
+        margin: 2rem auto;
+        background: #ffffff;
+        padding: 2rem 2.5rem;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+        border: 1px solid #eef2f6;
+    }
+    .receive-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 0.5rem;
+    }
+    .receive-sub {
+        color: #5b6e8c;
+        margin-bottom: 1.5rem;
+    }
+    .table-receive {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+    }
+    .table-receive th {
+        background: #f8fafc;
+        padding: 0.6rem 0.8rem;
+        text-align: left;
+        font-weight: 600;
+        color: #1e293b;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    .table-receive td {
+        padding: 0.6rem 0.8rem;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    .table-receive tr:hover {
+        background: #fafcff;
+    }
+    .bodega-select {
+        min-width: 180px;
+        padding: 0.4rem 0.8rem;
+        border-radius: 8px;
+        border: 1px solid #d1d9e6;
+        background: white;
+        font-size: 0.85rem;
+    }
+    .btn-submit {
+        background: #3b82f6;
+        border: none;
+        padding: 0.7rem 2rem;
+        border-radius: 40px;
+        font-weight: 500;
+        color: white;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .btn-submit:hover {
+        background: #2563eb;
+        transform: translateY(-1px);
+    }
+    .btn-cancel {
+        background: #f1f5f9;
+        border: 1px solid #e2e8f0;
+        padding: 0.7rem 2rem;
+        border-radius: 40px;
+        font-weight: 500;
+        color: #1e293b;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+    .btn-cancel:hover {
+        background: #e6edf4;
+        text-decoration: none;
+        color: #0f172a;
+    }
+    .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 1rem;
+        margin-top: 2rem;
+    }
+    .hidden-field {
+        display: none;
+    }
+    @media (max-width: 768px) {
+        .receive-card { padding: 1.5rem; }
+        .table-receive { font-size: 0.8rem; }
+        .bodega-select { min-width: 120px; }
+        .actions { flex-direction: column; }
+        .btn-submit, .btn-cancel { justify-content: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="receive-card">
+    <div class="receive-title">
+        <i class="fas fa-truck" style="color:#3b82f6;"></i> Recibir compra {{ compra.codigo_compra }}
+    </div>
+    <div class="receive-sub">
+        Seleccione la bodega de destino para cada producto. La compra se marcará como
+        {% if compra.estado_compra == 'PAGADA' %} <strong>COMPLETA</strong> {% else %} <strong>RECIBIDA</strong> {% endif %}
+        al finalizar.
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        <table class="table-receive">
+            <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio unit.</th>
+                    <th>Subtotal</th>
+                    <th>Bodega destino</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detalle in compra.detalles.all %}
+                <tr>
+                    <td>{{ detalle.nombre_producto }}</td>
+                    <td>{{ detalle.cantidad }}</td>
+                    <td>${{ detalle.precio|floatformat:2 }}</td>
+                    <td>${{ detalle.total|floatformat:2 }}</td>
+                    <td>
+                        <!-- Campo de selección de bodega generado por el formulario -->
+                        {{ form.bodega_detalle.id }}
+                        <!-- Usamos el campo del formulario directamente -->
+                        <select name="bodega_{{ detalle.id }}" class="bodega-select" required>
+                            <option value="" selected disabled>Seleccionar</option>
+                            {% for bodega in bodegas %}
+                                <option value="{{ bodega.id }}">{{ bodega.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                        <!-- Campo oculto para identificar el detalle -->
+                        <input type="hidden" name="detalle_id_{{ detalle.id }}" value="{{ detalle.id }}">
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="text-align:center; padding:2rem;">No hay productos para recibir.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="actions">
+            <button type="submit" class="btn-submit">
+                <i class="fas fa-check"></i> Confirmar recepción
+            </button>
+            <a href="{% url 'compra_detail' compra.pk %}" class="btn-cancel">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

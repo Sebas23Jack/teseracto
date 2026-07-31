@@ -4,8 +4,6 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
 <style>
     .wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
     .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
@@ -22,6 +20,7 @@
         gap: 8px;
         transition: 0.2s;
     }
+    .btn-actualizar { background: #3b82f6; color: white; }
     .btn-secondary:hover { background: #0f172a; color: #ffffff; text-decoration: none; }
     .card-modern { background: white; border-radius: 20px; padding: 1rem; }
     table { width: 100%; border-collapse: collapse; }
@@ -55,14 +54,17 @@
         <br>
     </div>
     <div>
+        {% if perms.inventario.add_bodegaproducto %}
         <a href="{% url 'bodega_asignar_producto' bodega.id %}" class="btn-nuevo" style="background: linear-gradient(135deg, #3b82f6, #2563eb); padding: 0.6rem 1.5rem; border-radius: 10px; color: white; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
             <i class="fas fa-plus-circle"></i> Asignar producto
         </a>
+        {% endif %}
         <a href="{% url 'bodega_list' %}?sucursal={{ bodega.sucursal.id }}" class="btn-secondary">
             <i class="fas fa-arrow-left"></i> Volver a Bodegas
         </a>
     </div>
     <br>
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <div class="card-modern">
         <table id="tablaAsignados" class="display responsive" style="width:100%">
             <thead>
@@ -81,9 +83,8 @@
             <tbody>
                 {% for asignacion in asignaciones %}
                 <tr>
-                    <td>{{ asignacion.id }}</td>
                     <td>{{ asignacion.producto.codigo|default:"—" }}</td>
-                    <td>{{ asignacion.producto.nombre|default:"Producto #"|add:asignacion.producto_id }}</td>
+                    <td>{{ asignacion.producto.nombre|default:"Producto #"}}</td>
                     <td>{{ asignacion.stock }}</td>
                     <td>$ {{ asignacion.precio_compra|floatformat:2 }}</td>
                     <td>$ {{ asignacion.precio_venta_cliente|floatformat:2 }}</td>
@@ -94,17 +95,17 @@
                             <span class="badge-activo">Activo</span>
                         {% else %}
                             <span class="badge-inactivo">Inactivo</span>
-                        {% endif %}
+                        {% endif %}                        
                     </td>
                     <td>
+                        <button class="btn-accion btn-actualizar-porcentajes" 
+                                data-id="{{ asignacion.id }}" 
+                                data-url="{% url 'bodega_asignacion_actualizar_porcentajes' asignacion.id %}"
+                                title="Actualizar porcentajes desde producto">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
                     </td>
                 </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="9" style="text-align: center; color: #5b6e8c; padding: 2rem;">
-                            <i class="fas fa-info-circle"></i> No hay productos asignados a esta bodega.
-                        </td>
-                    </tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -113,9 +114,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
 <script>
 $(document).ready(function() {
     if ($.fn.DataTable.isDataTable('#tablaAsignados')) {
@@ -141,6 +139,59 @@ $(document).ready(function() {
             }
         },
         order: [[1, 'asc']]
+    });
+});
+$(document).on('click', '.btn-actualizar-porcentajes', function() {
+    var $btn = $(this);
+    var url = $btn.data('url');
+    var id = $btn.data('id');
+    var nombre = $btn.closest('tr').find('td:eq(1)').text().trim();
+    var csrftoken = document.querySelector('meta[name="csrf-token"]').content;
+    $.ajaxSetup({
+        beforeSend: function(xhr, settings) {
+            if (!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type)) {
+                xhr.setRequestHeader("X-CSRFToken", csrftoken);
+            }
+        }
+    });
+
+    Swal.fire({
+        title: '¿Actualizar porcentajes?',
+        html: `Se actualizarán los porcentajes de <strong>${nombre}</strong> con los valores actuales del producto.`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3b82f6',
+        confirmButtonText: 'Sí, actualizar',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            Swal.fire({
+                title: 'Actualizando...',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            $.ajax({
+                url: url,
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrftoken },
+                success: function(data) {
+                    Swal.close();
+                    if (data.success) {
+                        var $row = $btn.closest('tr');
+                        $row.find('td:eq(4)').text('$ ' + parseFloat(data.precio_venta_cliente).toFixed(2));
+                        $row.find('td:eq(5)').text('$ ' + parseFloat(data.precio_venta_distribuidor).toFixed(2));
+                        $row.find('td:eq(6)').text('$ ' + parseFloat(data.precio_venta_promocion).toFixed(2));
+                        Swal.fire('¡Actualizado!', 'Los precios han sido recalculados.', 'success');
+                    } else {
+                        Swal.fire('Error', 'No se pudo actualizar.', 'error');
+                    }
+                },
+                error: function() {
+                    Swal.fire('Error', 'Ocurrió un error en la petición.', 'error');
+                }
+            });
+        }
     });
 });
 </script>

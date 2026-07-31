@@ -1,86 +1,425 @@
 {% extends 'Plantilla.html' %}
 {% load static %}
 
-{% block title %}{{ title }}{% endblock %}
+{% block title %}Detalle de Compra {{ compra.codigo_compra }}{% endblock %}
 
 {% block extra_css %}
 <style>
-    .detail-card { background: white; border-radius: 20px; padding: 2rem; box-shadow: 0 8px 20px rgba(0,0,0,0.03); border: 1px solid #eef2f6; max-width: 1000px; margin: 0 auto; }
-    .header-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
-    .header-info .item .label { font-size: 0.75rem; color: #64748b; }
-    .header-info .item .value { font-weight: 600; font-size: 1rem; }
-    .badge-registrada { background: #f59e0b; color: white; padding: 4px 12px; border-radius: 30px; }
-    .badge-procesada { background: #10b981; color: white; padding: 4px 12px; border-radius: 30px; }
-    .badge-anulada { background: #ef4444; color: white; padding: 4px 12px; border-radius: 30px; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
-    .btn-volver { background: #64748b; color: white; padding: 0.6rem 1.5rem; border-radius: 10px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  :root{
+    --azul: #1a7fe8;
+    --azul-oscuro: #0e6ad1;
+    --verde: #10b981;
+    --texto: #1e293b;
+    --texto-suave: #64748b;
+    --borde: #e7ecf2;
+    --fondo-suave: #f8fafc;
+  }
+
+  .compra-wrap{
+    max-width: 1050px;
+    margin: 0 auto;
+  }
+
+  .compra-header{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    padding-bottom: 1.6rem;
+    margin-bottom: 1.8rem;
+  }
+  .compra-header-left{
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .compra-icono{
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--azul), var(--azul-oscuro));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 1.3rem;
+    flex-shrink: 0;
+  }
+  .compra-titulo{
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.2;
+  }
+  .compra-subtitulo{
+    color: var(--texto-suave);
+    font-size: 0.88rem;
+    margin-top: 0.15rem;
+  }
+  .status-badge{
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.9rem;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .status-badge::before{
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .status-PENDIENTE { background: #fef3c7; color: #92400e; }
+  .status-AUTORIZADA { background: #dbeafe; color: #1e40af; }
+  .status-PAGADA    { background: #d1fae5; color: #065f46; }
+  .status-RECIBIDA  { background: #fef3c7; color: #92400e; }
+  .status-COMPLETA  { background: #e0e7ff; color: #3730a3; }
+  .status-ANULADA   { background: #fee2e2; color: #991b1b; }
+
+  .compra-card{
+    background: #ffffff;
+    padding: 1.8rem 2rem 2.2rem;
+  }
+  .card-header{
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: #0f172a;
+    margin-bottom: 1.3rem;
+  }
+  .card-header i{ color: var(--azul); font-size: 0.95rem; }
+  .compra-section{
+    padding-top: 1.8rem;
+    margin-top: 1.8rem;
+  }
+  .compra-section:first-of-type{
+    padding-top: 0;
+    margin-top: 0;
+    border-top: none;
+  }
+
+  .datos-grid{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.3rem 1.6rem;
+  }
+  .dato{
+    min-width: 0;
+  }
+  .dato-label{
+    font-size: 0.72rem;
+    color: var(--texto-suave);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .dato-valor{
+    font-size: 0.96rem;
+    font-weight: 500;
+    color: var(--texto);
+    word-break: break-word;
+  }
+  .dato-valor.muted{ color: var(--texto-suave); font-weight: 400; }
+
+  .resumen-financiero{
+    max-width: 380px;
+    margin-left: auto;
+  }
+  .resumen-linea{
+    display: flex;
+    justify-content: space-between;
+    padding: 0.55rem 0;
+    font-size: 0.92rem;
+    color: var(--texto);
+    border-bottom: 1px dashed var(--borde);
+  }
+  .resumen-linea span:first-child{ color: var(--texto-suave); }
+  .resumen-linea.descuento span:last-child{ color: #dc2626; }
+  .resumen-total{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 0.9rem;
+    padding-top: 1rem;
+    border-top: 2px solid #0f172a;
+  }
+  .resumen-total span:first-child{
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  .resumen-total span:last-child{
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--verde);
+  }
+
+  .table-responsive{
+    border-radius: 12px;
+    overflow-x: auto;
+    border: 1px solid var(--borde);
+  }
+  .table{
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 0;
+    font-size: 0.88rem;
+  }
+  .table thead th{
+    background: var(--fondo-suave);
+    color: var(--texto);
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--borde);
+  }
+  .table td.num, .table th.num{ text-align: right; }
+  .table tbody td{
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+    color: #334155;
+    vertical-align: middle;
+  }
+  .table tbody tr:hover{ background: #fafcff; }
+  .table tbody tr:last-child td{ border-bottom: none; }
+  .empty-row{ text-align: center; color: var(--texto-suave); padding: 1.5rem !important; }
+
+  .btn-action{
+    padding: 0.6rem 1.4rem;
+    border-radius: 40px;
+    font-weight: 500;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    transition: 0.15s ease;
+    border: none;
+    cursor: pointer;
+  }
+  .btn-primary-action{ background: var(--azul); color: #fff; }
+  .btn-primary-action:hover{ background: var(--azul-oscuro); color: #fff; transform: translateY(-1px); }
+  .btn-secondary-action{ background: var(--fondo-suave); border: 1px solid var(--borde); color: var(--texto); }
+  .btn-secondary-action:hover{ background: #e6edf4; color: #0f172a; }
+  .btn-autorizar { background: #f59e0b; color: white; }
+  .btn-pagar { background: #10b981; color: white; }
+  .btn-recibir { background: #3b82f6; color: white; }
+  .btn-anular { background: #ef4444; color: white; }
+
+  .action-bar{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    justify-content: flex-end;
+  }
+
+  @media (max-width: 768px){
+    .compra-card{ padding: 1.4rem; }
+    .compra-header{ padding: 1.3rem 1.4rem; }
+    .datos-grid{ grid-template-columns: 1fr 1fr; }
+    .resumen-financiero{ max-width: 100%; }
+    .action-bar{ flex-direction: column; align-items: stretch; }
+    .btn-action{ justify-content: center; }
+  }
+  @media (max-width: 480px){
+    .datos-grid{ grid-template-columns: 1fr; }
+  }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="detail-card">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2><i class="fas fa-shopping-cart"></i> Compra {{ compra.codigo_compra }}</h2>
-        <a href="{% url 'producto:compra_list' %}" class="btn-volver"><i class="fas fa-arrow-left"></i> Volver</a>
-    </div>
+<div class="compra-wrap">
+<div class="compra-card">
 
-    <div class="header-info">
-        <div class="item"><span class="label">Proveedor</span><div class="value">{{ compra.proveedor_id }}</div></div>
-        <div class="item"><span class="label">Fecha</span><div class="value">{{ compra.fecha_crea|date:"d/m/Y H:i" }}</div></div>
-        <div class="item"><span class="label">Forma de Pago</span><div class="value">{{ compra.forma_pago }}</div></div>
-        <div class="item"><span class="label">Estado</span>
-            <div class="value">
-                {% if compra.estado == 'REGISTRADA' %}<span class="badge-registrada">Registrada</span>
-                {% elif compra.estado == 'PROCESADA' %}<span class="badge-procesada">Procesada</span>
-                {% elif compra.estado == 'ANULADA' %}<span class="badge-anulada">Anulada</span>
-                {% else %}{{ compra.estado }}{% endif %}
-            </div>
+  <div class="compra-header">
+    <div class="compra-header-left">
+      <div class="compra-icono"><i class="fas fa-file-invoice"></i></div>
+      <div>
+        <div class="compra-titulo">Compra {{ compra.codigo_compra }}</div>
+        <div class="compra-subtitulo">{{ compra.get_tipo_display }} · Documento #{{ compra.numero_autorizacion|default:"—" }}</div>
+      </div>
+    </div>
+    <span class="status-badge status-{{ compra.estado_compra }}">
+      {{ compra.get_estado_compra_display }}
+    </span>
+  </div>
+
+  <div class="compra-section">
+    <div class="card-header"><i class="fas fa-circle-info"></i> Datos generales</div>
+    <div class="datos-grid">
+      <div class="dato">
+        <div class="dato-label">Código</div>
+        <div class="dato-valor">{{ compra.codigo_compra }}</div>
+      </div>
+      <div class="dato">
+          <div class="dato-label">Proveedor</div>
+          <div class="dato-valor">{{ compra.nombre_proveedor }}</div>
+      </div>
+      <div class="dato">
+        <div class="dato-label">Tipo de compra</div>
+        <div class="dato-valor">{{ compra.get_tipo_display }}</div>
+      </div>
+      <div class="dato">
+        <div class="dato-label">Fecha documento</div>
+        <div class="dato-valor">{{ compra.fecha_documento|date:"d/m/Y" }}</div>
+      </div>
+      <div class="dato">
+        <div class="dato-label">Nº Autorización</div>
+        <div class="dato-valor {% if not compra.numero_autorizacion %}muted{% endif %}">
+          {{ compra.numero_autorizacion|default:"Sin autorización" }}
         </div>
-        <div class="item"><span class="label">Total</span><div class="value">$ {{ compra.total|floatformat:2 }}</div></div>
+      </div>
+      {% if compra.proforma %}
+      <div class="dato">
+        <div class="dato-label">Proforma</div>
+        <div class="dato-valor">
+          <a href="{{ compra.proforma.url }}" target="_blank" style="color:var(--azul); text-decoration:none;">
+            <i class="fas fa-file-pdf"></i> Ver archivo
+          </a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="compra-section">
+    <div class="card-header"><i class="fas fa-boxes"></i> Productos comprados</div>
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Detalles</th>
+            <th class="num">Cantidad</th>
+            <th class="num">Precio unit.</th>
+            <th class="num">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for detalle in compra.detalles.all %}
+          <tr>
+            <td>{{ detalle.nombre_producto }}</td>
+            <td>{{ detalle.detalles|default:"—" }}</td>
+            <td class="num">{{ detalle.cantidad }}</td>
+            <td class="num">${{ detalle.precio|floatformat:2 }}</td>
+            <td class="num">${{ detalle.total|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="empty-row">No hay productos registrados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
     </div>
 
-    <h4><i class="fas fa-list"></i> Detalle de Productos</h4>
-    <table>
-        <thead>
-            <tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Total</th></tr>
-        </thead>
-        <tbody>
-            {% for d in detalles %}
-            <tr>
-                <td>{{ d.nombre_producto }}</td>
-                <td>{{ d.cantidad|floatformat:2 }}</td>
-                <td>$ {{ d.precio|floatformat:2 }}</td>
-                <td>$ {{ d.total|floatformat:2 }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="4">Sin detalles</td></tr>
-            {% endfor %}
-        </tbody>
-        <tfoot>
-            <tr><th colspan="3">Subtotal</th><th>$ {{ compra.sub_total|floatformat:2 }}</th></tr>
-            <tr><th colspan="3">Descuento</th><th>$ {{ compra.descuento|floatformat:2 }}</th></tr>
-            <tr><th colspan="3">Total</th><th>$ {{ compra.total|floatformat:2 }}</th></tr>
-        </tfoot>
-    </table>
+    <div class="resumen-financiero">
+      <div class="resumen-linea">
+        <span>Subtotal</span>
+        <span>${{ compra.sub_total|floatformat:2 }}</span>
+      </div>
+      <div class="resumen-linea descuento">
+        <span>Descuento</span>
+        <span>${{ compra.descuento|floatformat:2 }}</span>
+      </div>
+      <div class="resumen-linea">
+        <span>Base imponible</span>
+        <span>${{ compra.base_imponible|floatformat:2 }}</span>
+      </div>
+      {% if compra.impuesto_1 %}
+      <div class="resumen-linea">
+        <span>Impuesto 1</span>
+        <span>${{ compra.impuesto_1|floatformat:2 }}</span>
+      </div>
+      {% endif %}
+      {% if compra.impuesto_2 %}
+      <div class="resumen-linea">
+        <span>Impuesto 2</span>
+        <span>${{ compra.impuesto_2|floatformat:2 }}</span>
+      </div>
+      {% endif %}
+      {% if compra.impuesto_3 %}
+      <div class="resumen-linea">
+        <span>Impuesto 3</span>
+        <span>${{ compra.impuesto_3|floatformat:2 }}</span>
+      </div>
+      {% endif %}
+      <div class="resumen-total">
+        <span>Total</span>
+        <span>${{ compra.total|floatformat:2 }}</span>
+      </div>
+    </div>
+  </div>
 
-    <h4 class="mt-3"><i class="fas fa-credit-card"></i> Pagos</h4>
-    <table>
+  <div class="compra-section">
+    <div class="card-header"><i class="fas fa-credit-card"></i> Pagos registrados</div>
+    <div class="table-responsive">
+      <table class="table">
         <thead>
-            <tr><th>Cuota</th><th>Forma</th><th>Monto</th><th>Descripción</th></tr>
+          <tr>
+            <th>Forma de pago</th>
+            <th class="num">Monto</th>
+            <th>Descripción</th>
+            <th>Estado</th>
+            <th>Fecha pago</th>
+          </tr>
         </thead>
         <tbody>
-            {% for p in pagos %}
-            <tr>
-                <td>{{ p.numero_cuota }}</td>
-                <td>{{ p.forma_pago }}</td>
-                <td>$ {{ p.monto|floatformat:2 }}</td>
-                <td>{{ p.descripcion|default:"—" }}</td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="4">Sin pagos registrados</td></tr>
-            {% endfor %}
+          {% for pago in compra.pagos.all %}
+          <tr>
+            <td>{{ pago.get_forma_pago_display }}</td>
+            <td class="num">${{ pago.monto|floatformat:2 }}</td>
+            <td>{{ pago.descripcion|default:"—" }}</td>
+            <td>
+              {% if pago.estado %}
+                <span class="status-badge status-COMPLETA">Pagado</span>
+              {% else %}
+                <span class="status-badge status-PENDIENTE">Pendiente</span>
+              {% endif %}
+            </td>
+            <td>{{ pago.fecha_actualiza|date:"d/m/Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="empty-row">No hay pagos registrados.</td></tr>
+          {% endfor %}
         </tbody>
-    </table>
+      </table>
+    </div>
+  </div>
+
+  <div class="action-bar compra-section">
+    <a href="{% url 'compra_list' %}" class="btn-action btn-secondary-action">
+      <i class="fas fa-arrow-left"></i> Volver a lista
+    </a>
+
+    {# ACCIONES SEGÚN ESTADO #}
+    {% if compra.estado_compra == 'PENDIENTE' and perms.inventario.delete_compra %}
+      <a href="{% url 'compra_autorizar' compra.pk %}" class="btn-action btn-autorizar">
+        <i class="fas fa-check-circle"></i> Autorizar compra
+      </a>
+
+    {% elif compra.estado_compra == 'AUTORIZADA' %}
+      <a href="{% url 'compra_pagar' compra.pk %}" class="btn-action btn-pagar">
+        <i class="fas fa-money-bill-wave"></i> Pagar
+      </a>
+
+    {% elif compra.estado_compra == 'PAGADA' %}
+      <a href="{% url 'compra_recibir' compra.pk %}" class="btn-action btn-recibir">
+        <i class="fas fa-truck"></i> Recibir
+      </a>
+
+    {% elif compra.estado_compra == 'COMPLETA' %}
+    {% endif %}
+  </div>
+
+</div>
 </div>
 {% endblock %}

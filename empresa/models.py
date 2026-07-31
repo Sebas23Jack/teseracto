@@ -74,7 +74,7 @@ class Configuracion(models.Model):
     id = models.AutoField(primary_key=True)
     id_auxiliar = models.IntegerField()
     nombre = models.CharField(max_length=180,)
-    descripcion = models.CharField(max_length=20, unique=True, )
+    descripcion = models.CharField(max_length=50, unique=True, )
     estado = models.BooleanField(
         default=True,
     )

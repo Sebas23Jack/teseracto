@@ -142,19 +142,19 @@ class SucursalForm(forms.ModelForm):
     provincia = forms.ModelChoiceField(
         queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
         required=True,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia'}),  # ← quitado sufijo
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia'}),
         label='Provincia'
     )
     canton = forms.ModelChoiceField(
         queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
         required=True,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),  # ← quitado sufijo
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),
         label='Cantón'
     )
     parroquia = forms.ModelChoiceField(
         queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
         required=False,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),  # ← quitado sufijo
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),
         label='Parroquia'
     )
     telefono = forms.CharField(
@@ -228,18 +228,6 @@ class ConfiguracionForm(forms.ModelForm):
             'estado': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
 
-class AsignacionConfiguracionForm(forms.Form):
-    configuracion = forms.ModelChoiceField(
-        queryset=Configuracion.objects.filter(estado=True).order_by('nombre'),
-        required=True,
-        widget=forms.Select(attrs={'class': 'form-control'}),
-        label='Configuración'
-    )
-    valor = forms.CharField(
-        required=True,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el valor'}),
-        label='Valor'
-    )
 
 from caja.models import Caja
 
@@ -258,3 +246,37 @@ class AsignarCajaSucursalForm(forms.Form):
             self.fields['caja'].queryset = Caja.objects.filter(
                 sucursal_codigo__isnull=True, estado=True
             )
+
+
+class AsignacionConfiguracionForm(forms.Form):
+    configuracion = forms.ModelChoiceField(
+        queryset=Configuracion.objects.none(),
+        required=True,
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label='Configuración'
+    )
+    valor = forms.CharField(
+        required=True,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el valor'}),
+        label='Valor'
+    )
+
+    def __init__(self, *args, **kwargs):
+        empresa_id = kwargs.pop('empresa_id', None)
+        current_config_id = kwargs.pop('current_config_id', None)
+        super().__init__(*args, **kwargs)
+
+        if empresa_id:
+            asignadas_ids = ConfiguracionEmpresa.objects.filter(
+                empresa_id=empresa_id,
+                estado=True
+            ).values_list('configuracion_id', flat=True)
+
+            if current_config_id:
+                asignadas_ids = [id for id in asignadas_ids if id != current_config_id]
+
+            self.fields['configuracion'].queryset = Configuracion.objects.filter(
+                estado=True
+            ).exclude(id__in=asignadas_ids).order_by('nombre')
+        else:
+            self.fields['configuracion'].queryset = Configuracion.objects.none()

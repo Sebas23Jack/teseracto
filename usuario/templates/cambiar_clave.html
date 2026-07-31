@@ -1,0 +1,145 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Cambiar Contrasena{% endblock %}
+
+{% block extra_css %}
+<style>
+    .form-card {
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+        padding: 2.5rem;
+        max-width: 500px;
+        margin: 2rem auto;
+        border: 1px solid #eef2f6;
+    }
+    .form-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #0b1b33;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .form-subtitle {
+        color: #4a5b6e;
+        font-size: 0.9rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #eef2f6;
+    }
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    label {
+        display: block;
+        font-weight: 500;
+        font-size: 0.85rem;
+        margin-bottom: 0.3rem;
+        color: #1e293b;
+    }
+    input {
+        width: 100%;
+        padding: 0.6rem 1rem;
+        border: 1px solid #d1d9e6;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        transition: all 0.2s ease;
+        background: #fff;
+    }
+    input:focus {
+        outline: none;
+        border-color: #1a7fe8;
+        box-shadow: 0 0 0 3px rgba(26,127,232,0.15);
+    }
+    .errorlist {
+        color: #dc2626;
+        font-size: 0.75rem;
+        margin-top: 0.3rem;
+        list-style: none;
+        padding-left: 0;
+    }
+    .btn-primary {
+        background: #1a7fe8;
+        color: white;
+        border: none;
+        padding: 0.7rem 1.8rem;
+        border-radius: 40px;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
+    .btn-primary:hover {
+        background: #0e6ad1;
+        transform: translateY(-1px);
+    }
+    .form-actions {
+        margin-top: 2rem;
+        display: flex;
+        gap: 1rem;
+        justify-content: flex-end;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-card">
+    <div class="form-title">
+        <i class="fas fa-lock" style="color:#1a7fe8;"></i> Cambiar Contrasena
+    </div>
+    <div class="form-subtitle">
+        Actualiza tu contrasena para mantener tu cuenta segura.
+    </div>
+
+    <form method="post" id="claveForm">
+        {% csrf_token %}
+        
+        {% for field in form %}
+        <div class="form-group">
+            <label>{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+                <ul class="errorlist">
+                    {% for error in field.errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">
+                <i class="fas fa-save"></i> Guardar contrasena
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('claveForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    Swal.fire({
+        title: 'Cambiar contrasena?',
+        text: 'Tu contrasena sera actualizada.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#1a7fe8',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Si, cambiar',
+        cancelButtonText: 'Cancelar'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            this.submit();
+        }
+    });
+});
+</script>
+{% endblock %}

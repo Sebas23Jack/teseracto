@@ -84,7 +84,7 @@
 
         <div class="form-actions">
             <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Asignar producto</button>
-            <a href="{% url 'bodega_list' %}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Cancelar</a>
+            <a href="{% url 'bodega_productos_asignados' bodega.id %}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Cancelar</a>
         </div>
     </form>
 </div>

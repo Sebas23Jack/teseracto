@@ -4,11 +4,6 @@
 {% block title %}Bodegas | Listado{% endblock %}
 
 {% block extra_css %}
-<!-- Mismos estilos que en tu ejemplo -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
     .wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
     .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
@@ -77,12 +72,11 @@
         <br>
     </div>
     <div>
+        {% if perms.inventario.add_bodega %}
         <a href="{% url 'bodega_create' %}{% if sucursal_id %}?sucursal={{ sucursal_id }}{% endif %}" class="btn-nuevo">
             <i class="fas fa-plus-circle"></i> Nueva Bodega
         </a>
-        <a href="{% url 'sucursal_list' empresa_pk=empresa_pk %}" class="btn-secondary">
-            <i class="fas fa-arrow-left"></i> Volver a Sucursal
-        </a>
+        {% endif %}
     </div>
     <br>
     <div class="card-modern">
@@ -106,19 +100,17 @@
                     <td>{% if b.estado %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
                     <td>{{ b.fecha_crea|date:"d/m/Y H:i" }}</td>
                     <td>
+                        {% if perms.inventario.change_bodega %}
                         <a href="{% url 'bodega_edit' b.id %}{% if sucursal_id %}?sucursal={{ sucursal_id }}{% endif %}" class="btn-accion btn-editar"><i class="fas fa-pencil-alt"></i></a>
+                        {% endif %}
                         <a href="{% url 'bodega_productos_asignados' b.id %}" class="btn-accion btn-ver" title="Ver productos asignados"><i class="fas fa-eye"></i></a>
+                        {% if perms.inventario.delete_bodega %}
                         <button class="btn-accion btn-estado btnCambiarEstado" data-id="{{ b.id }}" data-nombre="{{ b.nombre }}" data-estado="{{ b.estado|yesno:'true,false' }}" data-sucursal="{{ sucursal_id }}">
                             <i class="fas {% if b.estado %}fa-toggle-off{% else %}fa-toggle-on{% endif %}"></i>
                         </button>
+                        {% endif %}
                     </td>
                 </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="6" style="text-align: center; color: #5b6e8c; padding: 2rem;">
-                            <i class="fas fa-info-circle"></i> No hay bodegas registradas.
-                        </td>
-                    </tr>
                 {% endfor %}
             </tbody>
         </table>
@@ -127,10 +119,6 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
 $(document).ready(function() {
     if ($.fn.DataTable.isDataTable('#tablaBodegas')) {

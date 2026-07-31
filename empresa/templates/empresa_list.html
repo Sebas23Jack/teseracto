@@ -4,9 +4,6 @@
 {% block title %}Empresas | Listado{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <style>
     .empresas-wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
     .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
@@ -125,12 +122,6 @@
                         {% endif %}
                     </td>
                 </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="7" style="text-align: center; color: #5b6e8c; padding: 2rem;">
-                            <i class="fas fa-info-circle"></i> No hay empresas registradas.
-                        </td>
-                    </tr>
                 {% endfor %}
             </tbody>
         </table>

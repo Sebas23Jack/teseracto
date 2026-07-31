@@ -1,4 +1,3 @@
-# inventario/forms.py
 from unicodedata import decimal
 
 from django import forms
@@ -27,8 +26,6 @@ from django import forms
 from django.core.validators import ValidationError
 from .models import (
     Categoria, Marca, UnidadMedida, Producto,
-    Compra, CompraDetalle, DetallePagoCompra,
-    Venta, VentaDetalle, Pago, DetallePago,
     BodegaProducto
 )
 import re
@@ -101,18 +98,11 @@ class UnidadMedidaForm(forms.ModelForm):
         return nombre
 
 class ProductoForm(forms.ModelForm):
-    empresa = forms.ModelChoiceField(
-        queryset=Empresa.objects.filter(estado=True),
-        widget=forms.Select(attrs={'class': 'form-control'}),
-        label='Empresa',
-        empty_label='Seleccione una empresa'
-    )
-
     class Meta:
         model = Producto
         fields = [
             'categoria', 'unidad_medida', 'marca', 'nombre', 'modelo',
-            'descripcion', 'stock_minimo', 'stock_maximo', 'empresa',
+            'descripcion', 'stock_minimo', 'stock_maximo',
             'tipo'
         ]
         widgets = {
@@ -129,7 +119,6 @@ class ProductoForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields['empresa'].queryset = Empresa.objects.filter(estado=True)
 
     def clean_stock_minimo(self):
         value = self.cleaned_data.get('stock_minimo')
@@ -224,9 +213,6 @@ class ProductoPreciosForm(forms.ModelForm):
 from django import forms
 from .models import BodegaProducto, Producto, Sucursal
 from decimal import Decimal
-from django import forms
-from .models import BodegaProducto, Producto, Sucursal
-from decimal import Decimal
 
 class BodegaProductoForm(forms.ModelForm):
     producto = forms.ModelChoiceField(
@@ -253,19 +239,16 @@ class BodegaProductoForm(forms.ModelForm):
         self.producto_instance = kwargs.pop('producto', None)
         super().__init__(*args, **kwargs)
 
-        # Excluir productos ya asignados a esta bodega
         if self.bodega_instance and not self.producto_instance:
             asignados = BodegaProducto.objects.filter(
                 bodega_id=self.bodega_instance.id
             ).values_list('producto_id', flat=True)
             self.fields['producto'].queryset = Producto.objects.filter(estado=True).exclude(id__in=asignados)
 
-        # Si se pasa un producto fijo, deshabilitar el campo
         if self.producto_instance:
             self.fields['producto'].initial = self.producto_instance.id
             self.fields['producto'].disabled = True
 
-        # Ocultar campos de precios (se calculan automáticamente)
         for field in ['precio_compra', 'porcentaje_cliente', 'precio_venta_cliente',
                       'porcentaje_distribuidor', 'precio_venta_distribuidor',
                       'porcentaje_promocion', 'precio_venta_promocion']:
@@ -329,3 +312,104 @@ class BodegaProductoForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+    
+
+from django import forms
+from .models import Compra, DetallePagoCompra
+from usuario.models import Proveedor
+from .models import Bodega
+from django.utils import timezone
+
+class CompraCreateForm(forms.ModelForm):
+    proveedor_id = forms.ModelChoiceField(
+        queryset=Proveedor.objects.none(),
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_proveedor'}),
+        required=True,
+        label='Proveedor',
+        empty_label='Seleccione un proveedor',
+    )
+    class Meta:
+        model = Compra
+        fields = ['tipo', 'fecha_documento', 'proforma', 'numero_autorizacion']
+        widgets = {
+            'tipo': forms.Select(attrs={'class': 'form-control'}),
+            'fecha_documento': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'proforma': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf'}),
+            'numero_autorizacion': forms.TextInput(attrs={'class': 'form-control'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        if user:
+            empresa_id = None
+            try:
+                empleado = user.empleado
+                if empleado and empleado.sucursal:
+                    empresa_id = empleado.sucursal.empresa_id
+            except Exception:
+                pass
+            if empresa_id:
+                self.fields['proveedor_id'].queryset = Proveedor.objects.filter(
+                    estado=True, empresa_id=empresa_id
+                )
+            else:
+                self.fields['proveedor_id'].queryset = Proveedor.objects.filter(estado=True)
+        self.fields['fecha_documento'].widget.attrs['min'] = timezone.localdate().isoformat()
+
+
+class AutorizarCompraForm(forms.Form):
+    """Formulario simple para autorizar (solo confirmación)"""
+    pass
+
+
+class PagarCompraForm(forms.Form):
+    monto = forms.DecimalField(
+        max_digits=12, decimal_places=2,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0.01'}),
+        label='Monto a pagar'
+    )
+    forma_pago = forms.ChoiceField(
+        choices=DetallePagoCompra.FORMA_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-control'}),
+        label='Forma de pago'
+    )
+    descripcion = forms.CharField(
+        max_length=200, required=False,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Descripción (opcional)'}),
+        label='Descripción'
+    )
+
+
+class RecibirCompraForm(forms.Form):
+    def __init__(self, *args, **kwargs):
+        compra = kwargs.pop('compra')
+        super().__init__(*args, **kwargs)
+
+        empresa_id = None
+        try:
+            proveedor = Proveedor.objects.get(id=compra.proveedor_id)
+            empresa_id = proveedor.empresa_id if proveedor else None
+        except Exception:
+            pass
+
+        bodegas = Bodega.objects.none()
+        if empresa_id:
+            bodegas = Bodega.objects.filter(
+                sucursal__empresa_id=empresa_id,
+                estado=True
+            )
+        
+        for detalle in compra.detalles.all():
+            field_name = f'bodega_{detalle.id}'
+            self.fields[field_name] = forms.ModelChoiceField(
+                queryset=bodegas,
+                required=True,
+                widget=forms.Select(attrs={'class': 'form-control bodega-select'}),
+                label=f'Bodega para {detalle.nombre_producto}'
+            )
+            
+            self.fields[f'detalle_id_{detalle.id}'] = forms.IntegerField(
+                initial=detalle.id,
+                widget=forms.HiddenInput()
+            )

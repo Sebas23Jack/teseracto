@@ -1,0 +1,39 @@
+{% extends "plantilla.html" %}
+{% load static %}
+
+{% block title %}Teseracto — Asistente Inteligente{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="container-fluid" style="padding: 0;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; background: #f8f9fa; border-bottom: 1px solid #e0e0e0;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <i class="fas fa-brain text-primary" style="font-size: 20px;"></i>
+                <h5 class="mb-0 fw-bold">Asistente Inteligente</h5>
+                <span style="background: #d4edda; color: #155724; padding: 2px 10px; border-radius: 12px; font-size: 11px; font-weight: 600;">ONLINE</span>
+            </div>
+            <div>
+                <button onclick="recargarAsistente()" class="btn btn-outline-secondary btn-sm" title="Recargar">
+                    <i class="fas fa-sync-alt"></i>
+                </button>
+                <a href="http://localhost:7860" target="_blank" class="btn btn-outline-primary btn-sm" title="Abrir en nueva pestaña">
+                    <i class="fas fa-external-link-alt"></i>
+                </a>
+            </div>
+        </div>
+        <iframe
+            id="asistente-frame"
+            src="http://localhost:7860"
+            style="width: 100%; height: calc(100vh - 115px); border: none;"
+            frameborder="0"
+            allow="clipboard-read; clipboard-write"
+        ></iframe>
+    </div>
+</div>
+
+<script>
+function recargarAsistente() {
+    document.getElementById('asistente-frame').src = 'http://localhost:7860';
+}
+</script>
+{% endblock %}

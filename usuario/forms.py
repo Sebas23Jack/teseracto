@@ -82,6 +82,7 @@ def generar_password():
     
     random.shuffle(password)
     return ''.join(password)
+from empresa.models import Empresa
 
 class EmpleadoForm(forms.ModelForm):
     first_name = forms.CharField(
@@ -160,25 +161,44 @@ class EmpleadoForm(forms.ModelForm):
         label='Parroquia'
     )
     
+    empresa = forms.ModelChoiceField(
+        queryset=Empresa.objects.filter(estado=True).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_empresa'}),
+        label='Empresa'
+    )
     sucursal = forms.ModelChoiceField(
-        queryset=Sucursal.objects.filter(estado=True),
+        queryset=Sucursal.objects.none(),
         required=True,
-        widget=forms.Select(attrs={'class': 'form-control'}),
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_sucursal'}),
         label='Sucursal'
     )
+
     fecha_ingreso = forms.DateField(
         required=False,
-        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+        widget=forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}, format='%Y-%m-%d'),
         label='Fecha de ingreso'
     )
     class Meta:
         model = Empleado
         fields = [
-            'first_name', 'last_name', 'cedula', 'email', 'telefono', 'direccion', 'sucursal', 'fecha_ingreso'
+            'first_name', 'last_name', 'cedula', 'email', 'telefono', 'direccion', 'empresa','sucursal', 'fecha_ingreso'
         ]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        
+        if self.instance.pk and self.instance.sucursal:
+            empresa = self.instance.sucursal.empresa
+            self.fields['empresa'].initial = empresa
+            self.fields['sucursal'].queryset = Sucursal.objects.filter(empresa=empresa, estado=True)
+        else:
+            empresa_id = self.data.get('empresa') or self.initial.get('empresa')
+            if empresa_id:
+                self.fields['sucursal'].queryset = Sucursal.objects.filter(empresa_id=empresa_id, estado=True)
+            else:
+                self.fields['sucursal'].queryset = Sucursal.objects.none()
+
         if self.instance and self.instance.pk and self.instance.localidad:
             loc = self.instance.localidad
             if loc.padre:
@@ -243,7 +263,6 @@ class AsignarRolesForm(forms.Form):
         label='Roles seleccionados'
     )
 
-# forms.py
 from django import forms
 from django.contrib.auth.models import Group, Permission
 
@@ -321,5 +340,84 @@ class AsignarCajaForm(forms.Form):
                 if caja_actual in queryset:
                     self.fields['caja'].initial = caja_actual.id
         else:
-            # Si no hay empleado (por seguridad), mostrar vacío
             self.fields['caja'].queryset = Caja.objects.none()
+
+from .models import *
+class ClienteCrearForm(forms.ModelForm):
+    class Meta:
+        model = Cliente
+        fields = ['username', 'first_name', 'last_name', 'cedula', 'telefono', 'direccion', 'email']
+        widgets = {
+            'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Usuario'}),
+            'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellidos'}),
+            'cedula': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cédula'}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono'}),
+            'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['email'].required = False
+        self.fields['telefono'].required = False
+        self.fields['direccion'].required = False
+
+
+class ClienteForm(forms.ModelForm):
+    first_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres'}), label='Nombres')
+    last_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellidos'}), label='Apellidos')
+    cedula = forms.CharField(max_length=20, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cédula'}), label='Cédula')
+    telefono = forms.CharField(max_length=10, required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'}), label='Teléfono')
+    email = forms.EmailField(required=False, widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com'}), label='Correo electrónico')
+    direccion = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Dirección completa'}), label='Dirección')
+    tipo_cliente = forms.ChoiceField(choices=Cliente.TIPO_CLIENTE_CHOICES, widget=forms.Select(attrs={'class': 'form-control'}), label='Tipo de cliente')
+    limite_credito = forms.DecimalField(max_digits=12, decimal_places=2, required=False, widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '0.00'}), label='Límite de crédito')
+    acepta_credito = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}), label='Acepta crédito')
+    dias_credito = forms.IntegerField(required=False, widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '0'}), label='Días de crédito')
+    observacion = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Observaciones'}), label='Observaciones')
+
+    class Meta:
+        model = Cliente
+        fields = ['first_name', 'last_name', 'cedula', 'telefono', 'email', 'direccion', 'tipo_cliente', 'limite_credito', 'acepta_credito', 'dias_credito', 'observacion']
+
+    def clean_cedula(self):
+        cedula = self.cleaned_data.get('cedula')
+        if cedula and Cliente.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Esta cédula ya está registrada.')
+        return cedula
+
+    def clean_limite_credito(self):
+        val = self.cleaned_data.get('limite_credito')
+        return val if val is not None else 0
+
+    def clean_dias_credito(self):
+        val = self.cleaned_data.get('dias_credito')
+        return val if val is not None else 0
+
+
+class ProveedorForm(forms.ModelForm):
+    first_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres'}), label='Nombres')
+    last_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellidos'}), label='Apellidos')
+    cedula = forms.CharField(max_length=20, required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cédula'}), label='Cédula')
+    ruc = forms.CharField(max_length=20, required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'RUC'}), label='RUC')
+    telefono = forms.CharField(max_length=10, required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'}), label='Teléfono')
+    email = forms.EmailField(required=False, widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com'}), label='Correo electrónico')
+    direccion = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Dirección completa'}), label='Dirección')
+    condiciones_pago = forms.CharField(required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: 30 días'}), label='Condiciones de pago')
+
+    class Meta:
+        model = Proveedor
+        fields = ['first_name', 'last_name', 'cedula', 'ruc', 'telefono', 'email', 'direccion', 'condiciones_pago']
+
+    def clean_cedula(self):
+        cedula = self.cleaned_data.get('cedula')
+        if cedula and Proveedor.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Esta cédula ya está registrada.')
+        return cedula
+
+    def clean_ruc(self):
+        ruc = self.cleaned_data.get('ruc')
+        if ruc and Proveedor.objects.filter(ruc=ruc).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Este RUC ya está registrado.')
+        return ruc

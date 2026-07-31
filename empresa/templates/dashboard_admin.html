@@ -1,0 +1,432 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-wrapper {
+        padding: 1.5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    /* ---------- Header + combo empresa (esquina superior derecha) ---------- */
+    .dash-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .dash-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+    .dash-header p {
+        color: #64748b;
+        margin: 4px 0 0;
+    }
+    .empresa-selector {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: white;
+        border-radius: 14px;
+        padding: 0.6rem 1rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .empresa-selector label {
+        font-weight: 600;
+        color: #334155;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+    .empresa-selector select {
+        padding: 0.5rem 0.9rem;
+        border-radius: 10px;
+        border: 1px solid #cbd5e1;
+        font-weight: 500;
+        color: #1e293b;
+        background: #f8fafc;
+        min-width: 200px;
+    }
+
+    /* ---------- KPI cards ---------- */
+    .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .kpi-card {
+        background: white;
+        border-radius: 18px;
+        padding: 1.1rem 1.3rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        position: relative;
+        overflow: hidden;
+    }
+    .kpi-card .kpi-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1.1rem;
+        margin-bottom: 0.6rem;
+    }
+    .kpi-card .kpi-label {
+        font-size: 0.8rem;
+        color: #64748b;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+    }
+    .kpi-card .kpi-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin-top: 2px;
+    }
+    .kpi-icon.bg-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .kpi-icon.bg-green { background: linear-gradient(135deg, #10b981, #059669); }
+    .kpi-icon.bg-amber { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .kpi-icon.bg-purple { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+    .kpi-icon.bg-pink { background: linear-gradient(135deg, #ec4899, #db2777); }
+    .kpi-icon.bg-red { background: linear-gradient(135deg, #ef4444, #dc2626); }
+
+    /* ---------- charts + tabla ---------- */
+    .card-modern {
+        background: white;
+        border-radius: 20px;
+        padding: 1.2rem;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+    }
+    .card-modern h3 {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #1e293b;
+        margin: 0 0 1rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .charts-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .charts-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+    .chart-container { position: relative; height: 300px; }
+
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .badge-registrada { background: #3b82f6; color: white; padding: 4px 12px; border-radius: 30px; font-size: 0.8rem; }
+    .badge-facturada { background: #10b981; color: white; padding: 4px 12px; border-radius: 30px; font-size: 0.8rem; }
+    .badge-borrador { background: #94a3b8; color: white; padding: 4px 12px; border-radius: 30px; font-size: 0.8rem; }
+    .badge-anulada { background: #ef4444; color: white; padding: 4px 12px; border-radius: 30px; font-size: 0.8rem; }
+
+    #loadingOverlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(255,255,255,0.6);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        font-weight: 600;
+        color: #334155;
+    }
+
+    @media (max-width: 900px) {
+        .charts-grid, .charts-grid-2 { grid-template-columns: 1fr; }
+        .dash-header { flex-direction: column; }
+        .empresa-selector { width: 100%; }
+        .empresa-selector select { flex: 1; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="loadingOverlay"><i class="fas fa-spinner fa-spin"></i>&nbsp; Actualizando...</div>
+
+<div class="dashboard-wrapper">
+
+    <div class="dash-header">
+        <div>
+            <h1><i class="fas fa-chart-line"></i> Dashboard del Negocio</h1>
+            <p>KPIs, ventas y desempeño en tiempo real</p>
+        </div>
+
+        <!-- Combo box de empresa: esquina superior derecha -->
+        <div class="empresa-selector">
+            <label for="selectEmpresa"><i class="fas fa-building"></i> Empresa:</label>
+            <select id="selectEmpresa">
+                {% for empresa in empresas %}
+                    <option value="{{ empresa.id }}" {% if empresa.id == empresa_seleccionada_id %}selected{% endif %}>
+                        {{ empresa.nombre }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- ---------- KPI cards ---------- -->
+    <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card">
+            <div class="kpi-icon bg-blue"><i class="fas fa-coins"></i></div>
+            <div class="kpi-label">Ventas del mes</div>
+            <div class="kpi-value" id="kpiVentasMes">$0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon bg-green"><i class="fas fa-calendar-day"></i></div>
+            <div class="kpi-label">Ventas de hoy</div>
+            <div class="kpi-value" id="kpiVentasHoy">$0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon bg-purple"><i class="fas fa-receipt"></i></div>
+            <div class="kpi-label"># Ventas del mes</div>
+            <div class="kpi-value" id="kpiNumVentas">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon bg-amber"><i class="fas fa-ticket-alt"></i></div>
+            <div class="kpi-label">Ticket promedio</div>
+            <div class="kpi-value" id="kpiTicket">$0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon bg-pink"><i class="fas fa-truck-loading"></i></div>
+            <div class="kpi-label">Compras del mes</div>
+            <div class="kpi-value" id="kpiCompras">$0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon bg-green"><i class="fas fa-hand-holding-usd"></i></div>
+            <div class="kpi-label">Utilidad estimada</div>
+            <div class="kpi-value" id="kpiUtilidad">$0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon bg-red"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="kpi-label">Productos stock bajo</div>
+            <div class="kpi-value" id="kpiStockBajo">0</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon bg-blue"><i class="fas fa-cash-register"></i></div>
+            <div class="kpi-label">Total en cajas</div>
+            <div class="kpi-value" id="kpiCaja">$0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon bg-amber"><i class="fas fa-hourglass-half"></i></div>
+            <div class="kpi-label">Créditos pendientes</div>
+            <div class="kpi-value" id="kpiCreditos">$0.00</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon bg-purple"><i class="fas fa-users"></i></div>
+            <div class="kpi-label">Clientes activos</div>
+            <div class="kpi-value" id="kpiClientes">0</div>
+        </div>
+    </div>
+
+    <!-- ---------- Gráficos ---------- -->
+    <div class="charts-grid">
+        <div class="card-modern">
+            <h3><i class="fas fa-chart-area"></i> Ventas últimos 6 meses</h3>
+            <div class="chart-container"><canvas id="chartVentasMensuales"></canvas></div>
+        </div>
+        <div class="card-modern">
+            <h3><i class="fas fa-store-alt"></i> Ventas por sucursal (mes)</h3>
+            <div class="chart-container"><canvas id="chartSucursal"></canvas></div>
+        </div>
+    </div>
+
+    <div class="charts-grid-2">
+        <div class="card-modern">
+            <h3><i class="fas fa-box-open"></i> Top 5 productos más vendidos (mes)</h3>
+            <div class="chart-container"><canvas id="chartTopProductos"></canvas></div>
+        </div>
+        <div class="card-modern">
+            <h3><i class="fas fa-money-check-alt"></i> Ventas por tipo de pago (mes)</h3>
+            <div class="chart-container"><canvas id="chartFormaPago"></canvas></div>
+        </div>
+    </div>
+
+    <!-- ---------- Tabla últimas ventas ---------- -->
+    <div class="card-modern">
+        <h3><i class="fas fa-list"></i> Últimas ventas</h3>
+        <table id="tablaUltimasVentas" class="display responsive" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Comprobante</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyVentas">
+                <tr><td colspan="5" style="text-align:center; color:#5b6e8c; padding:2rem;">Cargando...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}
+{% block extra_js %}
+<!-- Carga estática de Chart.js (versión UMD, compatible con navegadores) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
+        crossorigin="anonymous">
+</script>
+
+<script>
+    // Datos iniciales inyectados desde el backend
+    const initialData = {{ data|safe }};
+    const dashboardDataUrl = "{% url 'dashboard_data' %}";
+
+    // Objeto para mantener referencias a los gráficos
+    let charts = {};
+
+    // ========== FUNCIONES AUXILIARES ==========
+    function fmtMoney(v) {
+        return '$' + Number(v || 0).toLocaleString('es-EC', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function badgeClaseEstado(estado) {
+        const map = {
+            'REGISTRADA': 'badge-registrada',
+            'FACTURADA': 'badge-facturada',
+            'BORRADOR': 'badge-borrador',
+            'ANULADA': 'badge-anulada'
+        };
+        return map[estado] || 'badge-registrada';
+    }
+
+    // ========== PINTADO DE DATOS ==========
+    function pintarKpis(kpis) {
+        if (!kpis) return;
+        document.getElementById('kpiVentasMes').textContent = fmtMoney(kpis.total_ventas_mes);
+        document.getElementById('kpiVentasHoy').textContent = fmtMoney(kpis.total_ventas_hoy);
+        document.getElementById('kpiNumVentas').textContent = kpis.num_ventas_mes ?? 0;
+        document.getElementById('kpiTicket').textContent = fmtMoney(kpis.ticket_promedio);
+        document.getElementById('kpiCompras').textContent = fmtMoney(kpis.total_compras_mes);
+        document.getElementById('kpiUtilidad').textContent = fmtMoney(kpis.utilidad_mes);
+        document.getElementById('kpiStockBajo').textContent = kpis.productos_stock_bajo ?? 0;
+        document.getElementById('kpiCaja').textContent = fmtMoney(kpis.caja_total);
+        document.getElementById('kpiCreditos').textContent = fmtMoney(kpis.creditos_pendientes);
+        document.getElementById('kpiClientes').textContent = kpis.clientes_activos ?? 0;
+    }
+
+    function pintarTabla(filas) {
+        const tbody = document.getElementById('tbodyVentas');
+        tbody.innerHTML = '';
+        if (!filas || filas.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#5b6e8c; padding:2rem;">' +
+                '<i class="fas fa-info-circle"></i> No hay ventas registradas.</td></tr>';
+            return;
+        }
+        filas.forEach(v => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${v.numero_comprobante}</td>
+                <td>${v.cliente}</td>
+                <td>${v.fecha}</td>
+                <td>${fmtMoney(v.total)}</td>
+                <td><span class="${badgeClaseEstado(v.estado)}">${v.estado}</span></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function crearOActualizarChart(id, tipo, labels, data, opciones) {
+        // Verificar que Chart esté definido
+        if (typeof Chart === 'undefined') {
+            console.warn('Chart.js no está cargado aún. No se puede crear el gráfico:', id);
+            return;
+        }
+        const ctx = document.getElementById(id).getContext('2d');
+        if (charts[id]) {
+            charts[id].data.labels = labels;
+            charts[id].data.datasets[0].data = data;
+            charts[id].update();
+            return;
+        }
+        charts[id] = new Chart(ctx, {
+            type: tipo,
+            data: {
+                labels: labels,
+                datasets: [Object.assign({
+                    data: data,
+                    backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#ef4444', '#06b6d4'],
+                    borderColor: '#2563eb',
+                    borderWidth: tipo === 'line' ? 2 : 1,
+                    tension: 0.35,
+                    fill: tipo === 'line'
+                }, opciones || {})]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: tipo === 'pie' || tipo === 'doughnut' } }
+            }
+        });
+    }
+
+    function pintarCharts(charts_data) {
+        if (!charts_data) return;
+        crearOActualizarChart('chartVentasMensuales', 'line',
+            charts_data.ventas_mensuales.labels, charts_data.ventas_mensuales.valores,
+            { backgroundColor: 'rgba(59,130,246,0.15)', borderColor: '#3b82f6' });
+
+        crearOActualizarChart('chartSucursal', 'bar',
+            charts_data.por_sucursal.labels, charts_data.por_sucursal.valores);
+
+        crearOActualizarChart('chartTopProductos', 'bar',
+            charts_data.top_productos.labels, charts_data.top_productos.valores,
+            { backgroundColor: '#8b5cf6' });
+
+        crearOActualizarChart('chartFormaPago', 'doughnut',
+            charts_data.forma_pago.labels, charts_data.forma_pago.valores);
+    }
+
+    function pintarTodo(payload) {
+        pintarKpis(payload.kpis);
+        pintarCharts(payload.charts);
+        pintarTabla(payload.tabla_ventas);
+    }
+
+    // ========== CARGA DE DATOS POR EMPRESA (AJAX) ==========
+    function cargarEmpresa(empresaId) {
+        const overlay = document.getElementById('loadingOverlay');
+        overlay.style.display = 'flex';
+        fetch(`${dashboardDataUrl}?empresa_id=${empresaId}`)
+            .then(resp => resp.json())
+            .then(payload => pintarTodo(payload))
+            .catch(err => console.error('Error cargando datos del dashboard:', err))
+            .finally(() => { overlay.style.display = 'none'; });
+    }
+
+    // ========== INICIALIZACIÓN ==========
+    document.addEventListener('DOMContentLoaded', function () {
+        // Chart.js debería estar cargado gracias al script estático
+        pintarTodo(initialData);
+
+        // Evento del combo de empresa
+        document.getElementById('selectEmpresa').addEventListener('change', function () {
+            cargarEmpresa(this.value);
+        });
+    });
+</script>
+{% endblock %}

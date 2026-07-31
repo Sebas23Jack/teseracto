@@ -1,0 +1,214 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Panel de Compras{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dash-wrapper { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+    .dash-header { margin-bottom: 1.5rem; }
+    .dash-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; margin: 0; }
+    .dash-header p { color: #64748b; margin: 4px 0 0; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+    .kpi-card { background: white; border-radius: 16px; padding: 1rem 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #eef2f6; }
+    .kpi-label { font-size: 0.75rem; font-weight: 600; color: #64748b; text-transform: uppercase; letter-spacing: 0.03em; }
+    .kpi-value { font-size: 1.6rem; font-weight: 700; color: #1e293b; margin-top: 2px; font-family: 'IBM Plex Mono', monospace; }
+    .kpi-icon { font-size: 1.1rem; color: #1a7fe8; margin-bottom: 4px; }
+    .chart-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 2rem; }
+    .chart-card { background: white; border-radius: 16px; padding: 1.2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #eef2f6; }
+    .chart-card h3 { font-size: 0.9rem; font-weight: 700; margin: 0 0 0.5rem; display: flex; align-items: center; gap: 6px; }
+    .chart-card canvas { max-height: 220px; }
+    .table-card { background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border: 1px solid #eef2f6; }
+    .table-card h3 { font-size: 1rem; font-weight: 700; margin: 0 0 1rem; display: flex; align-items: center; gap: 8px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 0.75rem; font-weight: 600; color: #64748b; text-transform: uppercase; padding: 0.6rem 0.5rem; border-bottom: 1px solid #eef2f6; }
+    td { padding: 0.5rem; font-size: 0.88rem; border-bottom: 1px solid #f1f5f9; }
+    .badge-estado { padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; }
+    .badge-pendiente { background: #fef3c7; color: #92400e; }
+    .badge-autorizada { background: #dbeafe; color: #1e40af; }
+    .badge-pagada { background: #d1fae5; color: #065f46; }
+    .badge-recibida { background: #e0e7ff; color: #3730a3; }
+    .badge-completa { background: #e0e7ff; color: #3730a3; }
+    .btn-action { padding: 0.4rem 0.8rem; border-radius: 8px; font-size: 0.8rem; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+    .btn-ver { background: #f1f5f9; color: #334155; }
+    .btn-ver:hover { background: #e2e8f0; }
+    @media (max-width: 768px) { .chart-grid { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+    <div class="dash-header">
+        <h1><i class="fas fa-shopping-cart" style="color:#1a7fe8;"></i> Panel de Gestion de Compras</h1>
+        <p>Resumen de compras y control de inventario</p>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+            <div class="kpi-label">Pendientes</div>
+            <div class="kpi-value">{{ compras_pendientes }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-check-circle"></i></div>
+            <div class="kpi-label">Autorizadas</div>
+            <div class="kpi-value">{{ compras_autorizadas }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-credit-card"></i></div>
+            <div class="kpi-label">Pagadas</div>
+            <div class="kpi-value">{{ compras_pagadas }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-box-open"></i></div>
+            <div class="kpi-label">Recibidas</div>
+            <div class="kpi-value">{{ compras_recibidas }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-dollar-sign"></i></div>
+            <div class="kpi-label">Gasto del Mes</div>
+            <div class="kpi-value">${{ compras_mes|floatformat:2 }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="kpi-label">Stock Bajo</div>
+            <div class="kpi-value" style="color:{% if stock_bajo > 0 %}#dc2626{% else %}#059669{% endif %};">{{ stock_bajo }}</div>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+        <div class="chart-card">
+            <h3><i class="fas fa-chart-bar" style="color:#1a7fe8;"></i> Compras por Mes</h3>
+            <canvas id="chartComprasMes"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3><i class="fas fa-chart-pie" style="color:#1a7fe8;"></i> Estado de Compras</h3>
+            <canvas id="chartEstado"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3><i class="fas fa-trophy" style="color:#1a7fe8;"></i> Top Proveedores</h3>
+            <canvas id="chartProveedores"></canvas>
+        </div>
+        <div class="chart-card">
+            <h3><i class="fas fa-cubes" style="color:#1a7fe8;"></i> Resumen</h3>
+            <canvas id="chartResumen"></canvas>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <h3><i class="fas fa-history"></i> Compras Recientes</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Codigo</th>
+                    <th>Proveedor</th>
+                    <th>Fecha</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for compra in compras_recientes %}
+                <tr>
+                    <td>{{ compra.codigo_compra }}</td>
+                    <td>{{ compra.prov_nombre|default:"-" }}</td>
+                    <td>{{ compra.fecha_documento|date:"d/m/Y" }}</td>
+                    <td>${{ compra.total|floatformat:2 }}</td>
+                    <td><span class="badge-estado badge-{{ compra.estado_compra|lower }}">{{ compra.estado_compra }}</span></td>
+                    <td><a href="{% url 'compra_detail' pk=compra.pk %}" class="btn-action btn-ver"><i class="fas fa-eye"></i></a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" style="text-align:center;color:#94a3b8;">No hay compras registradas</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var azul = '#1a7fe8', verde = '#10b981', amarillo = '#f59e0b', rojo = '#ef4444', violeta = '#8b5cf6', naranja = '#f97316';
+
+    // Compras por mes
+    var ctx1 = document.getElementById('chartComprasMes');
+    if (ctx1) {
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: {{ compras_meses_labels|safe }},
+                datasets: [{
+                    label: 'Total ($)',
+                    data: {{ compras_meses_valores|safe }},
+                    backgroundColor: azul + '33',
+                    borderColor: azul,
+                    borderWidth: 2,
+                    borderRadius: 4,
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+        });
+    }
+
+    // Estado de compras
+    var ctx2 = document.getElementById('chartEstado');
+    if (ctx2) {
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Pendiente', 'Autorizada', 'Pagada', 'Recibida'],
+                datasets: [{
+                    data: [{{ estado_map.PENDIENTE|default:0 }}, {{ estado_map.AUTORIZADA|default:0 }}, {{ estado_map.PAGADA|default:0 }}, {{ estado_map.COMPLETA|default:0 }}],
+                    backgroundColor: [amarillo, azul, verde, violeta],
+                    borderWidth: 0,
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 10 } } } } }
+        });
+    }
+
+    // Top proveedores
+    var ctx3 = document.getElementById('chartProveedores');
+    if (ctx3) {
+        new Chart(ctx3, {
+            type: 'bar',
+            data: {
+                labels: {{ top_prov_labels|safe }},
+                datasets: [{
+                    label: 'Total ($)',
+                    data: {{ top_prov_valores|safe }},
+                    backgroundColor: [azul + '66', verde + '66', amarillo + '66', rojo + '66', violeta + '66'],
+                    borderColor: [azul, verde, amarillo, rojo, violeta],
+                    borderWidth: 1,
+                    borderRadius: 3,
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true } } }
+        });
+    }
+
+    // Resumen
+    var ctx4 = document.getElementById('chartResumen');
+    if (ctx4) {
+        new Chart(ctx4, {
+            type: 'radar',
+            data: {
+                labels: ['Productos', 'Stock Bajo', 'Pendientes', 'Autorizadas', 'Pagadas', 'Recibidas'],
+                datasets: [{
+                    label: 'Cantidad',
+                    data: [{{ total_productos }}, {{ stock_bajo }}, {{ compras_pendientes }}, {{ compras_autorizadas }}, {{ compras_pagadas }}, {{ compras_recibidas }}],
+                    backgroundColor: azul + '22',
+                    borderColor: azul,
+                    borderWidth: 2,
+                    pointBackgroundColor: azul,
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { r: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -4,10 +4,6 @@
 {% block title %}Categorías | Listado{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
     .wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
     .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
@@ -64,12 +60,16 @@
         <br>
     </div>
     <div>
+        {% if perms.inventario.add_categoria %}
         <a href="{% url 'categoria_create' %}" class="btn-nuevo">
             <i class="fas fa-plus-circle"></i> Nueva Categoría
         </a>
+        {% endif %}
+        {% if perms.inventario.add_categoria %}
         <a href="{% url 'subcategoria_create' %}" class="btn-nuevo">
             <i class="fas fa-plus-circle"></i> Nueva SubCategoría
         </a>
+        {% endif %}
     </div>
     <br>
     <div class="card-modern">
@@ -88,8 +88,11 @@
                     <td>{{ c.categoria_padre.nombre|default:"—" }}</td>
                     <td>{{ c.nombre }}</td>
                     <td>{% if c.estado %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
-                    <td>
+<td>
+                        {% if perms.inventario.change_categoria %}
                         <a href="{% url 'categoria_edit' c.id %}" class="btn-accion btn-editar"><i class="fas fa-pencil-alt"></i></a>
+                        {% endif %}
+                        {% if perms.inventario.delete_categoria %}
                         <button class="btn-accion btn-estado btnDesactivarCategoria" 
                                 data-id="{{ c.id }}" 
                                 data-nombre="{{ c.nombre }}" 
@@ -97,14 +100,9 @@
                                 data-url="{% url 'categoria_toggle_estado' c.id %}">
                             <i class="fas {% if c.estado %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i>
                         </button>
+                        {% endif %}
                     </td>
                 </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="4" style="text-align: center; color: #5b6e8c; padding: 2rem;">
-                            <i class="fas fa-info-circle"></i> No hay categorías registradas.
-                        </td>
-                    </tr>
                 {% endfor %}
             </tbody>
         </table>

@@ -1,0 +1,117 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Proveedores | Listado{% endblock %}
+
+{% block extra_css %}
+<style>
+    .wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
+    .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
+    .btn-nuevo { background: linear-gradient(135deg, #3b82f6, #2563eb); padding: 0.6rem 1.5rem; border-radius: 10px; color: white; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+    .card-modern { background: white; border-radius: 20px; padding: 1rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+    .badge-activo { background: #10b981; color: white; padding: 4px 12px; border-radius: 30px; }
+    .badge-inactivo { background: #ef4444; color: white; padding: 4px 12px; border-radius: 30px; }
+    .btn-accion { padding: 6px 12px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; margin: 2px; border: none; cursor: pointer; }
+    .btn-editar { background: #f59e0b; color: white; }
+    .btn-estado { background: #64748b; color: white; border: none; cursor: pointer; }
+    .dataTables_wrapper .dataTables_length, .dataTables_wrapper .dataTables_filter { margin: 10px 0; display: inline-block; }
+    .dataTables_wrapper .dataTables_length { float: left; }
+    .dataTables_wrapper .dataTables_filter { float: right; }
+    .dataTables_wrapper .dataTables_length select, .dataTables_wrapper .dataTables_filter input { padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e1; margin: 0 5px; }
+    .dataTables_wrapper .dataTables_paginate { margin-top: 20px; text-align: center; }
+    .paginate_button { padding: 5px 10px; margin: 0 2px; border: 1px solid #cbd5e1; background: white; cursor: pointer; }
+    .paginate_button.current { background: #3b82f6; color: white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="wrapper">
+    <div class="main-header">
+        <h1><i class="fas fa-truck"></i> Gestion de Proveedores</h1>
+        <p>Administra los proveedores del sistema</p>
+        <br>
+    </div>
+    <div>
+        {% if perms.usuario.add_proveedor %}
+        <a href="{% url 'proveedor_create' %}" class="btn-nuevo"><i class="fas fa-plus-circle"></i> Nuevo Proveedor</a>
+        {% endif %}
+    </div>
+    <br>
+    <div class="card-modern">
+        <table id="tablaProveedores" class="display responsive" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Nombre completo</th>
+                    <th>Cedula/RUC</th>
+                    <th>Telefono</th>
+                    <th>Email</th>
+                    <th>Condiciones pago</th>
+                    <th>Empresa</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in proveedores %}
+                <tr>
+                    <td>{{ p.get_full_name }}</td>
+                    <td>{{ p.ruc|default:p.cedula|default:"—" }}</td>
+                    <td>{{ p.telefono|default:"—" }}</td>
+                    <td>{{ p.email|default:"—" }}</td>
+                    <td>{{ p.condiciones_pago|default:"—" }}</td>
+                    <td>{{ p.empresa.nombre|default:"—" }}</td>
+                    <td>
+                        {% if p.estado %}
+                            <span class="badge-activo">Activo</span>
+                        {% else %}
+                            <span class="badge-inactivo">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if perms.usuario.change_proveedor %}
+                        <a href="{% url 'proveedor_edit' p.id %}" class="btn-accion btn-editar" title="Editar">
+                            <i class="fas fa-pencil-alt"></i>
+                        </a>
+                        {% endif %}
+                        {% if perms.usuario.delete_proveedor %}
+                        <button class="btn-accion btn-estado btnCambiarEstado"
+                                data-url="{% url 'proveedor_toggle_estado' p.id %}"
+                                data-nombre="{{ p.get_full_name }}"
+                                data-estado="{{ p.estado|yesno:'true,false' }}"
+                                title="Cambiar estado">
+                            <i class="fas {% if p.estado %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i>
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    if ($.fn.DataTable.isDataTable('#tablaProveedores')) { $('#tablaProveedores').DataTable().destroy(); }
+    $('#tablaProveedores').DataTable({
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[5, 10, 25, 50, 100], [5, 10, 25, 50, 100]],
+        language: {
+            search: "Buscar:", lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ proveedores",
+            infoEmpty: "Mostrando 0 a 0 de 0 proveedores",
+            infoFiltered: "(filtrado de _MAX_ registros)",
+            zeroRecords: "No se encontraron proveedores",
+            emptyTable: "No hay proveedores registrados",
+            paginate: { next: "Siguiente", previous: "Anterior", first: "Primero", last: "Ultimo" }
+        },
+        order: [[0, 'asc']]
+    });
+});
+</script>
+{% endblock %}

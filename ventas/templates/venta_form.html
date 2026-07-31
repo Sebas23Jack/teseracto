@@ -1,0 +1,773 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Nueva Venta{% endblock %}
+
+{% block extra_css %}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --ink: #0f1b2d;
+        --muted: #64748b;
+        --bg: #eef1f6;
+        --card: #ffffff;
+        --border: #e3e8f0;
+        --primary: #1856d6;
+        --primary-dark: #123f9e;
+        --primary-soft: #eaf1ff;
+        --money: #0a8f5b;
+        --money-soft: #eafcf3;
+        --credit: #b45309;
+        --credit-soft: #fef6e0;
+        --danger: #e0264d;
+        --danger-soft: #fdeaee;
+        --radius: 16px;
+        --font-head: 'Sora', 'Inter', sans-serif;
+        --font-body: 'Inter', sans-serif;
+        --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    .venta-wrapper { padding: 1.75rem clamp(1rem, 3vw, 2rem); max-width: 1440px; margin: 0 auto; background: var(--bg); font-family: var(--font-body); color: var(--ink); }
+
+    .venta-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
+    .venta-heading h1 { font-family: var(--font-head); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+    .venta-heading .subline { color: var(--muted); font-size: 0.85rem; margin-top: 0.15rem; }
+    .venta-heading .badge-caja { font-family: var(--font-mono); font-size: 0.78rem; font-weight: 600; color: var(--primary-dark); background: var(--primary-soft); border: 1px solid #cddcfb; padding: 0.35rem 0.75rem; border-radius: 999px; white-space: nowrap; }
+
+    .venta-grid { display: grid; grid-template-columns: 1.6fr 1fr; gap: 1.5rem; align-items: start; }
+
+    .venta-card { background: var(--card); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(15,27,45,0.04), 0 12px 28px -18px rgba(15,27,45,0.18); padding: 1.6rem; border: 1px solid var(--border); }
+
+    .venta-title { font-family: var(--font-head); font-size: 1.02rem; font-weight: 700; color: var(--ink); display: flex; align-items: center; gap: 0.55rem; margin-bottom: 1.35rem; padding-bottom: 0.95rem; border-bottom: 1px solid var(--border); }
+    .venta-title i { color: var(--primary); font-size: 0.95rem; }
+    .venta-title .count-pill { margin-left: auto; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; color: var(--primary-dark); background: var(--primary-soft); padding: 0.2rem 0.6rem; border-radius: 999px; }
+
+    .buscador-row { display: flex; gap: 0.6rem; margin-bottom: 1.25rem; }
+    .buscador-row select { flex: 1; }
+    .btn-agregar { background: var(--primary); color: #fff; border: none; padding: 0 1.3rem; border-radius: 12px; font-weight: 600; font-family: var(--font-body); font-size: 0.88rem; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
+    .btn-agregar:hover { background: var(--primary-dark); }
+    .btn-agregar:active { transform: translateY(1px); }
+
+    .table-venta { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .table-venta thead th { background: #f7f9fc; color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.75rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
+    .table-venta thead th.num, .table-venta tbody td.num { text-align: right; }
+    .table-venta tbody td { padding: 0.65rem 0.8rem; border-bottom: 1px solid #f1f5f9; font-size: 0.87rem; color: #334155; vertical-align: middle; }
+    .table-venta tbody tr:last-child td { border-bottom: none; }
+    .table-venta tbody tr:hover { background: #fafbfd; }
+    .table-venta td.mono, .table-venta .cant-input { font-family: var(--font-mono); }
+    .empty-row td { text-align: center; color: var(--muted); padding: 2.2rem !important; font-size: 0.88rem; }
+    .empty-row .empty-icon { display: block; font-size: 1.4rem; margin-bottom: 0.4rem; opacity: 0.35; }
+
+    .cant-input { width: 64px; display: inline-block; padding: 0.35rem 0.4rem; text-align: center; border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; }
+    .cant-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+    .btn-eliminar { background: var(--danger-soft); color: var(--danger); border: none; width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: 0.15s; }
+    .btn-eliminar:hover { background: var(--danger); color: #fff; }
+
+    .ticket-card {
+        background: var(--card);
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 2px rgba(15,27,45,0.04), 0 12px 28px -18px rgba(15,27,45,0.18);
+        position: sticky;
+        top: 1.25rem;
+        overflow: hidden;
+    }
+    .ticket-perf {
+        height: 14px;
+        background-image: radial-gradient(circle at 50% 100%, var(--bg) 6px, transparent 6.5px);
+        background-size: 20px 14px;
+        background-repeat: repeat-x;
+        background-position: 6px -3px;
+    }
+    .ticket-body { padding: 1.35rem 1.5rem 1.5rem; }
+
+    .venta-title.ticket-title { border-bottom: 1px dashed #d7deea; margin-bottom: 1.1rem; padding-bottom: 0.8rem; }
+
+    .field-group { margin-bottom: 0.85rem; }
+    .field-label { display: flex; align-items: center; gap: 0.45rem; font-size: 0.74rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.35rem; }
+    .field-label i { color: var(--primary); font-size: 0.8rem; width: 14px; text-align: center; }
+    .field-hint { font-size: 0.72rem; color: var(--muted); margin-top: 0.35rem; }
+
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+    .field-row .field-group { margin-bottom: 0.85rem; }
+
+    select.pos-input, input.pos-input,
+    .field-group select, .field-group input[type="text"], .field-group input[type="number"], .field-group textarea {
+        width: 100%; padding: 0.55rem 0.7rem; border: 1px solid var(--border); border-radius: 10px; font-size: 0.87rem; font-family: var(--font-body); color: var(--ink); background: #fff; transition: 0.15s;
+    }
+    .field-group textarea { min-height: 54px; resize: vertical; }
+    .field-group select:focus, .field-group input:focus, .field-group textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+    .cliente-row { display: flex; gap: 0.5rem; align-items: center; }
+    .cliente-row .select2-container { flex: 1; }
+    .btn-icon-add {
+        flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; border: none;
+        background: var(--primary); color: #fff; cursor: pointer; font-size: 0.9rem;
+        display: flex; align-items: center; justify-content: center; transition: 0.15s;
+    }
+    .btn-icon-add:hover { background: var(--primary-dark); }
+    .btn-icon-add:active { transform: translateY(1px); }
+
+    .seccion-credito { background: var(--credit-soft); border: 1px solid #fbe4a8; border-radius: 12px; padding: 0.9rem 0.9rem 0.15rem; margin: 0.8rem 0; display: none; }
+    .seccion-credito .credito-flag { display: flex; align-items: center; gap: 0.4rem; font-size: 0.76rem; font-weight: 700; color: var(--credit); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 0.65rem; }
+    .seccion-credito .credito-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.6rem; }
+    .seccion-credito .field-label { color: #9a6a1f; font-size: 0.68rem; }
+    .seccion-credito .field-group input { border-color: #f3d489; background: #fffdf7; padding: 0.5rem 0.55rem; }
+
+    .credito-resumen { background: #fffdf7; border: 1px dashed #f3d489; border-radius: 10px; padding: 0.7rem 0.85rem; margin-top: 0.75rem; font-family: var(--font-mono); font-size: 0.78rem; }
+    .resumen-line { display: flex; justify-content: space-between; align-items: center; padding: 0.2rem 0; color: #8a6414; }
+    .resumen-line span:first-child { font-family: var(--font-body); font-size: 0.76rem; color: #9a7226; }
+    .resumen-line.minus span:last-child { color: var(--danger); font-weight: 600; }
+    .resumen-line.plus span:last-child { color: var(--credit); font-weight: 600; }
+    .resumen-line.total { border-top: 1px dashed #f0d38a; margin-top: 0.35rem; padding-top: 0.45rem; font-weight: 700; font-size: 0.86rem; color: #7a4a0a; }
+    .resumen-line.total span:first-child { font-family: var(--font-body); font-weight: 700; color: #7a4a0a; }
+
+    .divider-dashed { border: none; border-top: 1px dashed #d7deea; margin: 1.1rem 0; }
+
+    .total-block { text-align: right; margin: 0.1rem 0 1rem; }
+    .total-block .total-label { font-size: 0.74rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .total-block .total-display { font-family: var(--font-mono); font-size: 2.2rem; font-weight: 700; color: var(--ink); line-height: 1.15; }
+    .total-block .total-display .cur { font-size: 1.1rem; color: var(--muted); font-weight: 600; margin-right: 0.15rem; }
+
+    .pago-row { background: var(--money-soft); border: 1px solid #bdead2; border-radius: 12px; padding: 0.8rem 0.9rem; margin-bottom: 0.65rem; }
+    .pago-row label { font-weight: 600; font-size: 0.74rem; color: #0a6b46; text-transform: uppercase; letter-spacing: 0.03em; display: block; margin-bottom: 0.45rem; }
+
+    .currency-input { display: flex; align-items: center; background: #fff; border: 1.5px solid #bdead2; border-radius: 10px; padding: 0 0.7rem 0 0.85rem; transition: 0.15s; }
+    .currency-input:focus-within { border-color: var(--money); box-shadow: 0 0 0 3px rgba(10,143,91,0.16); }
+    .currency-prefix { font-family: var(--font-mono); font-weight: 700; color: var(--money); font-size: 1.05rem; }
+    .currency-input input { flex: 1; min-width: 0; border: none; background: transparent; padding: 0.6rem 0 0.6rem 0.35rem; font-family: var(--font-mono); font-size: 1.3rem; font-weight: 700; text-align: right; color: var(--ink); }
+    .currency-input input:focus { outline: none; }
+
+    .cambio-row { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.2rem; font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+    .cambio-valor { font-family: var(--font-mono); font-weight: 700; font-size: 1.05rem; color: var(--money); }
+
+    .btn-finalizar { background: var(--primary); color: white; border: none; padding: 1rem; border-radius: 12px; font-weight: 700; font-family: var(--font-head); width: 100%; font-size: 0.98rem; letter-spacing: 0.01em; cursor: pointer; transition: 0.15s; display: flex; align-items: center; justify-content: center; gap: 0.55rem; box-shadow: 0 10px 20px -10px rgba(24,86,214,0.55); }
+    .btn-finalizar:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 14px 24px -10px rgba(24,86,214,0.6); }
+    .btn-finalizar:active { transform: translateY(0); }
+
+    .select2-container .select2-selection--single { height: 40px; border-radius: 10px; border-color: var(--border) !important; }
+    .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 40px; font-size: 0.88rem; }
+    .select2-container--default .select2-selection--single .select2-selection__arrow { height: 38px; }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default .select2-selection--single:focus { border-color: var(--primary) !important; }
+
+    @media (max-width: 992px) {
+        .venta-grid { grid-template-columns: 1fr; }
+        .ticket-card { position: static; }
+    }
+
+    .modal-cliente-box {
+        background: #fff; border-radius: 18px; max-width: 520px; width: 92%;
+        padding: 1.6rem; box-shadow: 0 20px 45px rgba(15,27,45,0.35);
+        font-family: var(--font-body); max-height: 90vh; overflow-y: auto;
+    }
+    .modal-cliente-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 0.9rem; margin-bottom: 1.2rem; }
+    .modal-cliente-header h5 { font-family: var(--font-head); font-weight: 700; font-size: 1.05rem; margin: 0; display: flex; align-items: center; gap: 0.5rem; color: var(--ink); }
+    .modal-cliente-header h5 i { color: var(--primary); }
+    .modal-cliente-close { background: #f1f5f9; border: none; width: 30px; height: 30px; border-radius: 8px; font-size: 1.25rem; cursor: pointer; color: var(--muted); line-height: 1; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+    .modal-cliente-close:hover { background: var(--danger-soft); color: var(--danger); }
+
+    .modal-cliente-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 0.9rem; }
+    .modal-cliente-grid .field-group { margin-bottom: 0.9rem; }
+    .modal-cliente-full { grid-column: 1 / -1; }
+
+    .modal-cliente-hint { font-size: 0.72rem; color: var(--muted); margin-top: -0.3rem; margin-bottom: 0.3rem; }
+
+    .modal-cliente-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed var(--border); }
+    .btn-modal-cancelar { background: #f1f5f9; color: #334155; border: none; padding: 0.6rem 1.3rem; border-radius: 10px; font-weight: 600; font-size: 0.86rem; cursor: pointer; transition: 0.15s; }
+    .btn-modal-cancelar:hover { background: #e2e8f0; }
+    .btn-modal-guardar { background: var(--primary); color: white; border: none; padding: 0.6rem 1.4rem; border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: 0.15s; box-shadow: 0 8px 18px -8px rgba(24,86,214,0.55); }
+    .btn-modal-guardar:hover { background: var(--primary-dark); }
+
+    @media (max-width: 560px) {
+        .modal-cliente-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="venta-wrapper">
+
+    <div class="venta-heading">
+        <div>
+            <h1><i class="fas fa-cash-register" style="color:var(--primary); margin-right:0.4rem;"></i>Nueva venta</h1>
+            <div class="subline">{% now "l, d \d\e F \d\e Y" %}</div>
+        </div>
+        {% if caja %}
+        <span class="badge-caja"><i class="fas fa-circle" style="font-size:0.5rem; color:var(--money); margin-right:0.35rem;"></i>{{ caja.nombre }}</span>
+        {% else %}
+        <span class="badge-caja" style="background:var(--credit-soft); color:var(--credit); border-color:#fbe4a8;"><i class="fas fa-file-invoice" style="font-size:0.5rem; margin-right:0.35rem;"></i>Modo Proforma</span>
+        {% endif %}
+    </div>
+
+    <div class="venta-grid">
+        <div class="venta-card">
+            <div class="venta-title">
+                <i class="fas fa-cubes"></i> Agregar productos
+                <span class="count-pill" id="countPill">0 items</span>
+            </div>
+
+            <div class="buscador-row">
+                <select id="select-producto" style="flex:1;">
+                    <option value="">Buscar producto por nombre o codigo...</option>
+                </select>
+                <button type="button" class="btn-agregar" id="btnAgregarProducto">
+                    <i class="fas fa-plus"></i> Agregar
+                </button>
+            </div>
+
+            <table class="table-venta" id="tablaProductos">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Codigo</th>
+                        <th>Producto</th>
+                        <th class="num">Cant.</th>
+                        <th class="num">Precio</th>
+                        <th class="num">Subtotal</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="productosBody">
+                    <tr class="empty-row">
+                        <td colspan="7">
+                            <i class="fas fa-box-open empty-icon"></i>
+                            No hay productos agregados
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="ticket-card">
+            <form method="post" id="formVenta">
+                {% csrf_token %}
+                <div class="ticket-body">
+
+                    <div class="venta-title ticket-title">
+                        <i class="fas fa-receipt"></i> Datos de la venta
+                    </div>
+
+                    <div class="field-group">
+                        <div class="field-label"><i class="fas fa-user"></i> Cliente</div>
+                        <div class="cliente-row">
+                            <select id="select-cliente" class="pos-input" style="width:100%;">
+                                {% if publico_general %}
+                                <option value="{{ publico_general.id }}" selected>{{ publico_general.get_full_name }} ({{ publico_general.cedula }})</option>
+                                {% else %}
+                                <option value="">Seleccione cliente...</option>
+                                {% endif %}
+                            </select>
+                            <button type="button" class="btn-icon-add" id="btnNuevoCliente" title="Registrar nuevo cliente">
+                                <i class="fas fa-user-plus"></i>
+                            </button>
+                        </div>
+                        <div class="field-hint">Preseleccionado "Publico General" — cambialo si lo necesitas.</div>
+                    </div>
+
+                    <div class="field-group" style="background:var(--primary-soft); border:1px solid #cddcfb; border-radius:12px; padding:0.75rem 0.9rem; margin-bottom:0.85rem;">
+                        <label style="display:flex; align-items:center; gap:0.5rem; cursor:pointer; font-weight:600; color:var(--primary-dark); font-size:0.88rem; text-transform:none; letter-spacing:0;">
+                            <input type="checkbox" id="id_es_proforma" name="es_proforma" style="width:auto !important; accent-color:var(--primary); cursor:pointer;">
+                            <i class="fas fa-file-invoice" style="color:var(--primary);"></i>
+                            Marcar como proforma <span style="font-weight:400; color:var(--muted); font-size:0.78rem;">(solo genera PDF, sin afectar stock ni caja)</span>
+                        </label>
+                    </div>
+
+                    <div class="field-row" id="camposVentaNormal">
+                        <div class="field-group">
+                            <div class="field-label"><i class="fas fa-tag"></i> Tipo de venta</div>
+                            {{ form.tipo_venta }}
+                        </div>
+                        <div class="field-group">
+                            <div class="field-label"><i class="fas fa-money-bill-wave"></i> Metodo de pago</div>
+                            {{ form.metodo_pago }}
+                        </div>
+                    </div>
+
+                    <div class="seccion-credito" id="seccion-credito">
+                        <div class="credito-flag"><i class="fas fa-hand-holding-usd"></i> Financiamiento a credito</div>
+                        <div class="credito-grid">
+                            <div class="field-group">
+                                <div class="field-label">Entrada ($)</div>
+                                <input type="number" id="entrada_display" class="form-control" step="0.01" min="0" value="0" readonly style="font-weight:700; color:#7a4a0a; background:#f8f4e6;">
+                                <input type="hidden" id="entrada_pct" value="{{ config.entrada_pct|default:'20' }}">
+                            </div>
+                            <div class="field-group">
+                                <div class="field-label">N cuotas</div>
+                                <input type="text" id="num_cuotas" class="form-control" value="{{ config.cuotas|default:'6' }}" readonly style="background:#f8f4e6; font-weight:700; color:#7a4a0a;">
+                                <input type="hidden" name="num_cuotas" value="{{ config.cuotas|default:'6' }}">
+                            </div>
+                            <div class="field-group">
+                                <div class="field-label">Interes (%)</div>
+                                <input type="text" id="interes" class="form-control" value="{{ config.interes|default:'5' }}" readonly style="background:#f8f4e6; font-weight:700; color:#7a4a0a;">
+                                <input type="hidden" name="interes" value="{{ config.interes|default:'5' }}">
+                            </div>
+                        </div>
+
+                        <div class="credito-resumen" id="creditoResumen">
+                            <div class="resumen-line"><span>Subtotal productos</span><span id="rSubtotal">$0.00</span></div>
+                            <div class="resumen-line minus"><span>Entrada</span><span id="rEntrada">-$0.00</span></div>
+                            <div class="resumen-line"><span>Saldo a financiar</span><span id="rSaldo">$0.00</span></div>
+                            <div class="resumen-line plus"><span>Interes (<span id="rInteresPct">{{ config.interes|floatformat:0 }}</span>%)</span><span id="rInteresValor">+$0.00</span></div>
+                            <div class="resumen-line total"><span>Total financiado</span><span id="rTotalFinanciado">$0.00</span></div>
+                            <div class="resumen-line total"><span>Valor por cuota</span><span id="rCuota">$0.00</span></div>
+                        </div>
+                        <small style="display:block; margin-top:0.5rem; color:#9a6a1f; font-size:0.72rem;"><i class="fas fa-info-circle"></i> La entrada se calcula automaticamente segun el porcentaje configurado.</small>
+                    </div>
+
+                    <div class="field-group">
+                        <div class="field-label"><i class="fas fa-comment-dots"></i> Observacion</div>
+                        {{ form.observacion }}
+                    </div>
+
+                    <hr class="divider-dashed">
+
+                    <div class="total-block">
+                        <div class="total-label">Total de la venta</div>
+                        <div class="total-display" id="totalDisplay"><span class="cur">$</span>0.00</div>
+                    </div>
+
+                    <div id="pagoContadoWrap">
+                        <div class="pago-row">
+                            <label><i class="fas fa-hand-holding-usd"></i> Total pagado por el cliente</label>
+                            <div class="currency-input">
+                                <span class="currency-prefix">$</span>
+                                <input type="number" id="monto_pagado" step="0.01" value="0" placeholder="0.00">
+                            </div>
+                        </div>
+
+                        <div class="cambio-row">
+                            <span>Cambio devuelto</span>
+                            <span class="cambio-valor" id="cambio">$0.00</span>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="entrada" id="entrada_hidden" value="0">
+                    <input type="hidden" name="cliente_id" id="cliente_id" value="{% if publico_general %}{{ publico_general.id }}{% endif %}">
+                    <input type="hidden" name="productos_data" id="productosData">
+                    <input type="hidden" name="monto_pagado" id="montoPagadoHidden">
+
+                    <button type="submit" class="btn-finalizar" id="btnFinalizar">
+                        <i class="fas fa-check-circle"></i> {% if es_proforma %}Guardar Proforma{% else %}Finalizar venta{% endif %}
+                    </button>
+                </div>
+
+            </form>
+            <div class="ticket-perf" style="transform: rotate(180deg);"></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="modalCliente" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15,27,45,0.55); z-index:1050; justify-content:center; align-items:center; backdrop-filter: blur(2px);">
+    <div class="modal-cliente-box">
+        <div class="modal-cliente-header">
+            <h5><i class="fas fa-user-plus"></i> Nuevo cliente</h5>
+            <button type="button" id="closeModalCliente" class="modal-cliente-close">&times;</button>
+        </div>
+
+        <div class="modal-cliente-grid">
+            <div class="field-group">
+                <div class="field-label"><i class="fas fa-id-badge"></i> Nombres *</div>
+                <input type="text" id="cliente-first_name" placeholder="Ej. Juan Carlos">
+            </div>
+            <div class="field-group">
+                <div class="field-label"><i class="fas fa-id-badge"></i> Apellidos *</div>
+                <input type="text" id="cliente-last_name" placeholder="Ej. Perez Ruiz">
+            </div>
+            <div class="field-group">
+                <div class="field-label"><i class="fas fa-address-card"></i> Cedula *</div>
+                <input type="text" id="cliente-cedula" placeholder="10 digitos">
+            </div>
+            <div class="field-group">
+                <div class="field-label"><i class="fas fa-phone"></i> Telefono</div>
+                <input type="text" id="cliente-telefono" placeholder="09XXXXXXXX">
+            </div>
+            <div class="field-group modal-cliente-full">
+                <div class="field-label"><i class="fas fa-map-marker-alt"></i> Direccion</div>
+                <input type="text" id="cliente-direccion" placeholder="Calle principal y secundaria">
+            </div>
+        </div>
+        <div class="modal-cliente-hint">* Campos obligatorios</div>
+
+        <div class="modal-cliente-actions">
+            <button type="button" id="cancelarCliente" class="btn-modal-cancelar">Cancelar</button>
+            <button type="button" id="btnGuardarCliente" class="btn-modal-guardar"><i class="fas fa-check"></i> Guardar cliente</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+var configDefaults = {
+    entrada_pct: {{ config.entrada_pct|default:"20" }},
+    interes: {{ config.interes|default:"5" }},
+    cuotas: {{ config.cuotas|default:"6" }}
+};
+
+$(document).ready(function() {
+    var productos = [];
+
+    function calcularEntradaCredito(total) {
+        var cuotas = configDefaults.cuotas;
+        var pct;
+        if (cuotas <= 3) pct = 30;
+        else if (cuotas <= 6) pct = 50;
+        else if (cuotas <= 12) pct = 60;
+        else pct = 70;
+        return total * pct / 100;
+    }
+
+    function setEntradaModo(proforma) {
+        var el = $('#entrada_display');
+        el.attr('readonly', true).css('background', '#f8f4e6').attr('step', 'any');
+    }
+
+    $('#select-cliente').select2({
+        ajax: {
+            url: "{% url 'api_buscar_cliente' %}",
+            dataType: 'json',
+            delay: 250,
+            data: function(params) { return { q: params.term }; },
+            processResults: function(data) {
+                return { results: data.map(function(item) { return { id: item.id, text: item.texto }; }) };
+            }
+        },
+        placeholder: 'Buscar cliente por nombre o cedula...',
+        minimumInputLength: 2,
+        language: {
+            inputTooShort: function() { return 'Escriba al menos 2 caracteres'; },
+            noResults: function() { return 'No se encontraron clientes'; }
+        }
+    }).on('change', function() {
+        $('#cliente_id').val($(this).val());
+    });
+
+    $('#select-producto').select2({
+        ajax: {
+            url: "{% url 'api_buscar_producto' %}",
+            dataType: 'json',
+            delay: 250,
+            data: function(params) { return { q: params.term }; },
+            processResults: function(data) {
+                return { results: data.map(function(item) {
+                    return {
+                        id: item.id,
+                        text: item.nombre + ' (Cod: ' + item.codigo + ') - $' + item.precio,
+                        precio: item.precio,
+                        codigo: item.codigo,
+                        nombre: item.nombre,
+                        stock: item.stock
+                    };
+                }) };
+            }
+        },
+        placeholder: 'Buscar producto por nombre o codigo...',
+        minimumInputLength: 2,
+        language: {
+            inputTooShort: function() { return 'Escriba al menos 2 caracteres'; },
+            noResults: function() { return 'No se encontraron productos'; }
+        }
+    });
+
+    $('#btnAgregarProducto').click(function() {
+        var selected = $('#select-producto').select2('data')[0];
+        if (selected && selected.id) {
+            agregarProducto({
+                id: selected.id,
+                nombre: selected.nombre,
+                codigo: selected.codigo,
+                precio: selected.precio
+            });
+            $('#select-producto').val('').trigger('change');
+        } else {
+            Swal.fire('Aviso', 'Seleccione un producto de la lista.', 'info');
+        }
+    });
+
+    function agregarProducto(prod) {
+        var existente = productos.findIndex(function(p) { return p.producto_id == prod.id; });
+        if (existente !== -1) {
+            productos[existente].cantidad += 1;
+            productos[existente].subtotal = productos[existente].precio * productos[existente].cantidad;
+            actualizarTabla();
+            return;
+        }
+        productos.push({
+            producto_id: prod.id,
+            nombre: prod.nombre,
+            codigo: prod.codigo,
+            precio: prod.precio,
+            cantidad: 1,
+            subtotal: prod.precio
+        });
+        actualizarTabla();
+    }
+
+    function actualizarTabla() {
+        var tbody = $('#productosBody');
+        tbody.empty();
+        if (productos.length === 0) {
+            tbody.html('<tr class="empty-row"><td colspan="7"><i class="fas fa-box-open empty-icon"></i>No hay productos agregados</td></tr>');
+        } else {
+            productos.forEach(function(p, i) {
+                tbody.append(
+                    '<tr><td>' + (i+1) + '</td><td><span class="mono" style="color:var(--primary); font-weight:600;">' + p.codigo + '</span></td><td>' + p.nombre + '</td><td class="num"><input type="number" class="cant-input" data-id="' + p.producto_id + '" value="' + p.cantidad + '" min="1"></td><td class="num mono">$' + p.precio.toFixed(2) + '</td><td class="num mono"><strong>$' + p.subtotal.toFixed(2) + '</strong></td><td><button type="button" class="btn-eliminar" onclick="eliminarProducto(' + p.producto_id + ')"><i class="fas fa-trash"></i></button></td></tr>'
+                );
+            });
+        }
+        $('#countPill').text(productos.length + (productos.length === 1 ? ' item' : ' items'));
+        actualizarTotal();
+    }
+
+    $(document).on('input change', '.cant-input', function() {
+        var id = $(this).data('id');
+        var cant = parseFloat($(this).val()) || 1;
+        if (cant < 1) cant = 1;
+        var idx = productos.findIndex(function(p) { return p.producto_id == id; });
+        if (idx !== -1) {
+            productos[idx].cantidad = cant;
+            productos[idx].subtotal = productos[idx].precio * cant;
+            $(this).closest('tr').find('strong').text('$' + productos[idx].subtotal.toFixed(2));
+            actualizarTotal();
+        }
+    });
+
+    window.eliminarProducto = function(id) {
+        Swal.fire({
+            title: 'Eliminar producto?',
+            text: 'El producto sera removido de la lista.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#e0264d',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Si, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then(function(result) {
+            if (result.isConfirmed) {
+                productos = productos.filter(function(p) { return p.producto_id != id; });
+                actualizarTabla();
+            }
+        });
+    };
+
+    function actualizarTotal() {
+        var total = productos.reduce(function(sum, p) { return sum + p.subtotal; }, 0);
+        $('#totalDisplay').html('<span class="cur">$</span>' + total.toFixed(2));
+        $('#productosData').val(JSON.stringify(productos));
+        var montoPagado = parseFloat($('#monto_pagado').val()) || 0;
+        var cambio = montoPagado - total;
+        $('#cambio').text('$' + (cambio > 0 ? cambio.toFixed(2) : '0.00'));
+        actualizarResumenCredito();
+    }
+
+    function actualizarResumenCredito() {
+        var total = productos.reduce(function(sum, p) { return sum + p.subtotal; }, 0);
+        var entrada = calcularEntradaCredito(total);
+        $('#entrada_display').val(entrada.toFixed(2));
+        $('#entrada_hidden').val(entrada.toFixed(2));
+
+        var interes = configDefaults.interes;
+        var numCuotas = configDefaults.cuotas;
+
+        var saldoFinanciado = total - entrada;
+        var valorCuota = 0, totalFinanciado = 0, interesValor = 0;
+        if (interes > 0 && numCuotas > 0) {
+            var i = (interes / 100) / 12;
+            if (i > 0) {
+                var factor = Math.pow(1 + i, numCuotas);
+                valorCuota = saldoFinanciado * i * factor / (factor - 1);
+            } else {
+                valorCuota = saldoFinanciado / numCuotas;
+            }
+        } else {
+            valorCuota = numCuotas > 0 ? saldoFinanciado / numCuotas : 0;
+        }
+        totalFinanciado = valorCuota * numCuotas;
+        interesValor = totalFinanciado - saldoFinanciado;
+
+        $('#rSubtotal').text('$' + total.toFixed(2));
+        $('#rEntrada').text('-$' + entrada.toFixed(2));
+        $('#rSaldo').text('$' + saldoFinanciado.toFixed(2));
+        $('#rInteresPct').text(interes % 1 === 0 ? interes.toFixed(0) : interes.toFixed(2));
+        $('#rInteresValor').text('+$' + interesValor.toFixed(2));
+        $('#rTotalFinanciado').text('$' + totalFinanciado.toFixed(2));
+        $('#rCuota').text('$' + valorCuota.toFixed(2));
+    }
+
+    $('#monto_pagado').on('input', actualizarTotal);
+
+    $('#id_tipo_venta').change(function() {
+        var esProforma = $('#id_es_proforma').is(':checked');
+        if ($(this).val() === 'CREDITO') {
+            $('#seccion-credito').slideDown();
+            $('#pagoContadoWrap').slideUp();
+            setEntradaModo(esProforma);
+            actualizarResumenCredito();
+        } else {
+            $('#seccion-credito').slideUp();
+            $('#pagoContadoWrap').slideDown();
+        }
+    });
+
+    $('#btnNuevoCliente').click(function() {
+        $('#modalCliente').css('display', 'flex');
+    });
+    $('#closeModalCliente, #cancelarCliente').click(function() {
+        $('#modalCliente').hide();
+    });
+    $(window).click(function(e) {
+        if ($(e.target).is('#modalCliente')) {
+            $('#modalCliente').hide();
+        }
+    });
+
+    $('#btnGuardarCliente').click(function() {
+        var nombres = $('#cliente-first_name').val().trim();
+        var apellidos = $('#cliente-last_name').val().trim();
+        var cedula = $('#cliente-cedula').val().trim();
+        if (!nombres || !apellidos || !cedula) {
+            Swal.fire('Aviso', 'Nombres, Apellidos y Cedula son obligatorios.', 'warning');
+            return;
+        }
+        var data = {
+            first_name: nombres,
+            last_name: apellidos,
+            cedula: cedula,
+            telefono: $('#cliente-telefono').val().trim(),
+            direccion: $('#cliente-direccion').val().trim(),
+            username: cedula,
+            csrfmiddlewaretoken: '{{ csrf_token }}'
+        };
+        $.post("{% url 'api_crear_cliente' %}", data, function(resp) {
+            if (resp.success) {
+                var option = new Option(resp.texto, resp.id, true, true);
+                $('#select-cliente').append(option).trigger('change');
+                $('#modalCliente').hide();
+                $('#cliente-first_name, #cliente-last_name, #cliente-cedula, #cliente-telefono, #cliente-direccion').val('');
+                Swal.fire('Exito', 'Cliente creado correctamente.', 'success');
+            } else {
+                var mensaje = 'Complete los campos obligatorios (Nombres, Apellidos, Cedula).';
+                if (resp.errors) {
+                    try {
+                        var obj = JSON.parse(resp.errors);
+                        var lineas = [];
+                        Object.keys(obj).forEach(function(campo) {
+                            (obj[campo] || []).forEach(function(err) {
+                                lineas.push((typeof err === 'string') ? err : (err.message || 'Dato invalido'));
+                            });
+                        });
+                        if (lineas.length) mensaje = lineas.join('\n');
+                    } catch(e) {}
+                }
+                Swal.fire('Error', mensaje, 'error');
+            }
+        }).fail(function() {
+            Swal.fire('Error', 'No se pudo crear el cliente.', 'error');
+        });
+    });
+
+    $('#id_es_proforma').change(function() {
+        var esProforma = $(this).is(':checked');
+        var tipoVenta = $('#id_tipo_venta').val();
+        setEntradaModo(esProforma);
+        if (esProforma) {
+            $('#camposVentaNormal').slideDown(200);
+            $('#pagoContadoWrap').slideUp(200);
+            if (tipoVenta === 'CREDITO') {
+                $('#seccion-credito').slideDown(200);
+                actualizarResumenCredito();
+            } else {
+                $('#seccion-credito').slideUp(200);
+            }
+        } else {
+            $('#camposVentaNormal').slideDown(200);
+            if (tipoVenta === 'CREDITO') {
+                $('#seccion-credito').slideDown(200);
+                $('#pagoContadoWrap').slideUp(200);
+                actualizarResumenCredito();
+            } else {
+                $('#pagoContadoWrap').slideDown(200);
+                $('#seccion-credito').slideUp(200);
+            }
+        }
+    });
+
+    $('#formVenta').submit(function(e) {
+        e.preventDefault();
+        if (productos.length === 0) {
+            Swal.fire('Error', 'Debe agregar al menos un producto.', 'error');
+            return;
+        }
+        var esProforma = $('#id_es_proforma').is(':checked');
+        var tipoVenta = $('#id_tipo_venta').val();
+        var total = productos.reduce(function(sum, p) { return sum + p.subtotal; }, 0);
+        var montoPagado = parseFloat($('#monto_pagado').val()) || 0;
+
+        if (!esProforma && tipoVenta === 'CONTADO' && montoPagado < total) {
+            Swal.fire('Error', 'El monto pagado es menor al total de la venta.', 'error');
+            return;
+        }
+        if (tipoVenta === 'CREDITO' && total < 100 && !esProforma) {
+            Swal.fire('Error', 'Las ventas a credito requieren un monto minimo de $100.', 'error');
+            return;
+        }
+
+        $('#montoPagadoHidden').val($('#monto_pagado').val());
+        var clienteId = $('#cliente_id').val();
+        var self = this;
+
+        var confirmarVenta = function() {
+            var titulo = esProforma ? 'Guardar Proforma?' : 'Finalizar venta?';
+            var texto = esProforma
+                ? (tipoVenta === 'CREDITO'
+                    ? 'Se generara la proforma con credito. No se afectara stock ni caja.'
+                    : 'Se generara el PDF. No se afectara stock ni caja.')
+                : 'Verifique que los datos sean correctos.';
+            var btnText = esProforma ? 'Si, guardar proforma' : 'Si, finalizar';
+
+            Swal.fire({
+                title: titulo,
+                text: texto,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#1856d6',
+                confirmButtonText: btnText,
+                cancelButtonText: 'Cancelar'
+            }).then(function(result) {
+                if (result.isConfirmed) {
+                    Swal.fire({ title: 'Guardando...', allowOutsideClick: false, didOpen: function() { Swal.showLoading(); } });
+                    self.submit();
+                }
+            });
+        };
+
+        if (tipoVenta === 'CREDITO' && (!clienteId || clienteId === '{{ publico_general.id }}')) {
+            Swal.fire({
+                title: 'Cliente requerido',
+                text: 'Las ventas a credito requieren un cliente real (no Publico General). Seleccione o registre un cliente.',
+                icon: 'warning',
+                confirmButtonText: 'Entendido'
+            });
+            return;
+        }
+
+        if (!clienteId && !esProforma) {
+            Swal.fire({
+                title: 'Aviso',
+                text: 'No ha seleccionado un cliente. Se usara "Publico General".',
+                icon: 'info',
+                confirmButtonText: 'Continuar'
+            }).then(confirmarVenta);
+        } else {
+            confirmarVenta();
+        }
+    });
+});
+</script>
+{% endblock %}

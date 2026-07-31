@@ -1,0 +1,208 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Listado de Ventas{% endblock %}
+
+{% block extra_css %}
+<style>
+    .sucursales-wrapper {
+        padding: 1.5rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    .main-header h1 {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .btn-nuevo {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        padding: 0.6rem 1.5rem;
+        border-radius: 10px;
+        color: white;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-secondary {
+        background: #444445;
+        border: 1px solid #e2e8f0;
+        padding: 0.7rem 1.8rem;
+        border-radius: 40px;
+        font-weight: 500;
+        color: #ffffff;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s;
+    }
+    .btn-secondary:hover {
+        background: #0f172a;
+        text-decoration: none;
+        color: #ffffff;
+    }
+    .card-modern {
+        background: white;
+        border-radius: 20px;
+        padding: 1rem;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 10px;
+        border-bottom: 1px solid #e2e8f0;
+        text-align: left;
+    }
+    .badge-activo {
+        background: #10b981;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 30px;
+    }
+    .badge-inactivo {
+        background: #ef4444;
+        color: white;
+        padding: 4px 12px;
+        border-radius: 30px;
+    }
+    .btn-accion {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        text-decoration: none;
+        margin: 0 2px;
+    }
+    .btn-editar { background: #f59e0b; color: white; }
+    .btn-estado { background: #64748b; color: white; border: none; cursor: pointer; }
+    .btn-ver { background: #3b82f6; color: white; }
+    
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter {
+        margin: 10px 0;
+        display: inline-block;
+    }
+    .dataTables_wrapper .dataTables_length { float: left; }
+    .dataTables_wrapper .dataTables_filter { float: right; }
+    .dataTables_wrapper .dataTables_length select,
+    .dataTables_wrapper .dataTables_filter input {
+        padding: 5px 10px;
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        margin: 0 5px;
+    }
+    .dataTables_wrapper .dataTables_paginate { margin-top: 20px; text-align: center; }
+    .paginate_button { padding: 5px 10px; margin: 0 2px; border: 1px solid #cbd5e1; background: white; cursor: pointer; }
+    .paginate_button.current { background: #3b82f6; color: white; }
+    .dataTables_wrapper::after { content: ""; clear: both; display: table; }
+    @media (max-width: 768px) {
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter {
+            float: none;
+            display: block;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="sucursales-wrapper">
+    <div class="main-header">
+        <h1><i class="fas fa-receipt"></i> Ventas</h1>
+        <p>Administra todas las ventas registradas</p>
+        <br>
+    </div>
+    <div>
+        {% if perms.ventas.add_venta %}
+        <a href="{% url 'venta_create' %}" class="btn-nuevo">
+            <i class="fas fa-plus-circle"></i> Nueva Venta
+        </a>
+        {% endif %}
+    </div>
+    <br>
+    <div class="card-modern">
+        <table id="tablaVentas" class="display responsive" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Comprobante</th>
+                    <th>Cliente</th>
+                    <th>Vendedor</th>
+                    <th>Fecha</th>
+                    <th>Tipo</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for venta in ventas %}
+                <tr>
+                    <td>{{ venta.numero_comprobante }}</td>
+                    <td>{{ venta.cliente.get_full_name|default:venta.cliente.username }}</td>
+                    <td>{{ venta.usuario.get_full_name|default:venta.usuario.username }}</td>
+                    <td>{{ venta.fecha|date:"d/m/Y H:i" }}</td>
+                    <td>{{ venta.get_tipo_venta_display }}</td>
+                    <td>${{ venta.total|floatformat:2 }}</td>
+                    <td>
+                        {% if venta.estado == "REGISTRADA" %}
+                            <span class="badge-activo">Registrada</span>
+                        {% elif venta.estado == "BORRADOR" %}
+                            <span class="badge-inactivo">Borrador</span>
+                        {% elif venta.estado == "FACTURADA" %}
+                            <span class="badge-activo">Facturada</span>
+                        {% else %}
+                            <span class="badge-inactivo">{{ venta.get_estado_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if perms.ventas.view_venta %}
+                        <a href="{% url 'venta_detail' venta.id %}" class="btn-accion btn-ver" title="Ver detalle">
+                            <i class="fas fa-eye"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    var table = $('#tablaVentas').DataTable({
+        responsive: true,
+        pageLength: 10,
+        lengthMenu: [[5, 10, 25, 50, 100], [5, 10, 25, 50, 100]],
+        language: {
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_ ventas",
+            infoEmpty: "Mostrando 0 a 0 de 0 ventas",
+            infoFiltered: "(filtrado de _MAX_ registros)",
+            zeroRecords: "No se encontraron ventas",
+            emptyTable: "No hay ventas registradas",
+            paginate: {
+                next: "Siguiente",
+                previous: "Anterior",
+                first: "Primero",
+                last: "Último"
+            }
+        },
+        order: [[3, 'desc']]
+    });
+});
+</script>
+{% endblock %}

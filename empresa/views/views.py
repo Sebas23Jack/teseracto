@@ -328,14 +328,13 @@ def asignar_configuraciones(request, empresa_pk):
         'asignaciones': asignaciones,
         'title': f'Configuraciones asignadas a {empresa.nombre}'
     })
-
 @login_required
 @permission_required('empresa.change_configuracion', raise_exception=True)
 def asignacion_crear(request, empresa_pk):
     empresa = get_object_or_404(Empresa, pk=empresa_pk)
     
     if request.method == 'POST':
-        form = AsignacionConfiguracionForm(request.POST)
+        form = AsignacionConfiguracionForm(request.POST, empresa_id=empresa.pk)
         if form.is_valid():
             configuracion = form.cleaned_data['configuracion']
             valor = form.cleaned_data['valor']
@@ -365,7 +364,7 @@ def asignacion_crear(request, empresa_pk):
                 messages.success(request, f'Configuración "{configuracion.nombre}" asignada correctamente.')
             return redirect('asignar_configuraciones', empresa_pk=empresa.pk)
     else:
-        form = AsignacionConfiguracionForm()
+        form = AsignacionConfiguracionForm(empresa_id=empresa.pk)
     
     asignaciones = ConfiguracionEmpresa.objects.filter(empresa=empresa).select_related('configuracion')
     return render(request, 'asignar_configuraciones.html', {
@@ -381,18 +380,22 @@ def asignacion_crear(request, empresa_pk):
 def asignacion_editar(request, empresa_pk, pk):
     empresa = get_object_or_404(Empresa, pk=empresa_pk)
     asignacion = get_object_or_404(ConfiguracionEmpresa, pk=pk, empresa=empresa)
-    
+
     if request.method == 'POST':
-        form = AsignacionConfiguracionForm(request.POST)
+        form = AsignacionConfiguracionForm(
+            request.POST,
+            empresa_id=empresa.pk,
+            current_config_id=asignacion.configuracion.id
+        )
         if form.is_valid():
             nueva_config = form.cleaned_data['configuracion']
             nuevo_valor = form.cleaned_data['valor']
-            
+
             duplicado = ConfiguracionEmpresa.objects.filter(
-                empresa=empresa, 
+                empresa=empresa,
                 configuracion=nueva_config
             ).exclude(pk=asignacion.pk).exists()
-            
+
             if duplicado:
                 messages.warning(request, f'La configuración "{nueva_config.nombre}" ya está asignada a esta empresa.')
             else:
@@ -404,7 +407,7 @@ def asignacion_editar(request, empresa_pk, pk):
                 asignacion.valor = nuevo_valor
                 asignacion.usuario_actualiza = request.user.id
                 asignacion.save()
-                
+
                 Auditoria.objects.create(
                     tabla_afectada='configuracion_empresa',
                     operacion='UPDATE',
@@ -424,8 +427,12 @@ def asignacion_editar(request, empresa_pk, pk):
             'configuracion': asignacion.configuracion,
             'valor': asignacion.valor
         }
-        form = AsignacionConfiguracionForm(initial=initial)
-    
+        form = AsignacionConfiguracionForm(
+            initial=initial,
+            empresa_id=empresa.pk,
+            current_config_id=asignacion.configuracion.id
+        )
+
     asignaciones = ConfiguracionEmpresa.objects.filter(empresa=empresa).select_related('configuracion')
     return render(request, 'asignar_configuraciones.html', {
         'form': form,

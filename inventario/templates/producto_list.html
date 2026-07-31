@@ -4,9 +4,6 @@
 {% block title %}Productos | Listado{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <style>
     .wrapper { padding: 1.5rem; max-width: 1400px; margin: 0 auto; }
     .main-header h1 { font-size: 1.75rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 10px; }
@@ -70,8 +67,8 @@
                     <th>Categoría</th>
                     <th>Marca</th>
                     <th>Unidad</th>
-                    <th>Stock Mín.</th>
-                    <th>Stock Máx.</th>
+                    <th>Stock Total</th>
+                    <th>Stock por Bodega</th>
                     <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
@@ -84,8 +81,14 @@
                     <td>{{ p.categoria.nombre|default:"—" }}</td>
                     <td>{{ p.marca.nombre|default:"—" }}</td>
                     <td>{{ p.unidad_medida.abreviatura|default:"—" }}</td>
-                    <td>{{ p.stock_minimo }}</td>
-                    <td>{{ p.stock_maximo }}</td>
+                    <td>{{ p.stock }}</td>
+                    <td>
+                        {% for b in p.bodegas_info %}
+                            {{ b.nombre }}: {{ b.stock }}{% if not forloop.last %}<br>{% endif %}
+                        {% empty %}
+                            —
+                        {% endfor %}
+                    </td>
                     <td>{% if p.estado %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
                     <td>
                         {% if p.estado %}
@@ -109,12 +112,6 @@
                         {% endif %}
                     </td>
                 </tr>
-                {% empty %}
-                    <tr>
-                        <td colspan="9" style="text-align: center; color: #5b6e8c; padding: 2rem;">
-                            <i class="fas fa-info-circle"></i> No hay productos registrados.
-                        </td>
-                    </tr>
                 {% endfor %}
             </tbody>
         </table>

@@ -1,0 +1,112 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Autorizar compra {{ compra.codigo_compra }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .confirm-card {
+    max-width: 650px;
+    margin: 2rem auto;
+    background: #ffffff;
+    padding: 2rem 2.5rem;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.03), 0 2px 6px rgba(0,0,0,0.05);
+    border: 1px solid #eef2f6;
+  }
+  .confirm-icon {
+    text-align: center;
+    font-size: 3rem;
+    color: #f59e0b;
+    margin-bottom: 0.5rem;
+  }
+  .confirm-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    text-align: center;
+    color: #0f172a;
+  }
+  .confirm-details {
+    background: #f8fafc;
+    padding: 1rem 1.5rem;
+    border-radius: 12px;
+    margin: 1.5rem 0;
+    border-left: 4px solid #f59e0b;
+  }
+  .confirm-details p {
+    margin: 0.4rem 0;
+    color: #1e293b;
+  }
+  .btn-group {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  .btn-confirm {
+    background: #f59e0b;
+    border: none;
+    padding: 0.7rem 2rem;
+    border-radius: 40px;
+    font-weight: 500;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .btn-confirm:hover {
+    background: #d97706;
+    transform: translateY(-1px);
+  }
+  .btn-cancel {
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    padding: 0.7rem 2rem;
+    border-radius: 40px;
+    font-weight: 500;
+    color: #1e293b;
+    text-decoration: none;
+    transition: 0.2s;
+  }
+  .btn-cancel:hover {
+    background: #e6edf4;
+    text-decoration: none;
+    color: #0f172a;
+  }
+  @media (max-width: 768px) {
+    .confirm-card { padding: 1.5rem; }
+    .btn-group { flex-direction: column; }
+    .btn-confirm, .btn-cancel { justify-content: center; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="confirm-card">
+  <div class="confirm-icon"><i class="fas fa-check-circle"></i></div>
+  <div class="confirm-title">Autorizar Compra</div>
+  <p style="text-align:center; color: #5b6e8c; margin-top: 0.5rem;">
+    Está a punto de autorizar la compra <strong>{{ compra.codigo_compra }}</strong>.
+  </p>
+
+  <div class="confirm-details">
+    <p><strong>Proveedor:</strong> {{ compra.nombre_proveedor }}</p>
+    <p><strong>Total:</strong> ${{ compra.total|floatformat:2 }}</p>
+    <p><strong>Fecha documento:</strong> {{ compra.fecha_documento|date:"d/m/Y" }}</p>
+    <p><strong>Productos:</strong> {{ compra.detalles.count }}</p>
+  </div>
+
+  <p style="font-size:0.9rem; color:#64748b;">
+    <i class="fas fa-info-circle"></i> Al autorizar, la compra pasará a estado <strong>AUTORIZADA</strong> y podrá ser pagada y recibida.
+  </p>
+
+  <form method="post" class="btn-group">
+    {% csrf_token %}
+    <button type="submit" class="btn-confirm">
+      <i class="fas fa-check"></i> Sí, autorizar
+    </button>
+    <a href="{% url 'compra_detail' compra.pk %}" class="btn-cancel">
+      <i class="fas fa-times"></i> Cancelar
+    </a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Proforma {{ venta.numero_comprobante }}</title>
+    <style>
+        @page { size: letter; margin: 20mm; }
+        * { margin: 0; padding: 0; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 10.5px; color: #000; line-height: 1.5; }
+
+        .header-table { width: 100%; border-collapse: collapse; border-bottom: 2px solid #000; margin-bottom: 14px; padding-bottom: 10px; }
+        .header-table td { vertical-align: top; padding: 0; }
+        .brand-name { font-size: 18px; font-weight: 700; }
+        .brand-data { font-size: 9px; color: #444; line-height: 1.4; }
+        .doc-title { font-size: 22px; font-weight: 800; text-align: right; letter-spacing: 1px; }
+        .doc-num { font-size: 10px; font-weight: 600; text-align: right; margin-top: 2px; }
+        .doc-fecha { font-size: 9px; color: #666; text-align: right; margin-top: 2px; }
+
+        .aviso { text-align: center; font-size: 9.5px; font-weight: 600; padding: 6px; border: 1px solid #000; margin-bottom: 14px; }
+
+        .info-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+        .info-table td { vertical-align: top; padding: 10px 8px; width: 50%; }
+        .info-table .titulo { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px; color: #444; }
+        .info-table p { font-size: 10px; margin: 2px 0; }
+
+        table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
+        th { font-size: 9px; font-weight: 700; text-transform: uppercase; padding: 7px 8px; text-align: left; border-bottom: 2px solid #000; }
+        td { padding: 7px 8px; border-bottom: 1px solid #ccc; font-size: 10px; }
+        .der { text-align: right; }
+        .cen { text-align: center; }
+
+        .totales { width: 220px; float: right; margin-bottom: 10px; }
+        .totales td { padding: 3px 8px; font-size: 10px; border: none; }
+        .totales .fila-total td { border-top: 2px solid #000; font-weight: 700; font-size: 12px; padding-top: 5px; }
+
+        .nota { clear: both; padding: 8px 0; font-size: 9.5px; color: #444; margin-bottom: 14px; }
+
+        .pie { border-top: 2px solid #000; padding-top: 8px; text-align: center; }
+        .pie .gracias { font-size: 11px; font-weight: 700; }
+        .pie p { font-size: 9px; color: #999; margin-top: 2px; }
+    </style>
+</head>
+<body>
+
+    <table class="header-table">
+        <tr>
+            <td style="width:65%;">
+                <div class="brand-name">{{ empresa.nombre|default:"EMPRESA" }}</div>
+                <div class="brand-data">
+                    RUC: {{ empresa.ruc|default:"-" }}<br>
+                    {{ empresa.direccion|default:"-" }}<br>
+                    Tel: {{ empresa.telefono|default:"-" }} | {{ empresa.email|default:"-" }}
+                </div>
+            </td>
+            <td style="width:35%;">
+                <div class="doc-title">PROFORMA</div>
+                <div class="doc-num">No. {{ venta.numero_comprobante }}</div>
+                <div class="doc-fecha">{{ fecha|date:"d/m/Y" }}</div>
+            </td>
+        </tr>
+    </table>
+
+    <div class="aviso">Documento preliminar — No constituye factura ni comprobante de venta</div>
+
+    <table class="info-table">
+        <tr>
+            <td>
+                <div class="titulo">Cliente</div>
+                <p><strong>{{ cliente.get_full_name }}</strong></p>
+                <p>C.I. {{ cliente.cedula }}</p>
+                <p>{{ cliente.direccion|default:"-" }}</p>
+                <p>{{ cliente.telefono|default:"-" }}</p>
+            </td>
+            <td>
+                <div class="titulo">Resumen</div>
+                <p><strong>Tipo:</strong> {{ venta.get_tipo_venta_display }}</p>
+                <p><strong>Metodo:</strong> {{ venta.get_metodo_pago_display }}</p>
+                <p><strong>Vendedor:</strong> {{ venta.usuario.get_full_name|default:venta.usuario.username }}</p>
+            </td>
+        </tr>
+    </table>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width:5%;">#</th>
+                <th>Producto</th>
+                <th style="width:10%;" class="cen">Cant.</th>
+                <th style="width:16%;" class="der">P. Unitario</th>
+                <th style="width:16%;" class="der">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for d in detalles %}
+            <tr>
+                <td class="cen">{{ forloop.counter }}</td>
+                <td>{{ d.nombre_producto }}</td>
+                <td class="cen">{{ d.cantidad }}</td>
+                <td class="der">${{ d.precio_unitario|floatformat:2 }}</td>
+                <td class="der">${{ d.subtotal|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <table class="totales">
+        <tr><td>Subtotal</td><td class="der">${{ venta.subtotal|floatformat:2 }}</td></tr>
+        <tr><td>Descuento</td><td class="der">${{ venta.descuento|floatformat:2 }}</td></tr>
+        <tr><td>IVA</td><td class="der">${{ venta.iva|floatformat:2 }}</td></tr>
+        <tr class="fila-total"><td>TOTAL</td><td class="der">${{ venta.total|floatformat:2 }}</td></tr>
+    </table>
+
+    <div class="nota">
+        <strong>Validez:</strong> 8 dias desde la fecha de emision. Precios y disponibilidad sujetos a cambio sin previo aviso.
+    </div>
+
+    <div class="pie">
+        <div class="gracias">Gracias por su preferencia</div>
+        <p>{{ empresa.nombre|default:"Sistema" }} — {{ empresa.ruc|default:"" }} — {{ fecha|date:"d/m/Y" }}</p>
+    </div>
+
+</body>
+</html>

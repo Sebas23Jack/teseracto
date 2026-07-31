@@ -1,0 +1,497 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}Detalle de Venta {{ venta.numero_comprobante }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .detail-wrapper { padding: 1.5rem; max-width: 1200px; margin: 0 auto; }
+    .detail-card { background: white; border-radius: 18px; padding: 1.8rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); margin-bottom: 1.5rem; border: 1px solid #eef2f6; }
+    .detail-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #eef2f6; padding-bottom: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.8rem; }
+    .detail-title { font-size: 1.4rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 0.5rem; }
+    .detail-title i { color: #1a7fe8; }
+    .badge-estado { padding: 5px 14px; border-radius: 30px; color: white; font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .badge-registrada { background: #10b981; }
+    .badge-borrador { background: #f59e0b; }
+    .badge-facturada { background: #3b82f6; }
+    .badge-anulada { background: #ef4444; }
+    .badge-proforma { background: #8b5cf6; }
+
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .info-item { display: flex; gap: 0.5rem; align-items: baseline; }
+    .info-label { font-weight: 600; color: #64748b; min-width: 130px; font-size: 0.88rem; }
+    .info-value { color: #1e293b; font-size: 0.95rem; }
+
+    .section-title { font-size: 1.05rem; font-weight: 700; color: #1e293b; display: flex; align-items: center; gap: 0.5rem; margin: 1.5rem 0 1rem; }
+    .section-title i { color: #1a7fe8; font-size: 0.95rem; }
+
+    table.productos { width: 100%; border-collapse: collapse; border: 1px solid #eef2f6; border-radius: 12px; overflow: hidden; }
+    table.productos thead th { background: #f7f9fc; color: #64748b; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.8rem; text-align: left; border-bottom: 1px solid #eef2f6; }
+    table.productos tbody td { padding: 0.7rem 0.8rem; border-bottom: 1px solid #f1f5f9; font-size: 0.9rem; color: #334155; }
+    table.productos tbody tr:last-child td { border-bottom: none; }
+    table.productos tbody tr:hover { background: #fafbfd; }
+    .text-right { text-align: right; }
+    .text-mono { font-family: 'IBM Plex Mono', monospace; }
+    .total-row { background: #f7f9fc; font-weight: 700; }
+    .total-row td { border-top: 2px solid #e2e8f0; padding: 0.85rem 0.8rem; }
+
+    .credito-card { background: #fffbeb; border: 1px solid #fde68a; border-radius: 14px; padding: 1.3rem; }
+    .credito-card h3 { color: #92400e; font-size: 1rem; margin: 0 0 1rem; display: flex; align-items: center; gap: 0.5rem; }
+    .credito-card h3 i { color: #d97706; }
+
+    table.cuotas { width: 100%; border-collapse: collapse; }
+    table.cuotas thead th { background: #fef3c7; color: #92400e; font-weight: 600; font-size: 0.75rem; text-transform: uppercase; padding: 0.6rem 0.7rem; text-align: left; border-bottom: 1px solid #fde68a; }
+    table.cuotas tbody td { padding: 0.55rem 0.7rem; border-bottom: 1px solid #fef3c7; font-size: 0.88rem; color: #78350f; }
+    table.cuotas tbody tr:last-child td { border-bottom: none; }
+    .cuota-pendiente { color: #b45309; font-weight: 600; }
+    .cuota-pagada { color: #059669; font-weight: 600; }
+    .cuota-vencida { color: #dc2626; font-weight: 600; }
+
+    .btn-group-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 1.2rem; }
+    .btn-action { padding: 0.55rem 1.2rem; border-radius: 10px; font-weight: 600; font-size: 0.88rem; text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem; border: none; cursor: pointer; transition: 0.15s; }
+    .btn-action:hover { transform: translateY(-1px); }
+    .btn-pdf { background: #dc2626; color: white; }
+    .btn-pdf:hover { background: #b91c1c; color: white; }
+    .btn-contrato { background: #7c3aed; color: white; }
+    .btn-contrato:hover { background: #6d28d9; color: white; }
+    .btn-pagar { background: #059669; color: white; }
+    .btn-pagar:hover { background: #047857; color: white; }
+    .btn-proforma { background: #8b5cf6; color: white; }
+    .btn-proforma:hover { background: #7c3aed; color: white; }
+    .btn-generar { background: #2563eb; color: white; }
+    .btn-generar:hover { background: #1d4ed8; color: white; }
+    .btn-back { background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0; }
+    .btn-back:hover { background: #e2e8f0; color: #1e293b; }
+
+    .pdf-panel { display:none; margin-top:1.2rem; border-radius:14px; overflow:hidden; border:1px solid #e2e8f0; }
+    .pdf-panel-header { display:flex; justify-content:space-between; align-items:center; padding:0.6rem 1rem; }
+    .pdf-panel-header strong { display:flex; align-items:center; gap:0.5rem; font-size:0.9rem; }
+    .pdf-panel-header .pdf-actions { display:flex; gap:0.5rem; align-items:center; }
+    .pdf-panel-header .pdf-actions a { padding:0.3rem 0.7rem; border-radius:8px; text-decoration:none; font-size:0.78rem; color:white; font-weight:600; }
+    .pdf-panel-header .pdf-actions button { background:none; border:none; font-size:1.2rem; cursor:pointer; color:#64748b; }
+    .pdf-panel iframe { width:100%; height:650px; border:none; display:block; }
+
+    .panel-proforma .pdf-panel-header { background:#f5f3ff; border-bottom:1px solid #e9d5ff; }
+    .panel-factura .pdf-panel-header { background:#fef2f2; border-bottom:1px solid #fecaca; }
+    .panel-contrato .pdf-panel-header { background:#f5f3ff; border-bottom:1px solid #ddd6fe; }
+    .panel-pagare .pdf-panel-header { background:#f0fdf4; border-bottom:1px solid #bbf7d0; }
+
+    @media (max-width: 768px) {
+        .info-grid { grid-template-columns: 1fr; }
+        .detail-header { flex-direction: column; align-items: flex-start; }
+        .btn-group-actions { flex-direction: column; }
+        .btn-action { justify-content: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-wrapper">
+    <div class="detail-card">
+        <div class="detail-header">
+            <h1 class="detail-title">
+                <i class="fas fa-receipt"></i> Venta {{ venta.numero_comprobante }}
+            </h1>
+            <span class="badge-estado badge-{{ venta.estado|lower }}">{{ venta.get_estado_display }}</span>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-item">
+                <span class="info-label"><i class="fas fa-calendar"></i> Fecha:</span>
+                <span class="info-value">{{ venta.fecha|date:"d/m/Y H:i" }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label"><i class="fas fa-user"></i> Cliente:</span>
+                <span class="info-value">{{ venta.cliente.get_full_name }} ({{ venta.cliente.cedula }})</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label"><i class="fas fa-user-tie"></i> Vendedor:</span>
+                <span class="info-value">{{ venta.usuario.get_full_name }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label"><i class="fas fa-cash-register"></i> Caja:</span>
+                <span class="info-value">{{ venta.caja.nombre }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label"><i class="fas fa-tag"></i> Tipo:</span>
+                <span class="info-value">{{ venta.get_tipo_venta_display }}</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label"><i class="fas fa-money-bill-wave"></i> Metodo pago:</span>
+                <span class="info-value">{{ venta.get_metodo_pago_display }}</span>
+            </div>
+            {% if venta.observacion %}
+            <div class="info-item" style="grid-column: span 2;">
+                <span class="info-label"><i class="fas fa-comment-dots"></i> Observacion:</span>
+                <span class="info-value">{{ venta.observacion }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="section-title"><i class="fas fa-boxes"></i> Productos</div>
+        <table class="productos">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th class="text-right">Precio Unit.</th>
+                    <th class="text-right">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detalle in venta.detalles.all %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ detalle.nombre_producto }}</td>
+                    <td>{{ detalle.cantidad }}</td>
+                    <td class="text-right text-mono">${{ detalle.precio_unitario|floatformat:2 }}</td>
+                    <td class="text-right text-mono"><strong>${{ detalle.subtotal|floatformat:2 }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="4" class="text-right">Subtotal</td>
+                    <td class="text-right text-mono">${{ venta.subtotal|floatformat:2 }}</td>
+                </tr>
+                <tr class="total-row">
+                    <td colspan="4" class="text-right" style="font-size:1rem;">TOTAL</td>
+                    <td class="text-right text-mono" style="font-size:1.1rem; color:#1a7fe8;">${{ venta.total|floatformat:2 }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        {% if venta.tipo_venta == 'CREDITO' and venta.credito %}
+        {% with pago=venta.credito %}
+        <div class="credito-card" style="margin-top:1.5rem;">
+            <h3><i class="fas fa-hand-holding-usd"></i> Informacion de Credito</h3>
+            <div class="info-grid">
+                <div class="info-item"><span class="info-label">Entrada:</span> <span class="info-value text-mono">${{ pago.entrada|floatformat:2 }}</span></div>
+                <div class="info-item"><span class="info-label">Saldo financiado:</span> <span class="info-value text-mono">${{ pago.saldo_financiado|floatformat:2 }}</span></div>
+                <div class="info-item"><span class="info-label">N Cuotas:</span> <span class="info-value">{{ pago.numero_cuotas }}</span></div>
+                <div class="info-item"><span class="info-label">Valor cuota:</span> <span class="info-value text-mono">${{ pago.monto_cuota|floatformat:2 }}</span></div>
+                <div class="info-item"><span class="info-label">Interes:</span> <span class="info-value">{{ pago.porcentaje_interes }}%</span></div>
+                <div class="info-item"><span class="info-label">Total financiado:</span> <span class="info-value text-mono"><strong>${{ pago.monto_total|floatformat:2 }}</strong></span></div>
+                <div class="info-item"><span class="info-label">Fecha inicio:</span> <span class="info-value">{{ pago.fecha_inicio|date:"d/m/Y" }}</span></div>
+                <div class="info-item"><span class="info-label">Fecha fin:</span> <span class="info-value">{{ pago.fecha_fin|date:"d/m/Y" }}</span></div>
+                <div class="info-item"><span class="info-label">Estado:</span> <span class="info-value">{{ pago.get_estado_display }}</span></div>
+            </div>
+
+            <div class="section-title" style="margin-top:1.2rem;"><i class="fas fa-list-ol"></i> Cronograma de Cuotas</div>
+            <table class="cuotas">
+                <thead>
+                    <tr>
+                        <th>Cuota</th>
+                        <th>Vencimiento</th>
+                        <th>Monto</th>
+                        <th>Pagado</th>
+                        <th>Estado</th>
+                        <th>Fecha Pago</th>
+                        <th>Comprobante</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for cuota in pago.cuotas.all %}
+                    <tr>
+                        <td>{{ cuota.numero_cuota }}</td>
+                        <td>{{ cuota.fecha_vencimiento|date:"d/m/Y" }}</td>
+                        <td class="text-mono">${{ cuota.monto_cuota|floatformat:2 }}</td>
+                        <td class="text-mono">${{ cuota.monto_pagado|floatformat:2 }}</td>
+                        <td>
+                            {% if cuota.estado == 'PAGADO' %}
+                                <span class="cuota-pagada"><i class="fas fa-check-circle"></i> Pagado</span>
+                            {% elif cuota.estado == 'VENCIDO' %}
+                                <span class="cuota-vencida"><i class="fas fa-exclamation-circle"></i> Vencido</span>
+                            {% else %}
+                                <span class="cuota-pendiente"><i class="fas fa-clock"></i> Pendiente</span>
+                            {% endif %}
+                        </td>
+                        <td>{% if cuota.fecha_pago %}{{ cuota.fecha_pago|date:"d/m/Y" }}{% else %}-{% endif %}</td>
+                        <td>
+                            {% if cuota.comprobante %}
+                            <button type="button" class="btn-action" onclick="togglePreview('pagare-{{ cuota.id }}')" style="background:#059669; color:white; padding:0.3rem 0.6rem; font-size:0.75rem;">
+                                <i class="fas fa-file-pdf"></i> Ver
+                            </button>
+                            {% else %}-{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endwith %}
+        {% endif %}
+
+        <div class="btn-group-actions">
+            {% if venta.estado == 'PROFORMA' %}
+                {% if venta.factura_pdf %}
+                <button class="btn-action btn-proforma" onclick="togglePreview('proforma')">
+                    <i class="fas fa-eye"></i> Ver Proforma
+                </button>
+                {% endif %}
+                <button class="btn-action" onclick="toggleConvertirProforma()" style="background:#7c3aed; color:white;">
+                    <i class="fas fa-sync-alt"></i> Convertir a Venta
+                </button>
+            {% endif %}
+
+            {% if venta.tipo_venta == 'CREDITO' and venta.credito %}
+                {% if venta.credito.contrato_pdf %}
+                <button class="btn-action btn-contrato" onclick="togglePreview('contrato')">
+                    <i class="fas fa-file-contract"></i> Ver Contrato
+                </button>
+                {% else %}
+                <a href="{% url 'generar_contrato' pk=venta.pk %}" class="btn-action btn-contrato">
+                    <i class="fas fa-file-contract"></i> Generar Contrato
+                </a>
+                {% endif %}
+            {% endif %}
+
+            {% if venta.factura_pdf and venta.estado != 'PROFORMA' %}
+                {% if venta.tipo_venta == 'CONTADO' or venta.credito.estado == 'CANCELADO' %}
+                <button class="btn-action btn-pdf" onclick="togglePreview('factura')">
+                    <i class="fas fa-file-pdf"></i> Ver Factura
+                </button>
+                {% endif %}
+            {% endif %}
+
+            {% if venta.tipo_venta == 'CREDITO' and venta.credito and venta.credito.estado != 'CANCELADO' %}
+            <a href="{% url 'venta_detail' pk=venta.pk %}?registrar_pago=1" class="btn-action btn-pagar" id="btnRegistrarPago">
+                <i class="fas fa-dollar-sign"></i> Registrar Pago
+            </a>
+            {% endif %}
+            <a href="{% url 'venta_list' %}" class="btn-action btn-back">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
+
+        {% if venta.estado == 'PROFORMA' and venta.factura_pdf %}
+        <div id="preview-proforma" class="pdf-panel panel-proforma">
+            <div class="pdf-panel-header">
+                <strong style="color:#7c3aed;"><i class="fas fa-file-pdf" style="color:#8b5cf6;"></i> Proforma {{ venta.numero_comprobante }}</strong>
+                <div class="pdf-actions">
+                    <a href="{{ venta.factura_pdf.url }}" target="_blank" style="background:#059669;"><i class="fas fa-external-link-alt"></i> Abrir</a>
+                    <a href="{{ venta.factura_pdf.url }}" download style="background:#2563eb;"><i class="fas fa-download"></i> Descargar</a>
+                    <button onclick="togglePreview('proforma')">&times;</button>
+                </div>
+            </div>
+            <iframe src="{{ venta.factura_pdf.url }}"></iframe>
+        </div>
+        {% endif %}
+
+        {% if venta.estado != 'PROFORMA' and venta.factura_pdf %}
+        <div id="preview-factura" class="pdf-panel panel-factura">
+            <div class="pdf-panel-header">
+                <strong style="color:#dc2626;"><i class="fas fa-file-pdf" style="color:#dc2626;"></i> Factura {{ venta.numero_comprobante }}</strong>
+                <div class="pdf-actions">
+                    <a href="{{ venta.factura_pdf.url }}" target="_blank" style="background:#059669;"><i class="fas fa-external-link-alt"></i> Abrir</a>
+                    <a href="{{ venta.factura_pdf.url }}" download style="background:#2563eb;"><i class="fas fa-download"></i> Descargar</a>
+                    <button onclick="togglePreview('factura')">&times;</button>
+                </div>
+            </div>
+            <iframe src="{{ venta.factura_pdf.url }}"></iframe>
+        </div>
+        {% endif %}
+
+        {% if venta.tipo_venta == 'CREDITO' and venta.credito and venta.credito.contrato_pdf %}
+        <div id="preview-contrato" class="pdf-panel panel-contrato">
+            <div class="pdf-panel-header">
+                <strong style="color:#7c3aed;"><i class="fas fa-file-contract" style="color:#7c3aed;"></i> Contrato de Credito</strong>
+                <div class="pdf-actions">
+                    <a href="{{ venta.credito.contrato_pdf.url }}" target="_blank" style="background:#059669;"><i class="fas fa-external-link-alt"></i> Abrir</a>
+                    <a href="{{ venta.credito.contrato_pdf.url }}" download style="background:#2563eb;"><i class="fas fa-download"></i> Descargar</a>
+                    <button onclick="togglePreview('contrato')">&times;</button>
+                </div>
+            </div>
+            <iframe src="{{ venta.credito.contrato_pdf.url }}"></iframe>
+        </div>
+        {% endif %}
+
+        {% if venta.tipo_venta == 'CREDITO' and venta.credito %}
+        {% for cuota in venta.credito.cuotas.all %}
+            {% if cuota.comprobante %}
+            <div id="preview-pagare-{{ cuota.id }}" class="pdf-panel panel-pagare">
+                <div class="pdf-panel-header">
+                    <strong style="color:#059669;"><i class="fas fa-file-pdf" style="color:#059669;"></i> Pagare - Cuota {{ cuota.numero_cuota }}</strong>
+                    <div class="pdf-actions">
+                        <a href="{{ cuota.comprobante.url }}" target="_blank" style="background:#059669;"><i class="fas fa-external-link-alt"></i> Abrir</a>
+                        <a href="{{ cuota.comprobante.url }}" download style="background:#2563eb;"><i class="fas fa-download"></i> Descargar</a>
+                        <button onclick="togglePreview('pagare-{{ cuota.id }}')">&times;</button>
+                    </div>
+                </div>
+                <iframe src="{{ cuota.comprobante.url }}"></iframe>
+            </div>
+            {% endif %}
+        {% endfor %}
+        {% endif %}
+    </div>
+</div>
+
+{% if request.GET.registrar_pago == '1' and venta.tipo_venta == 'CREDITO' and venta.credito %}
+<div class="detail-card" id="pagoSection" style="margin-top:1.5rem;">
+    <div class="section-title" style="margin-top:0;"><i class="fas fa-dollar-sign"></i> Registrar Pago de Cuota</div>
+    <form method="post" id="formPagoCuota" action="{% url 'api_registrar_pago_cuota' %}">
+        {% csrf_token %}
+        <input type="hidden" name="venta_id" value="{{ venta.id }}">
+        <div class="info-grid" style="margin-bottom:1rem;">
+            <div class="info-item" style="flex-direction:column; gap:0.3rem;">
+                <span class="info-label">Cuota a pagar</span>
+                <select name="cuota_id" id="cuotaSelect" required style="padding:0.5rem 0.7rem; border:1px solid #e2e8f0; border-radius:10px; font-size:0.9rem; width:100%;">
+                    {% for cuota in venta.credito.cuotas.all %}
+                        {% if cuota.estado != 'PAGADO' %}
+                        <option value="{{ cuota.id }}">Cuota {{ cuota.numero_cuota }} - ${{ cuota.monto_cuota|floatformat:2 }} ({{ cuota.get_estado_display }})</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="info-item" style="flex-direction:column; gap:0.3rem;">
+                <span class="info-label">Monto a pagar ($)</span>
+                <input type="number" name="monto_pagado" step="0.01" min="0.01" required placeholder="0.00"
+                       style="padding:0.5rem 0.7rem; border:1px solid #e2e8f0; border-radius:10px; font-size:0.9rem; width:100%;">
+            </div>
+        </div>
+        <div class="info-item" style="flex-direction:column; gap:0.3rem; margin-bottom:1rem;">
+            <span class="info-label">Observacion (opcional)</span>
+            <input type="text" name="observacion" placeholder="Ej: Pago parcial cuota 1"
+                   style="padding:0.5rem 0.7rem; border:1px solid #e2e8f0; border-radius:10px; font-size:0.9rem; width:100%;">
+        </div>
+        <button type="submit" class="btn-action btn-pagar">
+            <i class="fas fa-check-circle"></i> Confirmar Pago
+        </button>
+    </form>
+</div>
+{% endif %}
+
+{% if venta.estado == 'PROFORMA' %}
+<div class="detail-card" id="convertirSection" style="margin-top:1.5rem; display:none;">
+    <div class="section-title" style="margin-top:0;"><i class="fas fa-sync-alt"></i> Convertir Proforma a Venta</div>
+    <p style="color:#64748b; font-size:0.9rem; margin-bottom:1rem;">Seleccione el tipo de venta. Si es credito, el sistema calculara entrada y cuotas segun la configuracion.</p>
+    <form method="post" action="{% url 'convertir_proforma' pk=venta.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="cliente_id" value="{{ venta.cliente.id }}">
+        <div class="info-grid" style="margin-bottom:1rem;">
+            <div class="info-item" style="flex-direction:column; gap:0.3rem;">
+                <span class="info-label">Tipo de venta</span>
+                <select name="tipo_venta" id="convTipoVenta" style="padding:0.5rem 0.7rem; border:1px solid #e2e8f0; border-radius:10px; font-size:0.9rem; width:100%;">
+                    <option value="CONTADO">Contado</option>
+                    <option value="CREDITO">Credito</option>
+                </select>
+            </div>
+            <div class="info-item" style="flex-direction:column; gap:0.3rem;">
+                <span class="info-label">Metodo de pago</span>
+                <select name="metodo_pago" style="padding:0.5rem 0.7rem; border:1px solid #e2e8f0; border-radius:10px; font-size:0.9rem; width:100%;">
+                    <option value="EFECTIVO">Efectivo</option>
+                    <option value="TRANSFERENCIA">Transferencia</option>
+                    <option value="CHEQUE">Cheque</option>
+                </select>
+            </div>
+        </div>
+        <div class="info-item" style="flex-direction:column; gap:0.3rem; margin-bottom:1rem;">
+            <span class="info-label">Monto pagado (para contado) / Entrada (para credito)</span>
+            <input type="number" name="monto_pagado" step="0.01" min="0" value="{{ venta.total }}" placeholder="0.00"
+                   style="padding:0.5rem 0.7rem; border:1px solid #e2e8f0; border-radius:10px; font-size:0.9rem; width:100%;">
+        </div>
+        <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:10px; padding:0.7rem 0.9rem; margin-bottom:1rem; font-size:0.85rem; color:#0369a1;">
+            <i class="fas fa-info-circle"></i> <strong>Total de la proforma:</strong> ${{ venta.total|floatformat:2 }}
+        </div>
+        <button type="submit" class="btn-action btn-proforma" onclick="return confirmarConversion(event)">
+            <i class="fas fa-check-circle"></i> Convertir a Venta
+        </button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var form = document.getElementById('formPagoCuota');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            var self = this;
+            Swal.fire({
+                title: 'Registrar pago',
+                text: 'Se registrara el pago de la cuota seleccionada.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#059669',
+                confirmButtonText: 'Si, registrar',
+                cancelButtonText: 'Cancelar'
+            }).then(function(result) {
+                if (result.isConfirmed) {
+                    Swal.fire({ title: 'Procesando...', allowOutsideClick: false, didOpen: function() { Swal.showLoading(); } });
+                    var data = new FormData(self);
+                    fetch(self.action, {
+                        method: 'POST',
+                        body: data,
+                        credentials: 'same-origin'
+                    }).then(function(resp) { return resp.json(); })
+                    .then(function(json) {
+                        if (json.success) {
+                            Swal.fire('Exito', json.mensaje || 'Pago registrado.', 'success').then(function() {
+                                window.location.href = window.location.pathname + '?show=pago-registrado';
+                            });
+                        } else {
+                            Swal.fire('Error', json.error || 'No se pudo registrar el pago.', 'error');
+                        }
+                    }).catch(function() {
+                        Swal.fire('Error', 'Error de conexion.', 'error');
+                    });
+                }
+            });
+        });
+    }
+
+    window.togglePreview = function(tipo) {
+        var el = document.getElementById('preview-' + tipo);
+        if (el) {
+            var isVisible = el.style.display !== 'none';
+            el.style.display = isVisible ? 'none' : 'block';
+            if (!isVisible) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+    };
+
+    window.toggleConvertirProforma = function() {
+        var el = document.getElementById('convertirSection');
+        if (el) {
+            el.style.display = el.style.display === 'none' ? 'block' : 'none';
+        }
+    };
+
+    window.confirmarConversion = function(e) {
+        e.preventDefault();
+        var form = e.target.closest('form');
+        var tipoVenta = form.querySelector('[name="tipo_venta"]').value;
+        var texto = tipoVenta === 'CREDITO'
+            ? 'Se convertira esta proforma a una venta a credito. Se descontara stock y se generara el contrato de credito.'
+            : 'Se convertira esta proforma a una venta de contado. Se descontara stock y se registrara el pago en caja.';
+
+        Swal.fire({
+            title: 'Convertir proforma?',
+            text: texto,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#8b5cf6',
+            confirmButtonText: 'Si, convertir',
+            cancelButtonText: 'Cancelar'
+        }).then(function(result) {
+            if (result.isConfirmed) {
+                Swal.fire({ title: 'Procesando...', allowOutsideClick: false, didOpen: function() { Swal.showLoading(); } });
+                form.submit();
+            }
+        });
+        return false;
+    };
+
+    var params = new URLSearchParams(window.location.search);
+    var show = params.get('show');
+    if (show) {
+        togglePreview(show);
+        window.history.replaceState({}, '', window.location.pathname);
+    }
+});
+</script>
+{% endblock %}

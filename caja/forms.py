@@ -12,11 +12,20 @@ class CajaCreateForm(forms.ModelForm):
 class CajaEditForm(forms.ModelForm):
     class Meta:
         model = Caja
-        fields = ['nombre', 'efectivo']
+        fields = ['nombre', 'efectivo', 'transferencia', 'cheque']
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control'}),
             'efectivo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'transferencia': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'cheque': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
         }
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        instance.monto_total = (instance.efectivo or 0) + (instance.transferencia or 0) + (instance.cheque or 0)
+        if commit:
+            instance.save()
+        return instance
 
 
 class MovimientoForm(forms.ModelForm):
