@@ -594,23 +594,18 @@ $(document).ready(function() {
         });
     }
 
-    function cargarProductos(proveedorId) {
-        if (!proveedorId) {
-            $('#select-producto').html('<option value="" selected disabled>Seleccione un producto</option>');
-            return;
-        }
+    function cargarProductos() {
         $('#select-producto').html('<option value="">Cargando...</option>');
         $.ajax({
             url: "{% url 'productos_por_proveedor_json' %}",
-            data: { 'proveedor_id': proveedorId },
             dataType: 'json',
             success: function(data) {
                 var options = '<option value="" selected disabled>Seleccione un producto</option>';
                 if (data.length === 0) {
-                    options = '<option value="" disabled>Este proveedor no tiene productos</option>';
+                    options = '<option value="" disabled>No hay productos disponibles</option>';
                 } else {
                     $.each(data, function(i, item) {
-                        options += `<option value="${item.producto_id}" data-precio="${item.precio_compra}">${item.producto_nombre} - $${item.precio_compra}</option>`;
+                        options += `<option value="${item.producto_id}" data-precio="${item.precio_compra}" data-stock="${item.stock}">${item.producto_nombre} - $${item.precio_compra} (Stock: ${item.stock})</option>`;
                     });
                 }
                 $('#select-producto').html(options);
@@ -635,13 +630,11 @@ $(document).ready(function() {
     $('#id_proveedor').change(function() {
         var proveedorId = $(this).val();
         if (proveedorId) {
-            cargarProductos(proveedorId);
             cargarImpuestos(proveedorId);
             productosSeleccionados = [];
             $('#productosBody').empty();
             actualizarTotales();
         } else {
-            $('#select-producto').html('<option value="" selected disabled>Seleccione un producto</option>');
             cargarImpuestos(null);
         }
     });
@@ -843,9 +836,9 @@ $(document).ready(function() {
         });
     });
 
+    cargarProductos();
     var proveedorInicial = $('#id_proveedor').val();
     if (proveedorInicial) {
-        cargarProductos(proveedorInicial);
         cargarImpuestos(proveedorInicial);
     }
 });

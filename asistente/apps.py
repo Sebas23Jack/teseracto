@@ -1,11 +1,16 @@
-import sys
 import os
-import subprocess
-import threading
-import time
-import urllib.request
-from pathlib import Path
+import socket
+import sys
+
 from django.apps import AppConfig
+
+
+def _port_is_open(host: str, port: int) -> bool:
+    try:
+        with socket.create_connection((host, port), timeout=1):
+            return True
+    except OSError:
+        return False
 
 
 class AsistenteConfig(AppConfig):
@@ -14,28 +19,17 @@ class AsistenteConfig(AppConfig):
     verbose_name = "Asistente Inteligente"
 
     def ready(self):
-        if os.environ.get("RUN_MAIN") != "true":
-            return
         if "runserver" not in sys.argv:
             return
-        t = threading.Thread(target=_iniciar_gradio, daemon=True)
-        t.start()
 
-
-def _iniciar_gradio():
-    time.sleep(5)
-    app_path = str(Path(__file__).resolve().parent / "app.py")
-    subprocess.Popen(
-        [sys.executable, app_path],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-    )
-    for _ in range(20):
-        time.sleep(1)
-        try:
-            urllib.request.urlopen("http://127.0.0.1:7860", timeout=2)
-            print("  [ASISTENTE] Gradio listo en http://localhost:7860")
+        main_process = os.environ.get("RUN_MAIN") == "true" or "--noreload" in sys.argv
+        if not main_process:
             return
-        except Exception:
-            pass
-    print("  [ASISTENTE] Gradio lanzado en http://localhost:7860 (verificando...)")
+
+        try:
+            from asistente.app import start_server
+
+            start_server(block=False)
+            print("[asistente] Servidor Gradio iniciado en segundo plano (puerto 7860).")
+        except Exception as exc:
+            print(f"[asistente] No se pudo iniciar el servidor Gradio: {exc}")

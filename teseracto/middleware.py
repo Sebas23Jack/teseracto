@@ -48,7 +48,10 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
         response['X-Frame-Options'] = 'SAMEORIGIN'
         response['X-XSS-Protection'] = '1; mode=block'
         response['Referrer-Policy'] = 'strict-origin-when-cross-origin'
-        response['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+        if request.path.startswith('/asistente'):
+            response['Permissions-Policy'] = 'camera=(self "http://127.0.0.1:7860"), microphone=(self "http://127.0.0.1:7860"), geolocation=()'
+        else:
+            response['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
         return response
 
 

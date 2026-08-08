@@ -50,6 +50,9 @@
     .btn-agregar { background: var(--primary); color: #fff; border: none; padding: 0 1.3rem; border-radius: 12px; font-weight: 600; font-family: var(--font-body); font-size: 0.88rem; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; gap: 0.45rem; white-space: nowrap; }
     .btn-agregar:hover { background: var(--primary-dark); }
     .btn-agregar:active { transform: translateY(1px); }
+    .precio-btn { background: #fff; border: 1px solid #cddcfb; color: #1e3a8a; padding: 0.45rem 0.9rem; border-radius: 20px; font-weight: 600; font-size: 0.8rem; cursor: pointer; transition: 0.15s; }
+    .precio-btn:hover { background: #e8f0fe; }
+    .precio-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
 
     .table-venta { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; border: 1px solid var(--border); }
     .table-venta thead th { background: #f7f9fc; color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.75rem 0.8rem; text-align: left; border-bottom: 1px solid var(--border); }
@@ -220,12 +223,22 @@
                 </button>
             </div>
 
+            <div class="precio-opciones" style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap; margin:0.9rem 0 1rem; padding:0.7rem 0.9rem; background:var(--primary-soft, #eef4ff); border:1px solid #cddcfb; border-radius:12px;">
+                <span style="font-weight:600; color:#1e3a8a; font-size:0.85rem; display:inline-flex; align-items:center; gap:0.4rem;">
+                    <i class="fas fa-tags" style="color:var(--primary);"></i> Precio a aplicar:
+                </span>
+                <button type="button" class="precio-btn active" data-precio-tipo="cliente" onclick="seleccionarPrecioTipo('cliente')">Precio cliente</button>
+                <button type="button" class="precio-btn" data-precio-tipo="distribuidor" onclick="seleccionarPrecioTipo('distribuidor')">Precio distribuidor</button>
+                <button type="button" class="precio-btn" data-precio-tipo="oferta" onclick="seleccionarPrecioTipo('oferta')">Precio oferta</button>
+            </div>
+
             <table class="table-venta" id="tablaProductos">
                 <thead>
                     <tr>
                         <th>#</th>
                         <th>Codigo</th>
                         <th>Producto</th>
+                        <th class="num">Stock</th>
                         <th class="num">Cant.</th>
                         <th class="num">Precio</th>
                         <th class="num">Subtotal</th>
@@ -234,7 +247,7 @@
                 </thead>
                 <tbody id="productosBody">
                     <tr class="empty-row">
-                        <td colspan="7">
+                        <td colspan="8">
                             <i class="fas fa-box-open empty-icon"></i>
                             No hay productos agregados
                         </td>
@@ -412,6 +425,19 @@ var configDefaults = {
 
 $(document).ready(function() {
     var productos = [];
+    var precioTipo = 'cliente';
+
+    function precioPorTipo(prod) {
+        if (precioTipo === 'distribuidor') return prod.precio_distribuidor;
+        if (precioTipo === 'oferta') return prod.precio_oferta;
+        return prod.precio_cliente;
+    }
+
+    window.seleccionarPrecioTipo = function(tipo) {
+        precioTipo = tipo;
+        $('.precio-btn').removeClass('active');
+        $('.precio-btn[data-precio-tipo="' + tipo + '"]').addClass('active');
+    };
 
     function calcularEntradaCredito(total) {
         var cuotas = configDefaults.cuotas;
@@ -458,8 +484,11 @@ $(document).ready(function() {
                 return { results: data.map(function(item) {
                     return {
                         id: item.id,
-                        text: item.nombre + ' (Cod: ' + item.codigo + ') - $' + item.precio,
+                        text: item.nombre + ' (Cod: ' + item.codigo + ') - Stock: ' + item.stock + ' - $' + item.precio,
                         precio: item.precio,
+                        precio_cliente: item.precio_cliente,
+                        precio_distribuidor: item.precio_distribuidor,
+                        precio_oferta: item.precio_oferta,
                         codigo: item.codigo,
                         nombre: item.nombre,
                         stock: item.stock
@@ -482,7 +511,11 @@ $(document).ready(function() {
                 id: selected.id,
                 nombre: selected.nombre,
                 codigo: selected.codigo,
-                precio: selected.precio
+                precio: precioPorTipo(selected),
+                precio_cliente: selected.precio_cliente,
+                precio_distribuidor: selected.precio_distribuidor,
+                precio_oferta: selected.precio_oferta,
+                stock: selected.stock
             });
             $('#select-producto').val('').trigger('change');
         } else {
@@ -503,6 +536,7 @@ $(document).ready(function() {
             nombre: prod.nombre,
             codigo: prod.codigo,
             precio: prod.precio,
+            stock: prod.stock,
             cantidad: 1,
             subtotal: prod.precio
         });
@@ -513,11 +547,11 @@ $(document).ready(function() {
         var tbody = $('#productosBody');
         tbody.empty();
         if (productos.length === 0) {
-            tbody.html('<tr class="empty-row"><td colspan="7"><i class="fas fa-box-open empty-icon"></i>No hay productos agregados</td></tr>');
+            tbody.html('<tr class="empty-row"><td colspan="8"><i class="fas fa-box-open empty-icon"></i>No hay productos agregados</td></tr>');
         } else {
             productos.forEach(function(p, i) {
                 tbody.append(
-                    '<tr><td>' + (i+1) + '</td><td><span class="mono" style="color:var(--primary); font-weight:600;">' + p.codigo + '</span></td><td>' + p.nombre + '</td><td class="num"><input type="number" class="cant-input" data-id="' + p.producto_id + '" value="' + p.cantidad + '" min="1"></td><td class="num mono">$' + p.precio.toFixed(2) + '</td><td class="num mono"><strong>$' + p.subtotal.toFixed(2) + '</strong></td><td><button type="button" class="btn-eliminar" onclick="eliminarProducto(' + p.producto_id + ')"><i class="fas fa-trash"></i></button></td></tr>'
+                    '<tr><td>' + (i+1) + '</td><td><span class="mono" style="color:var(--primary); font-weight:600;">' + p.codigo + '</span></td><td>' + p.nombre + '</td><td class="num">' + p.stock + '</td><td class="num"><input type="number" class="cant-input" data-id="' + p.producto_id + '" value="' + p.cantidad + '" min="1" max="' + p.stock + '"></td><td class="num mono">$' + p.precio.toFixed(2) + '</td><td class="num mono"><strong>$' + p.subtotal.toFixed(2) + '</strong></td><td><button type="button" class="btn-eliminar" onclick="eliminarProducto(' + p.producto_id + ')"><i class="fas fa-trash"></i></button></td></tr>'
                 );
             });
         }

@@ -1,0 +1,13 @@
+{% extends "admin/index.html" %}
+{% load i18n %}
+
+{% block content %}
+<div id="content-main">
+    <div class="module" style="margin-bottom: 20px; padding: 15px; border-left: 4px solid #79aec8;">
+        <h2 style="margin-top: 0;">Asistente Inteligente</h2>
+        <p style="color: #666;">Consulta datos de inventario, punto de venta y genera reportes con IA.</p>
+        <a href="{% url 'asistente' %}" class="button" style="background: #417690; padding: 8px 16px; border-radius: 4px; color: #fff; text-decoration: none;">Abrir Asistente</a>
+    </div>
+    {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}

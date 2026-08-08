@@ -1,74 +1,49 @@
-import sys
+"""Servidor Gradio del asistente. Lanzado por Django (auto) o por el comando runasistente."""
+
 import os
-from pathlib import Path
+import socket
+import threading
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(BASE_DIR))
-
-import gradio as gr
-from asistente.chat import chat_responder, WELCOME
+from asistente.engine import build_demo, env_int, WHATSAPP_STYLE
 
 
-with gr.Blocks(title="Teseracto — Asistente Inteligente") as demo:
-    gr.Markdown("# Teseracto Engine — Asistente Inteligente")
-    gr.Markdown("*Analisis inteligente de tu negocio con IA*")
+def _port_is_open(host: str, port: int) -> bool:
+    try:
+        with socket.create_connection((host, port), timeout=1):
+            return True
+    except OSError:
+        return False
 
-    with gr.Row():
-        with gr.Column(scale=3):
-            chatbot = gr.Chatbot(
-                value=[{"role": "assistant", "content": WELCOME}],
-                height=500,
-                label="Chat",
-            )
-        with gr.Column(scale=1):
-            gr.Markdown("### Como funciona")
-            gr.Markdown(
-                "- Escribe tu pregunta en lenguaje natural\n"
-                "- El asistente busca los datos automaticamente\n"
-                "- Recibes un analisis con recomendaciones\n"
-                "- Descarga reportes en PDF\n\n"
-                "**Comandos:**\n"
-                "- `esquema` - ver tablas\n"
-                "- `ayuda` - informacion"
-            )
-            pdf_output = gr.File(label="Reporte PDF", interactive=False)
 
-    with gr.Row():
-        msg_input = gr.Textbox(
-            placeholder="Escribe tu pregunta aqui...",
-            lines=2,
-            label="",
-            scale=5,
-        )
-        send_btn = gr.Button("Enviar", variant="primary", scale=1)
+def _launch_gradio() -> None:
+    server_port = env_int("GRADIO_SERVER_PORT", 7860, 1, 65535)
+    server_name = os.getenv("GRADIO_SERVER_NAME", "127.0.0.1").strip() or "127.0.0.1"
 
-    def responder(msg, history):
-        if not msg or not msg.strip():
-            return history, "", None
-        history, pdf = chat_responder(msg, history)
-        return history, "", pdf
+    if _port_is_open(server_name, server_port):
+        print(f"[asistente] Gradio ya esta corriendo en http://{server_name}:{server_port}")
+        return
 
-    send_btn.click(responder, [msg_input, chatbot], [chatbot, msg_input, pdf_output])
-    msg_input.submit(responder, [msg_input, chatbot], [chatbot, msg_input, pdf_output])
-
-    clear_btn = gr.Button("Limpiar")
-    clear_btn.click(
-        lambda: ([{"role": "assistant", "content": WELCOME}], None),
-        None,
-        [chatbot, pdf_output],
+    print("=" * 50)
+    print("  ASISTENTE INTELIGENTE (Gradio)")
+    print(f"  URL: http://{server_name}:{server_port}")
+    print("=" * 50)
+    demo = build_demo()
+    demo.queue(default_concurrency_limit=2).launch(
+        server_name=server_name,
+        server_port=server_port,
+        show_error=True,
+        inbrowser=False,
+        prevent_thread_lock=True,
+        css=WHATSAPP_STYLE,
     )
+
+
+def start_server(block: bool = True) -> None:
+    if block:
+        _launch_gradio()
+    else:
+        threading.Thread(target=_launch_gradio, daemon=True, name="gradio-asistente").start()
 
 
 if __name__ == "__main__":
-    from asistente.config import DB_CONFIG
-    print("=" * 50)
-    print("  TESERACTO ENGINE — Asistente Inteligente")
-    print(f"  BD: {DB_CONFIG['database']} @ {DB_CONFIG['host']}")
-    print("  URL: http://localhost:7860")
-    print("=" * 50)
-    demo.launch(
-        server_name="127.0.0.1",
-        server_port=7860,
-        share=False,
-        show_error=True,
-    )
+    start_server(block=True)

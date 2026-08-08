@@ -1,5 +1,6 @@
 from django.db import models
 from empresa.models import Sucursal
+from usuario.models import Proveedor
 
 
 class Bodega(models.Model):
@@ -284,71 +285,6 @@ class DetallePagoCompra(models.Model):
     def __str__(self):
         return f" ${self.monto}"
 
-
-from usuario.models import Proveedor
-
-class ProveedorProducto(models.Model):
-    id = models.AutoField(primary_key=True)
-
-    proveedor = models.ForeignKey(
-        Proveedor,
-        on_delete=models.CASCADE,
-        related_name='productos_proveedor'
-    )
-
-    producto = models.ForeignKey(
-        Producto,
-        on_delete=models.CASCADE,
-        related_name='proveedores_producto'
-    )
-
-    codigo_proveedor = models.CharField(
-        max_length=100,
-        blank=True,
-        null=True,
-        help_text="Código que utiliza el proveedor para este producto"
-    )
-
-    precio_compra = models.DecimalField(
-        max_digits=12,
-        decimal_places=2,
-        default=0
-    )
-
-
-    tiempo_entrega = models.PositiveIntegerField(
-        default=0,
-        help_text="Tiempo de entrega en días"
-    )
-
-    proveedor_principal = models.BooleanField(
-        default=False
-    )
-
-
-    estado = models.BooleanField(
-        default=True
-    )
-    usuario_crea = models.IntegerField()
-    usuario_actualiza = models.IntegerField(null=True, blank=True)
-    fecha_crea = models.DateTimeField(auto_now_add=True)
-    fecha_actualiza = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        db_table = 'proveedor_producto'
-        verbose_name = 'Proveedor Producto'
-        verbose_name_plural = 'Proveedores Productos'
-        unique_together = ('proveedor', 'producto')
-
-        indexes = [
-            models.Index(fields=['proveedor']),
-            models.Index(fields=['producto']),
-            models.Index(fields=['proveedor', 'producto']),
-        ]
-
-    def __str__(self):
-        return f"{self.proveedor} - {self.producto.nombre}"
-    
 
 from django.utils import timezone
 class Kardex(models.Model):

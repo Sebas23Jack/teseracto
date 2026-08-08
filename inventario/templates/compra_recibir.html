@@ -6,7 +6,7 @@
 {% block extra_css %}
 <style>
     .receive-card {
-        max-width: 900px;
+        max-width: 950px;
         margin: 2rem auto;
         background: #ffffff;
         padding: 2rem 2.5rem;
@@ -24,35 +24,112 @@
         color: #5b6e8c;
         margin-bottom: 1.5rem;
     }
-    .table-receive {
-        width: 100%;
-        border-collapse: collapse;
-        margin: 1rem 0;
+    .detalle-block {
+        border: 1px solid #eef2f6;
+        border-radius: 14px;
+        margin-bottom: 1.5rem;
+        overflow: hidden;
     }
-    .table-receive th {
+    .detalle-header {
         background: #f8fafc;
-        padding: 0.6rem 0.8rem;
-        text-align: left;
+        padding: 0.8rem 1.2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    .producto-nombre {
         font-weight: 600;
         color: #1e293b;
-        border-bottom: 2px solid #e2e8f0;
+        font-size: 0.95rem;
     }
-    .table-receive td {
-        padding: 0.6rem 0.8rem;
-        border-bottom: 1px solid #f1f5f9;
+    .producto-info {
+        color: #5b6e8c;
+        font-size: 0.82rem;
+    }
+    .reparto-tabla {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .reparto-tabla th {
+        padding: 0.55rem 1.2rem;
+        text-align: left;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #64748b;
+        border-bottom: 1px solid #eef2f6;
+        background: #fcfdff;
+    }
+    .reparto-tabla td {
+        padding: 0.55rem 1.2rem;
+        border-bottom: 1px solid #f8fafc;
         vertical-align: middle;
     }
-    .table-receive tr:hover {
-        background: #fafcff;
+    .reparto-tabla tbody tr:last-child td {
+        border-bottom: none;
     }
     .bodega-select {
-        min-width: 180px;
-        padding: 0.4rem 0.8rem;
+        min-width: 200px;
+        width: 100%;
+        padding: 0.45rem 0.8rem;
         border-radius: 8px;
         border: 1px solid #d1d9e6;
         background: white;
         font-size: 0.85rem;
     }
+    .cantidad-input {
+        width: 110px;
+        padding: 0.45rem 0.8rem;
+        border-radius: 8px;
+        border: 1px solid #d1d9e6;
+        font-size: 0.85rem;
+    }
+    .precio-input {
+        width: 110px;
+        padding: 0.4rem 0.7rem;
+        border-radius: 8px;
+        border: 1px solid #d1d9e6;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #1e293b;
+    }
+    .btn-remove-row {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        border: 1px solid #fee2e2;
+        background: #fef2f2;
+        color: #dc2626;
+        cursor: pointer;
+        font-size: 1rem;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-remove-row:hover { background: #fee2e2; }
+    .btn-add-row {
+        border: 1px dashed #1a7fe8;
+        background: #f0f7ff;
+        color: #1a7fe8;
+        padding: 0.4rem 1rem;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+    .btn-add-row:hover { background: #e0efff; }
+    .restante {
+        font-size: 0.85rem;
+        font-weight: 500;
+        padding-left: 1.2rem;
+    }
+    .restante.ok { color: #059669; }
+    .restante.falta { color: #d97706; }
+    .restante.exceso { color: #dc2626; }
     .btn-submit {
         background: #3b82f6;
         border: none;
@@ -86,15 +163,11 @@
         display: flex;
         justify-content: flex-end;
         gap: 1rem;
-        margin-top: 2rem;
-    }
-    .hidden-field {
-        display: none;
+        margin-top: 1.5rem;
     }
     @media (max-width: 768px) {
         .receive-card { padding: 1.5rem; }
-        .table-receive { font-size: 0.8rem; }
-        .bodega-select { min-width: 120px; }
+        .bodega-select { min-width: 140px; }
         .actions { flex-direction: column; }
         .btn-submit, .btn-cancel { justify-content: center; }
     }
@@ -107,49 +180,64 @@
         <i class="fas fa-truck" style="color:#3b82f6;"></i> Recibir compra {{ compra.codigo_compra }}
     </div>
     <div class="receive-sub">
-        Seleccione la bodega de destino para cada producto. La compra se marcará como
+        Puede distribuir la cantidad de cada producto entre una o varias bodegas como desee
+        (ej: si compró 10 unidades, envíe 5 a una bodega y 5 a otra). La compra se marcará como
         {% if compra.estado_compra == 'PAGADA' %} <strong>COMPLETA</strong> {% else %} <strong>RECIBIDA</strong> {% endif %}
         al finalizar.
     </div>
 
-    <form method="post">
+    <form method="post" id="recibirForm">
         {% csrf_token %}
-        <table class="table-receive">
-            <thead>
-                <tr>
-                    <th>Producto</th>
-                    <th>Cantidad</th>
-                    <th>Precio unit.</th>
-                    <th>Subtotal</th>
-                    <th>Bodega destino</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for detalle in compra.detalles.all %}
-                <tr>
-                    <td>{{ detalle.nombre_producto }}</td>
-                    <td>{{ detalle.cantidad }}</td>
-                    <td>${{ detalle.precio|floatformat:2 }}</td>
-                    <td>${{ detalle.total|floatformat:2 }}</td>
-                    <td>
-                        <!-- Campo de selección de bodega generado por el formulario -->
-                        {{ form.bodega_detalle.id }}
-                        <!-- Usamos el campo del formulario directamente -->
-                        <select name="bodega_{{ detalle.id }}" class="bodega-select" required>
-                            <option value="" selected disabled>Seleccionar</option>
-                            {% for bodega in bodegas %}
-                                <option value="{{ bodega.id }}">{{ bodega.nombre }}</option>
-                            {% endfor %}
-                        </select>
-                        <!-- Campo oculto para identificar el detalle -->
-                        <input type="hidden" name="detalle_id_{{ detalle.id }}" value="{{ detalle.id }}">
-                    </td>
-                </tr>
-                {% empty %}
-                <tr><td colspan="5" style="text-align:center; padding:2rem;">No hay productos para recibir.</td></tr>
-                {% endfor %}
-            </tbody>
-        </table>
+        {% for detalle in compra.detalles.all %}
+        <div class="detalle-block" data-detalle="{{ detalle.id }}" data-cantidad="{{ detalle.cantidad }}">
+            <div class="detalle-header">
+                <span class="producto-nombre">{{ detalle.nombre_producto }}</span>
+                <span class="producto-info">
+                    Cantidad comprada: <strong>{{ detalle.cantidad }}</strong> ·
+                    Precio unit.: <input type="number" name="precio_{{ detalle.id }}" class="precio-input" value="{{ detalle.precio }}" min="0.01" step="0.01">
+                </span>
+            </div>
+            <table class="reparto-tabla">
+                <thead>
+                    <tr>
+                        <th>Bodega destino</th>
+                        <th style="width:140px;">Cantidad</th>
+                        <th style="width:50px;"></th>
+                    </tr>
+                </thead>
+                <tbody class="reparto-rows">
+                    <tr class="reparto-row">
+                        <td>
+                            <select name="bodega_{{ detalle.id }}_0" class="bodega-select">
+                                <option value="" selected disabled>Seleccionar bodega</option>
+                                {% for bodega in bodegas %}
+                                    <option value="{{ bodega.id }}">{{ bodega.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td><input type="number" name="cantidad_{{ detalle.id }}_0" class="cantidad-input" min="0.01" step="0.01" placeholder="0"></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td>
+                            <button type="button" class="btn-add-row" onclick="agregarFila('{{ detalle.id }}')">
+                                <i class="fas fa-plus"></i> Agregar bodega
+                            </button>
+                        </td>
+                        <td colspan="2">
+                            <span class="restante falta" id="restante_{{ detalle.id }}">
+                                Faltan {{ detalle.cantidad }} de {{ detalle.cantidad }} unidades por distribuir
+                            </span>
+                        </td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% empty %}
+        <p style="text-align:center; padding:2rem; color:#5b6e8c;">No hay productos para recibir.</p>
+        {% endfor %}
 
         <div class="actions">
             <button type="submit" class="btn-submit">
@@ -161,4 +249,115 @@
         </div>
     </form>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  var bodegaOptionsHTML = '{% for bodega in bodegas %}<option value="{{ bodega.id }}">{{ bodega.nombre }}</option>{% endfor %}';
+
+  function contadorFilas(detalleId) {
+    return document.querySelectorAll('.detalle-block[data-detalle="' + detalleId + '"] .reparto-row').length;
+  }
+
+  function agregarFila(detalleId) {
+    var bloque = document.querySelector('.detalle-block[data-detalle="' + detalleId + '"]');
+    var tbody = bloque.querySelector('.reparto-rows');
+    var idx = contadorFilas(detalleId);
+
+    var fila = document.createElement('tr');
+    fila.className = 'reparto-row';
+    fila.innerHTML =
+      '<td><select name="bodega_' + detalleId + '_' + idx + '" class="bodega-select">' +
+      '<option value="" selected disabled>Seleccionar bodega</option>' + bodegaOptionsHTML + '</select></td>' +
+      '<td><input type="number" name="cantidad_' + detalleId + '_' + idx + '" class="cantidad-input" min="0.01" step="0.01" placeholder="0"></td>' +
+      '<td><button type="button" class="btn-remove-row" title="Quitar" onclick="eliminarFila(this)">&times;</button></td>';
+
+    tbody.appendChild(fila);
+    fila.querySelector('.bodega-select').addEventListener('change', function() { calcularRestante(detalleId); });
+    fila.querySelector('.cantidad-input').addEventListener('input', function() { calcularRestante(detalleId); });
+    calcularRestante(detalleId);
+  }
+
+  function eliminarFila(btn) {
+    var fila = btn.closest('.reparto-row');
+    var detalleId = fila.closest('.detalle-block').dataset.detalle;
+    fila.remove();
+    calcularRestante(detalleId);
+  }
+
+  function calcularRestante(detalleId) {
+    var bloque = document.querySelector('.detalle-block[data-detalle="' + detalleId + '"]');
+    var total = parseFloat(bloque.dataset.cantidad) || 0;
+    var suma = 0;
+    bloque.querySelectorAll('.cantidad-input').forEach(function(input) {
+      var v = parseFloat(input.value);
+      if (!isNaN(v) && v > 0) suma += v;
+    });
+    var restante = total - suma;
+    var span = document.getElementById('restante_' + detalleId);
+    span.classList.remove('ok', 'falta', 'exceso');
+    if (restante === 0) {
+      span.classList.add('ok');
+      span.textContent = 'Distribución completa: ' + total + ' de ' + total + ' unidades';
+    } else if (restante > 0) {
+      span.classList.add('falta');
+      span.textContent = 'Faltan ' + restante + ' de ' + total + ' unidades por distribuir';
+    } else {
+      span.classList.add('exceso');
+      span.textContent = 'Excede en ' + Math.abs(restante) + ' unidades la cantidad comprada (' + total + ')';
+    }
+  }
+
+  function validarTodo() {
+    var bloques = document.querySelectorAll('.detalle-block');
+    var errores = [];
+    bloques.forEach(function(bloque) {
+      var detalleId = bloque.dataset.detalle;
+      var total = parseFloat(bloque.dataset.cantidad) || 0;
+      var suma = 0;
+      var filasValidas = 0;
+      bloque.querySelectorAll('.reparto-row').forEach(function(fila) {
+        var bodega = fila.querySelector('.bodega-select').value;
+        var v = parseFloat(fila.querySelector('.cantidad-input').value);
+        if (bodega && !isNaN(v) && v > 0) filasValidas++;
+        if (!isNaN(v) && v > 0) suma += v;
+      });
+      if (filasValidas === 0) {
+        errores.push('Debe asignar el producto a al menos una bodega con cantidad mayor a 0.');
+      } else if (suma !== total) {
+        errores.push('La cantidad distribuida (' + suma + ') no coincide con la comprada (' + total + ').');
+      }
+    });
+    return errores;
+  }
+
+  var formEl = document.getElementById('recibirForm');
+  formEl.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var errores = validarTodo();
+    if (errores.length > 0) {
+      Swal.fire('Verifique los datos', errores.join('<br>'), 'warning');
+      return;
+    }
+    Swal.fire({
+      title: '¿Confirmar recepción?',
+      text: 'El stock se sumará a las bodegas indicadas.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3b82f6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Sí, recibir',
+      cancelButtonText: 'Cancelar'
+    }).then(function(result) {
+      if (result.isConfirmed) {
+        Swal.fire({
+          title: 'Procesando...',
+          allowOutsideClick: false,
+          didOpen: function() { Swal.showLoading(); }
+        });
+        formEl.submit();
+      }
+    });
+  });
+</script>
 {% endblock %}

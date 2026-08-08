@@ -805,17 +805,35 @@ def convertir_proforma_a_venta(request, pk):
 
     return redirect('venta_detail', pk=pk)
 
+def _stock_por_producto_sucursal(user):
+    from teseracto.scope import get_sucursal_id
+    sucursal_id = get_sucursal_id(user)
+    bodegas = Bodega.objects.filter(estado=True)
+    if sucursal_id is not None:
+        bodegas = bodegas.filter(sucursal_id=sucursal_id)
+    bodega_ids = list(bodegas.values_list('id', flat=True))
+    stock_map = {}
+    if bodega_ids:
+        for bp in BodegaProducto.objects.filter(bodega_id__in=bodega_ids, estado=True):
+            stock_map[bp.producto_id] = stock_map.get(bp.producto_id, 0) + bp.stock
+    return stock_map
+
 @login_required
 def api_producto_codigo_barras(request):
     codigo = request.GET.get('codigo', '')
+    stock_map = _stock_por_producto_sucursal(request.user)
     try:
         producto = Producto.objects.get(codigo=codigo, estado=True)
+        stock = stock_map.get(producto.id, producto.stock)
         data = {
             'id': producto.id,
             'nombre': producto.nombre,
             'codigo': producto.codigo,
             'precio': float(producto.precio_venta_cliente),
-            'stock': int(producto.stock),
+            'precio_cliente': float(producto.precio_venta_cliente),
+            'precio_distribuidor': float(producto.precio_venta_distribuidor),
+            'precio_oferta': float(producto.precio_venta_promocion),
+            'stock': int(stock),
         }
         return JsonResponse({'success': True, 'producto': data})
     except Producto.DoesNotExist:
@@ -857,19 +875,28 @@ def api_buscar_cliente(request):
 @login_required
 def api_buscar_producto(request):
     q = request.GET.get('q', '')
+    stock_map = _stock_por_producto_sucursal(request.user)
     productos = Producto.objects.filter(
         nombre__icontains=q
     ) | Producto.objects.filter(
         codigo__icontains=q
     )
-    productos = productos.filter(estado=True, stock__gt=0).distinct()[:20]
-    data = [{
-        'id': p.id,
-        'nombre': p.nombre,
-        'codigo': p.codigo,
-        'precio': float(p.precio_venta_cliente),
-        'stock': int(p.stock),
-    } for p in productos]
+    productos = productos.filter(estado=True).distinct()[:50]
+    data = []
+    for p in productos:
+        stock = stock_map.get(p.id, p.stock)
+        if stock <= 0:
+            continue
+        data.append({
+            'id': p.id,
+            'nombre': p.nombre,
+            'codigo': p.codigo,
+            'precio': float(p.precio_venta_cliente),
+            'precio_cliente': float(p.precio_venta_cliente),
+            'precio_distribuidor': float(p.precio_venta_distribuidor),
+            'precio_oferta': float(p.precio_venta_promocion),
+            'stock': int(stock),
+        })
     return JsonResponse(data, safe=False)
 
 @login_required

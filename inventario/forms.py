@@ -382,34 +382,4 @@ class PagarCompraForm(forms.Form):
 
 
 class RecibirCompraForm(forms.Form):
-    def __init__(self, *args, **kwargs):
-        compra = kwargs.pop('compra')
-        super().__init__(*args, **kwargs)
-
-        empresa_id = None
-        try:
-            proveedor = Proveedor.objects.get(id=compra.proveedor_id)
-            empresa_id = proveedor.empresa_id if proveedor else None
-        except Exception:
-            pass
-
-        bodegas = Bodega.objects.none()
-        if empresa_id:
-            bodegas = Bodega.objects.filter(
-                sucursal__empresa_id=empresa_id,
-                estado=True
-            )
-        
-        for detalle in compra.detalles.all():
-            field_name = f'bodega_{detalle.id}'
-            self.fields[field_name] = forms.ModelChoiceField(
-                queryset=bodegas,
-                required=True,
-                widget=forms.Select(attrs={'class': 'form-control bodega-select'}),
-                label=f'Bodega para {detalle.nombre_producto}'
-            )
-            
-            self.fields[f'detalle_id_{detalle.id}'] = forms.IntegerField(
-                initial=detalle.id,
-                widget=forms.HiddenInput()
-            )
+    pass

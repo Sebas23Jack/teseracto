@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.db import DatabaseError
 from django.contrib import messages
 from django.http import JsonResponse
+from django.core.exceptions import PermissionDenied
 from .models import Bodega
 from inventario.forms import BodegaForm
 from auditoria.models import Auditoria
@@ -564,8 +565,9 @@ def producto_list(request):
 
 
 @login_required
-@permission_required('inventario.add_producto', raise_exception=True)
 def producto_create(request):
+    if not request.user.is_superuser:
+        raise PermissionDenied
     if request.method == 'POST':
         form = ProductoForm(request.POST)
         if form.is_valid():
@@ -866,11 +868,11 @@ def bodega_asignar_producto(request, bodega_id):
 from decimal import Decimal
 import json
 from .models import Compra, CompraDetalle, DetallePagoCompra, Kardex
-from .forms import CompraCreateForm, AutorizarCompraForm, PagarCompraForm, RecibirCompraForm
+from .forms import CompraCreateForm, AutorizarCompraForm, PagarCompraForm
 from usuario.models import Proveedor
 from empresa.models import ConfiguracionEmpresa, Empresa
 from auditoria.models import Auditoria
-from inventario.models import Producto, ProveedorProducto, Bodega, BodegaProducto
+from inventario.models import Producto, Bodega, BodegaProducto
 from django.utils import timezone
 
 def _obtener_impuestos_por_empresa(empresa_id):
@@ -1075,18 +1077,23 @@ def generar_codigo_compra():
     return f"COMP-{str(num).zfill(5)}"
 
 def productos_por_proveedor_json(request):
-    proveedor_id = request.GET.get('proveedor_id')
-    if not proveedor_id:
-        return JsonResponse([], safe=False)
-    productos = ProveedorProducto.objects.filter(
-        proveedor_id=proveedor_id,
-        estado=True
-    ).select_related('producto')
+    from teseracto.scope import get_sucursal_id
+    sucursal_id = get_sucursal_id(request.user)
+    bodegas = Bodega.objects.filter(estado=True)
+    if sucursal_id is not None:
+        bodegas = bodegas.filter(sucursal_id=sucursal_id)
+    bodega_ids = list(bodegas.values_list('id', flat=True))
+    stock_map = {}
+    if bodega_ids:
+        for bp in BodegaProducto.objects.filter(bodega_id__in=bodega_ids, estado=True):
+            stock_map[bp.producto_id] = stock_map.get(bp.producto_id, 0) + bp.stock
+    productos = Producto.objects.filter(estado=True).order_by('nombre')
     data = [{
-        'producto_id': pp.producto.id,
-        'producto_nombre': pp.producto.nombre,
-        'precio_compra': float(pp.precio_compra)
-    } for pp in productos]
+        'producto_id': p.id,
+        'producto_nombre': p.nombre,
+        'precio_compra': float(p.precio_compra),
+        'stock': int(stock_map.get(p.id, 0)),
+    } for p in productos]
     return JsonResponse(data, safe=False)
 
 def impuestos_por_proveedor_json(request):
@@ -1176,8 +1183,8 @@ def actualizar_presupuesto_inventario(empresa_id, monto_a_restar, usuario=None):
 @permission_required('inventario.add_detallepagocompra', raise_exception=True)
 def pagar_compra(request, pk):
     compra = get_object_or_404(Compra, pk=pk, estado=True)
-    if compra.estado_compra != 'AUTORIZADA':
-        messages.error(request, 'Solo se pueden pagar compras autorizadas.')
+    if compra.estado_compra not in ('AUTORIZADA', 'RECIBIDA'):
+        messages.error(request, 'Solo se pueden pagar compras autorizadas o recibidas.')
         return redirect('compra_detail', pk=pk)
 
     try:
@@ -1240,16 +1247,19 @@ def pagar_compra(request, pk):
 
                     nuevo_total_pagado = total_pagado + monto
                     if nuevo_total_pagado >= compra.total:
-                        compra.estado_compra = 'PAGADA'
+                        if compra.estado_compra == 'RECIBIDA':
+                            compra.estado_compra = 'COMPLETA'
+                        else:
+                            compra.estado_compra = 'PAGADA'
                         compra.save()
                         Auditoria.objects.create(
                             tabla_afectada='compra',
                             operacion='UPDATE',
                             registro_id=compra.id,
                             datos_anteriores={'estado_compra': 'AUTORIZADA'},
-                            datos_nuevos={'estado_compra': 'PAGADA'},
+                            datos_nuevos={'estado_compra': compra.estado_compra},
                             usuario_crea=request.user.id,
-                            descripcion=f'Compra {compra.codigo_compra} marcada como PAGADA'
+                            descripcion=f'Compra {compra.codigo_compra} marcada como {compra.estado_compra}'
                         )
                     else:
                         messages.warning(request, f'Pago parcial registrado. Pendiente: ${compra.total - nuevo_total_pagado:.2f}')
@@ -1270,8 +1280,8 @@ def pagar_compra(request, pk):
 def recibir_compra(request, pk):
     compra = get_object_or_404(Compra, pk=pk, estado=True)
 
-    if compra.estado_compra not in ['AUTORIZADA', 'PAGADA']:
-        messages.error(request, 'La compra debe estar autorizada o pagada para recibirse.')
+    if compra.estado_compra not in ['PENDIENTE', 'AUTORIZADA', 'PAGADA']:
+        messages.error(request, 'La compra debe estar pendiente, autorizada o pagada para recibirse.')
         return redirect('compra_detail', pk=pk)
 
     empresa_id = None
@@ -1290,17 +1300,63 @@ def recibir_compra(request, pk):
     )
 
     if request.method == 'POST':
-        form = RecibirCompraForm(request.POST, compra=compra)
-        if form.is_valid():
-            with transaction.atomic():
-                for detalle in compra.detalles.all():
-                    bodega = form.cleaned_data.get(f'bodega_{detalle.id}')
-                    if not bodega:
-                        continue
+        errores = []
+        distribucion = {}
+        for detalle in compra.detalles.all():
+            cantidad_comprada = Decimal(str(detalle.cantidad))
+            precio_key = f'precio_{detalle.id}'
+            precio_raw = request.POST.get(precio_key, '').strip()
+            try:
+                precio_final = Decimal(precio_raw)
+            except Exception:
+                precio_final = detalle.precio
+            if precio_final <= 0:
+                precio_final = detalle.precio
+            asignado = Decimal(0)
+            filas = {}
+            idx = 0
+            while True:
+                bodega_key = f'bodega_{detalle.id}_{idx}'
+                cantidad_key = f'cantidad_{detalle.id}_{idx}'
+                if bodega_key not in request.POST:
+                    break
+                bodega_id = request.POST.get(bodega_key, '')
+                cantidad_raw = request.POST.get(cantidad_key, '').strip()
+                try:
+                    cantidad = Decimal(cantidad_raw)
+                except Exception:
+                    cantidad = Decimal(0)
+                if bodega_id and cantidad > 0:
+                    filas[bodega_id] = filas.get(bodega_id, Decimal(0)) + cantidad
+                    asignado += cantidad
+                idx += 1
+            if not filas:
+                errores.append(
+                    f'Debe asignar "{detalle.nombre_producto}" a al menos una bodega con cantidad mayor a 0.'
+                )
+            elif asignado != cantidad_comprada:
+                errores.append(
+                    f'"{detalle.nombre_producto}": la cantidad distribuida ({asignado}) '
+                    f'no coincide con la comprada ({cantidad_comprada}).'
+                )
+            else:
+                distribucion[detalle.id] = {'filas': filas, 'precio': precio_final}
 
-                    producto = get_object_or_404(Producto, id=detalle.producto_id)
-                    cant = detalle.cantidad
-                    precio = detalle.precio
+        if errores:
+            for e in errores:
+                messages.error(request, e)
+            return render(request, 'compra_recibir.html', {
+                'compra': compra,
+                'bodegas': bodegas,
+            })
+
+        with transaction.atomic():
+            for detalle in compra.detalles.all():
+                producto = get_object_or_404(Producto, id=detalle.producto_id)
+                precio = distribucion[detalle.id]['precio']
+
+                for bodega_id, cant in distribucion[detalle.id]['filas'].items():
+                    bodega = get_object_or_404(Bodega, id=bodega_id, estado=True)
 
                     kardex = Kardex.objects.create(
                         bodega_codigo=bodega.id,
@@ -1310,7 +1366,7 @@ def recibir_compra(request, pk):
                         detalle=f'Compra {compra.codigo_compra}',
                         cantidad_entrada=cant,
                         costo_unitario_entrada=precio,
-                        costo_total_entrada=detalle.total,
+                        costo_total_entrada=cant * precio,
                         estado='REGISTRADA',
                         usuario_crea=request.user.id,
                         usuario_actualiza=request.user.id,
@@ -1327,7 +1383,7 @@ def recibir_compra(request, pk):
                             'tipo_movimiento': 'E',
                             'cantidad_entrada': str(cant),
                             'costo_unitario_entrada': str(precio),
-                            'costo_total_entrada': str(detalle.total),
+                            'costo_total_entrada': str(cant * precio),
                         },
                         usuario_crea=request.user.id,
                         descripcion=f'Kardex entrada compra {compra.codigo_compra} - producto {detalle.nombre_producto}'
@@ -1363,44 +1419,57 @@ def recibir_compra(request, pk):
                             usuario_actualiza=request.user.id,
                         )
 
-                    viejo_stock_prod = producto.stock
-                    viejo_costo_prod = producto.precio_compra
-                    nuevo_stock_prod = viejo_stock_prod + cant
-                    nuevo_costo_prod = ((viejo_stock_prod * viejo_costo_prod) + (cant * precio)) / nuevo_stock_prod
+                cant_detalle = Decimal(str(detalle.cantidad))
+                viejo_stock_prod = producto.stock
+                viejo_costo_prod = producto.precio_compra
+                nuevo_stock_prod = viejo_stock_prod + cant_detalle
+                nuevo_costo_prod = ((viejo_stock_prod * viejo_costo_prod) + (cant_detalle * precio)) / nuevo_stock_prod
 
-                    producto.stock = nuevo_stock_prod
-                    producto.precio_compra = nuevo_costo_prod
-                    producto.precio_venta_cliente = nuevo_costo_prod * (1 + producto.porcentaje_cliente / 100)
-                    producto.precio_venta_distribuidor = nuevo_costo_prod * (1 + producto.porcentaje_distribuidor / 100)
-                    producto.precio_venta_promocion = nuevo_costo_prod * (1 + producto.porcentaje_promocion / 100)
-                    producto.usuario_actualiza = request.user.id
-                    producto.save()
+                producto.stock = nuevo_stock_prod
+                producto.precio_compra = nuevo_costo_prod
+                producto.precio_venta_cliente = nuevo_costo_prod * (1 + producto.porcentaje_cliente / 100)
+                producto.precio_venta_distribuidor = nuevo_costo_prod * (1 + producto.porcentaje_distribuidor / 100)
+                producto.precio_venta_promocion = nuevo_costo_prod * (1 + producto.porcentaje_promocion / 100)
+                producto.usuario_actualiza = request.user.id
+                producto.save()
 
-                estado_anterior = compra.estado_compra
-                if compra.estado_compra == 'PAGADA':
-                    compra.estado_compra = 'COMPLETA'
-                else:
-                    compra.estado_compra = 'RECIBIDA'
-                compra.save()
+                if detalle.precio != precio:
+                    detalle.precio = precio
+                    detalle.total = cant_detalle * precio
+                    detalle.save()
 
-                Auditoria.objects.create(
-                    tabla_afectada='compra',
-                    operacion='UPDATE',
-                    registro_id=compra.id,
-                    datos_anteriores={'estado_compra': estado_anterior},
-                    datos_nuevos={'estado_compra': compra.estado_compra},
-                    usuario_crea=request.user.id,
-                    descripcion=f'Compra {compra.codigo_compra} recibida'
-                )
+            sub_total = Decimal(0)
+            for d in compra.detalles.all():
+                sub_total += d.total
+            iva_amount = sub_total * (compra.base_imponible / Decimal(100))
+            imp1_amount = sub_total * (compra.impuesto_1 / Decimal(100))
+            imp2_amount = sub_total * (compra.impuesto_2 / Decimal(100))
+            imp3_amount = sub_total * (compra.impuesto_3 / Decimal(100))
+            compra.sub_total = sub_total
+            compra.total = sub_total + iva_amount + imp1_amount + imp2_amount + imp3_amount
 
-            messages.success(request, f'Compra {compra.codigo_compra} recibida correctamente.')
-            return redirect('compra_detail', pk=compra.pk)
-    else:
-        form = RecibirCompraForm(compra=compra)
+            estado_anterior = compra.estado_compra
+            if compra.estado_compra == 'PAGADA':
+                compra.estado_compra = 'COMPLETA'
+            else:
+                compra.estado_compra = 'RECIBIDA'
+            compra.save()
+
+            Auditoria.objects.create(
+                tabla_afectada='compra',
+                operacion='UPDATE',
+                registro_id=compra.id,
+                datos_anteriores={'estado_compra': estado_anterior},
+                datos_nuevos={'estado_compra': compra.estado_compra, 'total': str(compra.total)},
+                usuario_crea=request.user.id,
+                descripcion=f'Compra {compra.codigo_compra} recibida'
+            )
+
+        messages.success(request, f'Compra {compra.codigo_compra} recibida correctamente.')
+        return redirect('compra_detail', pk=compra.pk)
 
     return render(request, 'compra_recibir.html', {
         'compra': compra,
-        'form': form,
         'bodegas': bodegas,
     })
 def proveedores_por_empresa_json(request):

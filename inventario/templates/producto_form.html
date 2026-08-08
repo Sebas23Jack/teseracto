@@ -288,7 +288,8 @@
     if (e.target.id === 'modalQuickAdd') cerrarModal();
   });
 
-  document.getElementById('productoForm').addEventListener('submit', function(e) {
+  var formEl = document.getElementById('productoForm');
+  formEl.addEventListener('submit', function(e) {
     e.preventDefault();
     Swal.fire({
         title: '¿Está seguro?',
@@ -301,7 +302,12 @@
         cancelButtonText: 'Cancelar'
     }).then((result) => {
         if (result.isConfirmed) {
-            form.submit();
+            Swal.fire({
+            title: 'Guardando...',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+          });
+          formEl.submit();
         }
     });
   });
