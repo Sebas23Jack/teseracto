@@ -10,6 +10,16 @@ from inventario.forms import BodegaForm
 from auditoria.models import Auditoria
 from empresa.models import ConfiguracionEmpresa, Sucursal
 from django.urls import reverse
+from teseracto.scope import scope_empresa_q, scope_proveedor_empresa
+
+
+def _es_empleado_o_superuser(request):
+    if request.user.is_superuser:
+        return True
+    try:
+        return request.user.empleado is not None
+    except Exception:
+        return False
 
 
 @login_required
@@ -112,7 +122,9 @@ def bodega_create(request):
 @login_required
 @permission_required('inventario.change_bodega', raise_exception=True)
 def bodega_edit(request, pk):
-    bodega = get_object_or_404(Bodega, pk=pk)
+    bodega = get_object_or_404(
+        Bodega.objects.filter(scope_empresa_q(request.user, 'sucursal__empresa_id')), pk=pk
+    )
     sucursal_id = request.GET.get('sucursal') or bodega.sucursal_id
 
     old_data = {
@@ -161,7 +173,9 @@ def bodega_edit(request, pk):
 @login_required
 @permission_required('inventario.change_bodega', raise_exception=True)
 def bodega_toggle_estado(request, pk):
-    bodega = get_object_or_404(Bodega, pk=pk)
+    bodega = get_object_or_404(
+        Bodega.objects.filter(scope_empresa_q(request.user, 'sucursal__empresa_id')), pk=pk
+    )
     old_estado = bodega.estado
     nuevo_estado = not old_estado
     bodega.estado = nuevo_estado
@@ -615,7 +629,9 @@ def producto_create(request):
 @login_required
 @permission_required('inventario.change_producto', raise_exception=True)
 def producto_edit(request, pk):
-    producto = get_object_or_404(Producto, pk=pk)
+    producto = get_object_or_404(
+        Producto.objects.filter(scope_empresa_q(request.user)), pk=pk
+    )
 
     old_data = {
         'codigo': producto.codigo,
@@ -670,7 +686,9 @@ def producto_edit(request, pk):
 @login_required
 @permission_required('inventario.change_producto', raise_exception=True)
 def producto_precios(request, pk):
-    producto = get_object_or_404(Producto, pk=pk)
+    producto = get_object_or_404(
+        Producto.objects.filter(scope_empresa_q(request.user)), pk=pk
+    )
 
     old_data = {
         'precio_compra': float(producto.precio_compra),
@@ -723,7 +741,9 @@ def producto_precios(request, pk):
 @login_required
 @permission_required('inventario.change_producto', raise_exception=True)
 def producto_toggle_estado(request, pk):
-    producto = get_object_or_404(Producto, pk=pk)
+    producto = get_object_or_404(
+        Producto.objects.filter(scope_empresa_q(request.user)), pk=pk
+    )
     old_estado = producto.estado
     nuevo_estado = not old_estado
     producto.estado = nuevo_estado
@@ -1076,7 +1096,10 @@ def generar_codigo_compra():
         num = 1
     return f"COMP-{str(num).zfill(5)}"
 
+@login_required
 def productos_por_proveedor_json(request):
+    if not _es_empleado_o_superuser(request):
+        return JsonResponse({'error': 'No autorizado'}, status=403)
     from teseracto.scope import get_sucursal_id
     sucursal_id = get_sucursal_id(request.user)
     bodegas = Bodega.objects.filter(estado=True)
@@ -1096,7 +1119,10 @@ def productos_por_proveedor_json(request):
     } for p in productos]
     return JsonResponse(data, safe=False)
 
+@login_required
 def impuestos_por_proveedor_json(request):
+    if not _es_empleado_o_superuser(request):
+        return JsonResponse({'error': 'No autorizado'}, status=403)
     proveedor_id = request.GET.get('proveedor_id')
     if not proveedor_id:
         return JsonResponse({}, status=400)
@@ -1112,7 +1138,9 @@ def impuestos_por_proveedor_json(request):
 @login_required
 @permission_required('inventario.view_compra', raise_exception=True)
 def compra_detail(request, pk):
-    compra = get_object_or_404(Compra, pk=pk, estado=True)
+    compra = get_object_or_404(
+        Compra.objects.filter(scope_proveedor_empresa(request.user)), pk=pk, estado=True
+    )
     return render(request, 'compra_detail.html', {'compra': compra})
 
 @login_required
@@ -1120,7 +1148,9 @@ def compra_detail(request, pk):
 @login_required
 @permission_required('inventario.delete_compra', raise_exception=True)
 def autorizar_compra(request, pk):
-    compra = get_object_or_404(Compra, pk=pk, estado=True)
+    compra = get_object_or_404(
+        Compra.objects.filter(scope_proveedor_empresa(request.user)), pk=pk, estado=True
+    )
     if compra.estado_compra != 'PENDIENTE':
         messages.error(request, 'Solo se pueden autorizar compras en estado PENDIENTE.')
         return redirect('compra_detail', pk=pk)
@@ -1182,7 +1212,9 @@ def actualizar_presupuesto_inventario(empresa_id, monto_a_restar, usuario=None):
 @login_required
 @permission_required('inventario.add_detallepagocompra', raise_exception=True)
 def pagar_compra(request, pk):
-    compra = get_object_or_404(Compra, pk=pk, estado=True)
+    compra = get_object_or_404(
+        Compra.objects.filter(scope_proveedor_empresa(request.user)), pk=pk, estado=True
+    )
     if compra.estado_compra not in ('AUTORIZADA', 'RECIBIDA'):
         messages.error(request, 'Solo se pueden pagar compras autorizadas o recibidas.')
         return redirect('compra_detail', pk=pk)
@@ -1278,7 +1310,9 @@ def pagar_compra(request, pk):
 @login_required
 @permission_required('inventario.add_bodegaproducto', raise_exception=True)
 def recibir_compra(request, pk):
-    compra = get_object_or_404(Compra, pk=pk, estado=True)
+    compra = get_object_or_404(
+        Compra.objects.filter(scope_proveedor_empresa(request.user)), pk=pk, estado=True
+    )
 
     if compra.estado_compra not in ['PENDIENTE', 'AUTORIZADA', 'PAGADA']:
         messages.error(request, 'La compra debe estar pendiente, autorizada o pagada para recibirse.')
@@ -1472,7 +1506,10 @@ def recibir_compra(request, pk):
         'compra': compra,
         'bodegas': bodegas,
     })
+@login_required
 def proveedores_por_empresa_json(request):
+    if not _es_empleado_o_superuser(request):
+        return JsonResponse({'error': 'No autorizado'}, status=403)
     empresa_id = request.GET.get('empresa_id')
     if not empresa_id:
         return JsonResponse({'error': 'ID de empresa no proporcionado'}, status=400)
@@ -1487,9 +1524,16 @@ def proveedores_por_empresa_json(request):
 
 
 @login_required
+@permission_required('inventario.change_producto', raise_exception=True)
 def bodega_asignacion_actualizar_porcentajes(request, pk):
     asignacion = get_object_or_404(BodegaProducto, pk=pk, estado=True)
     producto = asignacion.producto
+
+    if not request.user.is_superuser:
+        from teseracto.scope import get_empresa_id
+        eid = get_empresa_id(request.user)
+        if eid is None or producto.empresa_id != eid:
+            raise PermissionDenied('No tienes acceso a esta asignacion.')
     
     porcentaje_cliente = producto.porcentaje_cliente
     porcentaje_distribuidor = producto.porcentaje_distribuidor

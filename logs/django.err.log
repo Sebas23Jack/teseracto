@@ -1,0 +1,11 @@
+Watching for file changes with StatReloader
+C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\asistente\engine.py:1029: UserWarning: The parameters have been moved from the Blocks constructor to the launch() method in Gradio 6.0: theme, css. Please pass these parameters to launch() instead.
+  with gr.Blocks(title="Asistente Su Encarguito", theme=theme, css=APP_STYLE) as demo:
+System check identified some issues:
+
+WARNINGS:
+?: (staticfiles.W004) The directory 'C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto\static' in the STATICFILES_DIRS setting does not exist.
+
+System check identified 1 issue (0 silenced).
+[08/Aug/2026 16:11:32] "GET /login/ HTTP/1.1" 200 10852
+[08/Aug/2026 16:11:32,486] - Broken pipe from ('127.0.0.1', 62017)

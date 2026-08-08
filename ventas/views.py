@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Sum
 from django.http import JsonResponse
@@ -24,6 +25,30 @@ from auditoria.models import Auditoria
 from usuario.models import Empleado
 from .forms import VentaForm
 from empresa.models import ConfiguracionEmpresa
+
+
+def _requiere_empleado(request):
+    """True si el usuario es superusuario o es un empleado registrado."""
+    if request.user.is_superuser:
+        return True
+    try:
+        return request.user.empleado is not None
+    except Exception:
+        return False
+
+
+def _get_venta_scoped(request, pk, **extra):
+    """Obtiene una venta verificando que el usuario (no superusuario) sea quien la registro."""
+    venta = get_object_or_404(Venta, pk=pk, **extra)
+    if request.user.is_superuser:
+        return venta
+    try:
+        empleado = request.user.empleado
+        if empleado is not None and venta.usuario_id == empleado.id:
+            return venta
+    except Exception:
+        pass
+    raise PermissionDenied('No tienes acceso a esta venta.')
 
 def _obtener_config_credito(empresa_id):
     defaults = {'entrada_pct': Decimal(20), 'interes': Decimal(5), 'cuotas': 6}
@@ -136,7 +161,7 @@ def generar_pagare_pdf(cuota, pago, venta, cliente, empresa):
 @login_required
 @permission_required('ventas.view_venta', raise_exception=True)
 def generar_contrato_pdf_view(request, pk):
-    venta = get_object_or_404(Venta, pk=pk)
+    venta = _get_venta_scoped(request, pk)
     try:
         cliente = venta.cliente
         empresa = Empresa.objects.first()
@@ -166,7 +191,7 @@ def venta_list(request):
 @login_required
 @permission_required('ventas.view_venta', raise_exception=True)
 def venta_detail(request, pk):
-    venta = get_object_or_404(Venta, pk=pk)
+    venta = _get_venta_scoped(request, pk)
     return render(request, 'venta_detail.html', {'venta': venta})
 
 @login_required
@@ -577,7 +602,7 @@ def venta_create(request):
 @login_required
 @permission_required('ventas.add_venta', raise_exception=True)
 def convertir_proforma_a_venta(request, pk):
-    venta = get_object_or_404(Venta, pk=pk, estado='PROFORMA')
+    venta = _get_venta_scoped(request, pk, estado='PROFORMA')
 
     try:
         empleado = request.user.empleado
@@ -820,6 +845,8 @@ def _stock_por_producto_sucursal(user):
 
 @login_required
 def api_producto_codigo_barras(request):
+    if not _requiere_empleado(request):
+        return JsonResponse({'success': False, 'mensaje': 'No autorizado'}, status=403)
     codigo = request.GET.get('codigo', '')
     stock_map = _stock_por_producto_sucursal(request.user)
     try:
@@ -842,6 +869,8 @@ def api_producto_codigo_barras(request):
 from usuario.forms import ClienteCrearForm
 @login_required
 def api_crear_cliente(request):
+    if not _requiere_empleado(request):
+        return JsonResponse({'error': 'No autorizado'}, status=403)
     if request.method == 'POST':
         form = ClienteCrearForm(request.POST)
         if form.is_valid():
@@ -860,6 +889,8 @@ def api_crear_cliente(request):
 
 @login_required
 def api_buscar_cliente(request):
+    if not _requiere_empleado(request):
+        return JsonResponse({'error': 'No autorizado'}, status=403)
     q = request.GET.get('q', '')
     clientes = Cliente.objects.filter(
         first_name__icontains=q
@@ -874,6 +905,8 @@ def api_buscar_cliente(request):
 
 @login_required
 def api_buscar_producto(request):
+    if not _requiere_empleado(request):
+        return JsonResponse({'error': 'No autorizado'}, status=403)
     q = request.GET.get('q', '')
     stock_map = _stock_por_producto_sucursal(request.user)
     productos = Producto.objects.filter(
@@ -923,6 +956,14 @@ def api_registrar_pago_cuota(request):
         cuota = DetallePago.objects.select_related('pago', 'pago__venta', 'pago__venta__caja').get(pk=cuota_id)
     except DetallePago.DoesNotExist:
         return JsonResponse({'error': 'Cuota no encontrada'}, status=404)
+
+    if not request.user.is_superuser:
+        try:
+            empleado = request.user.empleado
+            if empleado is None or cuota.pago.venta.usuario_id != empleado.id:
+                return JsonResponse({'error': 'No autorizado para registrar este pago'}, status=403)
+        except Exception:
+            return JsonResponse({'error': 'No autorizado'}, status=403)
 
     if cuota.estado == 'PAGADO':
         return JsonResponse({'error': 'Esta cuota ya esta pagada'}, status=400)
@@ -1006,7 +1047,7 @@ from django.http import HttpResponse
 @login_required
 @permission_required('ventas.view_venta', raise_exception=True)
 def generar_factura_pdf_view(request, pk):
-    venta = get_object_or_404(Venta, pk=pk)
+    venta = _get_venta_scoped(request, pk)
     try:
         cliente = venta.cliente
         empresa = Empresa.objects.first()

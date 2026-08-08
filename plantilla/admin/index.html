@@ -7,6 +7,7 @@
         <h2 style="margin-top: 0;">Asistente Inteligente</h2>
         <p style="color: #666;">Consulta datos de inventario, punto de venta y genera reportes con IA.</p>
         <a href="{% url 'asistente' %}" class="button" style="background: #417690; padding: 8px 16px; border-radius: 4px; color: #fff; text-decoration: none;">Abrir Asistente</a>
+        <a href="{% url 'asistente_reportes' %}" class="button" style="background: #ba2121; padding: 8px 16px; border-radius: 4px; color: #fff; text-decoration: none;">Reportes</a>
     </div>
     {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
 </div>

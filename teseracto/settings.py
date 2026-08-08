@@ -1,13 +1,22 @@
 from pathlib import Path
 import os
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+except ImportError:
+    pass
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-vjkk^)&yre^xo+9mz2ko%9^re7w4y9t57-)gut-j2njv&d#$i@'
+SECRET_KEY = os.getenv(
+    'SECRET_KEY',
+    'django-insecure-vjkk^)&yre^xo+9mz2ko%9^re7w4y9t57-)gut-j2njv&d#$i@',
+)
 
-DEBUG = True
+DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
 
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 
@@ -72,11 +81,11 @@ LOGOUT_REDIRECT_URL = 'login'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': 'teseracto',
-        'USER': 'postgres',
-        'PASSWORD': 'SebasM23',
-        'HOST': 'localhost',
-        'PORT': '5432',
+        'NAME': os.getenv('DB_NAME', 'teseracto'),
+        'USER': os.getenv('DB_USER', 'postgres'),
+        'PASSWORD': os.getenv('DB_PASSWORD', 'SebasM23'),
+        'HOST': os.getenv('DB_HOST', 'localhost'),
+        'PORT': os.getenv('DB_PORT', '5432'),
     }
 }
 
@@ -101,12 +110,26 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'jhonnatanporras23@gmail.com'
-EMAIL_HOST_PASSWORD = 'extx dkbk egpc qqgk'
-DEFAULT_FROM_EMAIL = 'jhonnatanporras23@gmail.com'
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'jhonnatanporras23@gmail.com')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', 'extx dkbk egpc qqgk')
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
 
-SITE_NAME = 'Teseracto Engine'
-SITE_URL = 'http://localhost:8000'
+SITE_NAME = os.getenv('SITE_NAME', 'Teseracto Engine')
+SITE_URL = os.getenv('SITE_URL', 'http://localhost:8000')
+
+# ---------- Seguridad ----------
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = os.getenv('DJANGO_SESSION_COOKIE_SECURE', '0') == '1'
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SECURE = os.getenv('DJANGO_CSRF_COOKIE_SECURE', '0') == '1'
+CSRF_USE_SESSIONS = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+SECURE_SSL_REDIRECT = os.getenv('DJANGO_SECURE_SSL_REDIRECT', '0') == '1'
+SECURE_HSTS_SECONDS = int(os.getenv('DJANGO_HSTS_SECONDS', '0'))
+SESSION_EXPIRE_AT_BROWSER_CLOSE = os.getenv('DJANGO_SESSION_EXPIRE_BROWSER_CLOSE', '0') == '1'
 
 LANGUAGE_CODE = 'es'
 

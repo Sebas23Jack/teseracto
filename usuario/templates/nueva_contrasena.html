@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperación de contraseña</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #f0f4f8;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 40px;
+        }
+        .header {
+            text-align: center;
+            border-bottom: 4px solid #1a7fe8;
+            padding-bottom: 25px;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            color: #1a7fe8;
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        .header p {
+            color: #64748b;
+            margin: 5px 0 0;
+            font-size: 14px;
+        }
+        .content { color: #1e293b; line-height: 1.7; }
+        .content h2 { font-size: 20px; margin-bottom: 15px; color: #0f172a; }
+        .credentials {
+            background: #f0f7ff;
+            border-left: 4px solid #1a7fe8;
+            padding: 20px 25px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        .credentials p { margin: 8px 0; font-size: 15px; }
+        .credentials strong { color: #1a7fe8; font-weight: 600; }
+        .credentials .username {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            background: #e2e8f0;
+            padding: 2px 12px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .credentials .password {
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+            background: #e2e8f0;
+            padding: 2px 12px;
+            border-radius: 4px;
+            display: inline-block;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 1px;
+        }
+        .btn {
+            display: inline-block;
+            background: #1a7fe8;
+            color: white !important;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+        .btn:hover { background: #0e6ad1; }
+        .warning {
+            color: #dc2626;
+            font-size: 13px;
+            margin-top: 15px;
+            padding: 10px 15px;
+            background: #fef2f2;
+            border-radius: 6px;
+            border: 1px solid #fecaca;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 12px;
+            color: #94a3b8;
+        }
+        .footer a { color: #1a7fe8; text-decoration: none; }
+        @media (max-width: 480px) {
+            .container { padding: 20px; }
+            .credentials { padding: 15px; }
+            .btn { display: block; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>{{ site_name }}</h1>
+            <p>Sistema de Gestión Empresarial</p>
+        </div>
+
+        <div class="content">
+            <h2>¡Hola, {{ nombre }}!</h2>
+            <p>Recibimos una solicitud para recuperar el acceso a tu cuenta en <strong>{{ site_name }}</strong>.</p>
+
+            <div class="credentials">
+                <p><strong>Usuario:</strong> <span class="username">{{ username }}</span></p>
+                <p><strong>Nueva contraseña:</strong> <span class="password">{{ password }}</span></p>
+            </div>
+
+            <p>Ingresa al sistema con estas credenciales.</p>
+            <p style="font-size: 14px; color: #64748b;">Se recomienda cambiar tu contraseña en tu primer inicio de sesión.</p>
+
+            <div style="text-align: center;">
+                <a href="{{ site_url }}" class="btn">Iniciar Sesión</a>
+            </div>
+
+            <div class="warning">
+                <strong>Importante:</strong> Si no solicitaste esta recuperación, contacta al administrador del sistema.
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>{{ site_name }} &copy; {% now "Y" %} - Todos los derechos reservados</p>
+            <p>Este correo es generado automáticamente, por favor no responder.</p>
+            <p><a href="{{ site_url }}">{{ site_url }}</a></p>
+        </div>
+    </div>
+</body>
+</html>

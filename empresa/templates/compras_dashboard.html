@@ -129,9 +129,17 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{{ compras_meses_labels|json_script:"compras-meses-labels" }}
+{{ compras_meses_valores|json_script:"compras-meses-valores" }}
+{{ top_prov_labels|json_script:"top-prov-labels" }}
+{{ top_prov_valores|json_script:"top-prov-valores" }}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var azul = '#1a7fe8', verde = '#10b981', amarillo = '#f59e0b', rojo = '#ef4444', violeta = '#8b5cf6', naranja = '#f97316';
+    var comprasMesesLabels = JSON.parse(document.getElementById('compras-meses-labels').textContent);
+    var comprasMesesValores = JSON.parse(document.getElementById('compras-meses-valores').textContent);
+    var topProvLabels = JSON.parse(document.getElementById('top-prov-labels').textContent);
+    var topProvValores = JSON.parse(document.getElementById('top-prov-valores').textContent);
 
     // Compras por mes
     var ctx1 = document.getElementById('chartComprasMes');
@@ -139,10 +147,10 @@ document.addEventListener('DOMContentLoaded', function () {
         new Chart(ctx1, {
             type: 'bar',
             data: {
-                labels: {{ compras_meses_labels|safe }},
+                labels: comprasMesesLabels,
                 datasets: [{
                     label: 'Total ($)',
-                    data: {{ compras_meses_valores|safe }},
+                    data: comprasMesesValores,
                     backgroundColor: azul + '33',
                     borderColor: azul,
                     borderWidth: 2,
@@ -176,10 +184,10 @@ document.addEventListener('DOMContentLoaded', function () {
         new Chart(ctx3, {
             type: 'bar',
             data: {
-                labels: {{ top_prov_labels|safe }},
+                labels: topProvLabels,
                 datasets: [{
                     label: 'Total ($)',
-                    data: {{ top_prov_valores|safe }},
+                    data: topProvValores,
                     backgroundColor: [azul + '66', verde + '66', amarillo + '66', rojo + '66', violeta + '66'],
                     borderColor: [azul, verde, amarillo, rojo, violeta],
                     borderWidth: 1,

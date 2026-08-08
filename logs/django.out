@@ -1,0 +1,9 @@
+[asistente] Servidor Gradio iniciado en segundo plano (puerto 7860).
+Performing system checks...
+
+==================================================
+  ASISTENTE INTELIGENTE (Gradio)
+  URL: http://127.0.0.1:7860
+==================================================
+* Running on local URL:  http://127.0.0.1:7860
+* To create a public link, set `share=True` in `launch()`.

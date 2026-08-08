@@ -147,9 +147,17 @@
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{{ dias_labels|json_script:"dias-labels" }}
+{{ dias_valores|json_script:"dias-valores" }}
+{{ metodo_labels|json_script:"metodo-labels" }}
+{{ metodo_valores|json_script:"metodo-valores" }}
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     var azul = '#1a7fe8', verde = '#10b981', naranja = '#f97316', violeta = '#8b5cf6';
+    var diasLabels = JSON.parse(document.getElementById('dias-labels').textContent);
+    var diasValores = JSON.parse(document.getElementById('dias-valores').textContent);
+    var metodoLabels = JSON.parse(document.getElementById('metodo-labels').textContent);
+    var metodoValores = JSON.parse(document.getElementById('metodo-valores').textContent);
 
     // Ventas por dia del mes
     var ctx1 = document.getElementById('chartVentasDia');
@@ -157,10 +165,10 @@ document.addEventListener('DOMContentLoaded', function () {
         new Chart(ctx1, {
             type: 'line',
             data: {
-                labels: {{ dias_labels|safe }},
+                labels: diasLabels,
                 datasets: [{
                     label: 'Ventas ($)',
-                    data: {{ dias_valores|safe }},
+                    data: diasValores,
                     borderColor: azul,
                     backgroundColor: azul + '11',
                     borderWidth: 2,
@@ -180,9 +188,9 @@ document.addEventListener('DOMContentLoaded', function () {
         new Chart(ctx2, {
             type: 'doughnut',
             data: {
-                labels: {{ metodo_labels|safe }},
+                labels: metodoLabels,
                 datasets: [{
-                    data: {{ metodo_valores|safe }},
+                    data: metodoValores,
                     backgroundColor: [azul, verde, naranja, violeta],
                     borderWidth: 0,
                 }]

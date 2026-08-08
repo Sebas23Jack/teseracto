@@ -4,7 +4,7 @@ from django.contrib.auth import login, logout
 from django.contrib import messages
 from .forms import LoginForm, EmpleadoForm, ClienteForm, ProveedorForm, generar_password
 from django.db import DatabaseError
-from .utils import enviar_credenciales
+from .utils import enviar_credenciales, enviar_nueva_contrasena
 from django.http import JsonResponse
 
 def login_view(request):
@@ -64,9 +64,41 @@ def logout_view(request):
     logout(request)
     messages.info(request, 'Sesión cerrada correctamente.')
     return redirect('login')
-from .models import Empleado
+from .models import Empleado, Persona
+
+
+def recuperar_contrasena_view(request):
+    if request.method == 'POST':
+        from django.utils import timezone
+        valor = request.POST.get('email', '').strip()
+        persona = None
+        if valor:
+            persona = (
+                Persona.objects.filter(email__iexact=valor).first()
+                or Persona.objects.filter(username__iexact=valor).first()
+            )
+        if persona is not None:
+            nueva_password = generar_password()
+            persona.set_password(nueva_password)
+            persona.password_changed = timezone.now()
+            persona.save()
+            enviado, _mensaje = enviar_nueva_contrasena(
+                email=persona.email or valor,
+                nombre_completo=persona.get_full_name() or persona.username,
+                username=persona.username,
+                password=nueva_password,
+            )
+            if enviado:
+                messages.success(request, 'Se ha enviado una nueva contraseña a tu correo electrónico.')
+            else:
+                messages.error(request, 'No se pudo enviar el correo. Inténtalo de nuevo más tarde.')
+        else:
+            messages.info(request, 'Si el correo está registrado, recibirás una nueva contraseña.')
+        return redirect('login')
+    return render(request, 'recuperar_contrasena.html')
 
 @login_required
+@permission_required('usuario.view_empleado', raise_exception=True)
 def empleado_list(request):
     try:
         empleados = Empleado.objects.select_related('sucursal', 'localidad').all()
@@ -76,6 +108,7 @@ def empleado_list(request):
         return render(request, 'empleado_list.html', {'empleados': []})
 
 @login_required
+@permission_required('usuario.add_empleado', raise_exception=True)
 def empleado_create(request):
     if request.method == 'POST':
         form = EmpleadoForm(request.POST)
@@ -141,6 +174,7 @@ def empleado_create(request):
     })
 
 @login_required
+@permission_required('usuario.change_empleado', raise_exception=True)
 def empleado_edit(request, pk):
     empleado = get_object_or_404(Empleado, pk=pk)
     
@@ -459,6 +493,7 @@ def empleado_asignar_caja(request, pk):
 
 from empresa.models import Sucursal
 @login_required
+@permission_required('empresa.view_sucursal', raise_exception=True)
 def sucursales_por_empresa(request):
     empresa_id = request.GET.get('empresa_id')
     if empresa_id:
@@ -532,7 +567,7 @@ from .models import Cliente, Proveedor
 # ---------- Cliente CRUD ----------
 
 @login_required
-@login_required
+@permission_required('usuario.view_cliente', raise_exception=True)
 def cliente_list(request):
     try:
         clientes = Cliente.objects.select_related('localidad').all().order_by('first_name')
@@ -542,6 +577,7 @@ def cliente_list(request):
     return render(request, 'cliente_list.html', {'clientes': clientes})
 
 @login_required
+@permission_required('usuario.add_cliente', raise_exception=True)
 def cliente_create(request):
     if request.method == 'POST':
         form = ClienteForm(request.POST)
@@ -570,6 +606,7 @@ def cliente_create(request):
     return render(request, 'cliente_form.html', {'form': form, 'title': 'Crear Cliente', 'editing': False})
 
 @login_required
+@permission_required('usuario.change_cliente', raise_exception=True)
 def cliente_edit(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
     if request.method == 'POST':
@@ -594,6 +631,7 @@ def cliente_edit(request, pk):
     return render(request, 'cliente_form.html', {'form': form, 'title': 'Editar Cliente', 'editing': True})
 
 @login_required
+@permission_required('usuario.change_cliente', raise_exception=True)
 def cliente_toggle_estado(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
     cliente.estado = not cliente.estado
@@ -608,6 +646,7 @@ def cliente_toggle_estado(request, pk):
 # ---------- Proveedor CRUD ----------
 
 @login_required
+@permission_required('usuario.view_proveedor', raise_exception=True)
 def proveedor_list(request):
     try:
         proveedores = Proveedor.objects.select_related('localidad', 'empresa').all().order_by('first_name')
@@ -617,6 +656,7 @@ def proveedor_list(request):
     return render(request, 'proveedor_list.html', {'proveedores': proveedores})
 
 @login_required
+@permission_required('usuario.add_proveedor', raise_exception=True)
 def proveedor_create(request):
     empresa_id = None
     try:
@@ -656,6 +696,7 @@ def proveedor_create(request):
     return render(request, 'proveedor_form.html', {'form': form, 'title': 'Crear Proveedor', 'editing': False})
 
 @login_required
+@permission_required('usuario.change_proveedor', raise_exception=True)
 def proveedor_edit(request, pk):
     proveedor = get_object_or_404(Proveedor, pk=pk)
     if request.method == 'POST':
@@ -680,6 +721,7 @@ def proveedor_edit(request, pk):
     return render(request, 'proveedor_form.html', {'form': form, 'title': 'Editar Proveedor', 'editing': True})
 
 @login_required
+@permission_required('usuario.change_proveedor', raise_exception=True)
 def proveedor_toggle_estado(request, pk):
     proveedor = get_object_or_404(Proveedor, pk=pk)
     proveedor.estado = not proveedor.estado

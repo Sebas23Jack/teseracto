@@ -1,0 +1,370 @@
+{% extends "plantilla.html" %}
+{% load static %}
+
+{% block title %}Reportes del Asistente{% endblock %}
+
+{% block extra_css %}
+<style>
+.reportes-header {
+    background: linear-gradient(135deg, #1a7fe8 0%, #0e5bb8 100%);
+    border-radius: 14px;
+    padding: 24px 28px;
+    color: #fff;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: 0 6px 18px rgba(26, 127, 232, .25);
+}
+.reportes-header h4 { margin: 0; font-weight: 700; }
+.reportes-header p { margin: 4px 0 0; opacity: .85; font-size: 13px; }
+.stat-card {
+    background: #fff;
+    border: 1px solid #e8edf4;
+    border-radius: 14px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+    height: 100%;
+}
+.stat-icon {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+.stat-icon.red { background: #fee2e2; color: #dc2626; }
+.stat-icon.blue { background: #dbeafe; color: #2563eb; }
+.stat-icon.green { background: #d1fae5; color: #059669; }
+.stat-card .stat-value { font-size: 20px; font-weight: 700; line-height: 1.1; }
+.stat-card .stat-label { font-size: 12px; color: #6b7c93; }
+
+.toolbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 10px;
+    margin-bottom: 16px;
+}
+.search-box {
+    position: relative; min-width: 260px; flex: 1; max-width: 380px;
+}
+.search-box i {
+    position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    color: #94a3b8; font-size: 14px;
+}
+.search-box input {
+    width: 100%; padding: 9px 14px 9px 34px;
+    border: 1px solid #e2e8f0; border-radius: 10px;
+    font-size: 13px; outline: none; background: #fff;
+    transition: border-color .2s, box-shadow .2s;
+}
+.search-box input:focus { border-color: #1a7fe8; box-shadow: 0 0 0 3px rgba(26,127,232,.12); }
+
+.report-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+}
+.report-card {
+    background: #fff;
+    border: 1px solid #e8edf4;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+    display: flex; flex-direction: column;
+}
+.report-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(15, 23, 42, .1);
+    border-color: #c3d8f5;
+}
+.report-thumb {
+    height: 150px;
+    background: linear-gradient(135deg, #fef3f2 0%, #fde8e8 100%);
+    display: flex; align-items: center; justify-content: center;
+    border-bottom: 1px solid #fde3e3;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+.report-thumb i { font-size: 56px; color: #dc2626; filter: drop-shadow(0 4px 8px rgba(220,38,38,.25)); }
+.report-thumb .hover-play {
+    position: absolute; inset: 0;
+    background: rgba(15, 23, 42, .35);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity .2s;
+    color: #fff; font-size: 15px; font-weight: 600; gap: 8px;
+}
+.report-thumb:hover .hover-play { opacity: 1; }
+.report-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; }
+.report-name {
+    font-size: 13px; font-weight: 600; color: #1e293b;
+    word-break: break-all; line-height: 1.4;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.report-meta {
+    display: flex; align-items: center; gap: 12px;
+    margin-top: 8px; font-size: 12px; color: #64748b;
+}
+.report-meta .sep { width: 3px; height: 3px; border-radius: 50%; background: #cbd5e1; }
+.report-actions {
+    display: flex; gap: 8px; margin-top: 14px;
+    border-top: 1px solid #f1f5f9; padding-top: 12px;
+}
+.btn-ver {
+    flex: 1;
+    background: #1a7fe8; color: #fff;
+    border: none; border-radius: 9px; padding: 8px 10px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background .2s;
+}
+.btn-ver:hover { background: #0e5bb8; color: #fff; }
+.btn-descargar {
+    background: #fff; color: #0f9d58;
+    border: 1px solid #d1e9dc; border-radius: 9px; padding: 8px 12px;
+    font-size: 13px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background .2s, border-color .2s;
+    text-decoration: none;
+}
+.btn-descargar:hover { background: #ecfaf1; border-color: #a8dcc0; color: #0b7a43; }
+.btn-eliminar {
+    background: #fff; color: #dc2626;
+    border: 1px solid #fecaca; border-radius: 9px; padding: 8px 12px;
+    font-size: 13px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    transition: background .2s, border-color .2s;
+}
+.btn-eliminar:hover { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+
+.empty-state { padding: 70px 20px; text-align: center; color: #94a3b8; }
+.empty-state i { font-size: 56px; }
+
+.modal-overlay {
+    position: fixed; inset: 0; z-index: 2000;
+    background: rgba(15, 23, 42, .55);
+    display: none; align-items: center; justify-content: center;
+    padding: 20px;
+}
+.modal-overlay.open { display: flex; }
+.modal-box {
+    background: #fff; border-radius: 14px;
+    width: 100%; max-width: 1100px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+    overflow: hidden;
+    max-height: 92vh;
+    display: flex; flex-direction: column;
+}
+.modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px; background: #f8fafc;
+    border-bottom: 1px solid #e8edf4;
+}
+.modal-head h6 {
+    margin: 0; font-weight: 600; font-size: 14px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 12px;
+}
+.modal-close {
+    border: none; background: #e2e8f0; color: #475569;
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; display: flex; align-items: center; justify-content: center;
+    transition: background .2s;
+}
+.modal-close:hover { background: #cbd5e1; }
+.modal-body-pdf { flex: 1; min-height: 0; background: #ffffff; border-top: 1px solid #e8edf4; }
+.pdf-preview-frame { width: 100%; height: 78vh; border: none; display: block; }
+
+@media (max-width: 768px) {
+    .reportes-header { flex-direction: column; align-items: flex-start; }
+    .report-grid { grid-template-columns: 1fr; }
+    .search-box { max-width: 100%; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <div class="container-fluid" style="padding: 0;">
+
+        <div class="reportes-header">
+            <div>
+                <h4><i class="fas fa-file-pdf me-2"></i>Reportes generados por el chat</h4>
+                <p>Documentos PDF creados por el asistente inteligente. Haz clic en <strong>Ver</strong> para previsualizarlos o <strong>Descargar</strong> para guardarlos.</p>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-12">
+                <div class="stat-card">
+                    <div class="stat-icon red"><i class="fas fa-file-pdf"></i></div>
+                    <div>
+                        <div class="stat-value">{{ reportes|length }}</div>
+                        <div class="stat-label">Reportes generados</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if reportes %}
+        <div class="toolbar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="buscarReporte" placeholder="Buscar por nombre del reporte...">
+            </div>
+            <span style="font-size: 12px; color: #64748b;"><strong>{{ reportes|length }}</strong> documento{{ reportes|length|pluralize }}</span>
+        </div>
+
+        <div class="report-grid" id="reportGrid">
+            {% for r in reportes %}
+            <div class="report-card" data-nombre="{{ r.nombre|lower }}">
+                <div class="report-thumb" data-nombre="{{ r.nombre }}" data-url="{% url 'asistente_descargar_reporte' r.nombre %}?inline=1" title="Vista previa">
+                    <i class="fas fa-file-pdf"></i>
+                    <div class="hover-play"><i class="fas fa-eye"></i> Vista previa</div>
+                </div>
+                <div class="report-body">
+                    <div class="report-name">{{ r.nombre }}</div>
+                    <div class="report-meta">
+                        <span><i class="fas fa-calendar-alt me-1"></i>{{ r.fecha|date:"d/m/Y" }}</span>
+                        <span class="sep"></span>
+                        <span><i class="fas fa-clock me-1"></i>{{ r.fecha|date:"H:i" }}</span>
+                        <span class="sep"></span>
+                        <span><i class="fas fa-database me-1"></i>{{ r.tamano_kb }} KB</span>
+                    </div>
+                    <div class="report-actions">
+                        <button class="btn-ver" data-nombre="{{ r.nombre }}" data-url="{% url 'asistente_descargar_reporte' r.nombre %}?inline=1">
+                            <i class="fas fa-eye"></i> Ver
+                        </button>
+                        <a class="btn-descargar" href="{% url 'asistente_descargar_reporte' r.nombre %}" title="Descargar PDF">
+                            <i class="fas fa-download"></i>
+                        </a>
+                        <button class="btn-eliminar" data-nombre="{{ r.nombre }}" data-url="{% url 'asistente_eliminar_reporte' r.nombre %}" title="Eliminar reporte">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div id="sinResultados" style="display:none;" class="empty-state">
+            <i class="fas fa-search mb-3"></i>
+            <h5 class="fw-bold">Sin coincidencias</h5>
+            <p style="color:#94a3b8; font-size:14px;">Ningún reporte coincide con la búsqueda.</p>
+        </div>
+        {% else %}
+        <div class="report-card">
+            <div class="empty-state">
+                <i class="fas fa-inbox mb-3"></i>
+                <h5 class="fw-bold">Aún no hay reportes generados</h5>
+                <p style="color:#94a3b8; font-size:14px;">Pide un reporte en el asistente, por ejemplo:<br>
+                    <em>"Genera un reporte de ventas del mes"</em> o <em>"Haz un reporte de productos con poco stock"</em>.
+                </p>
+                <a href="{% url 'asistente' %}" class="btn btn-primary mt-2"><i class="fas fa-comments me-1"></i> Ir al chat</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="modal-overlay" id="modalPdf">
+    <div class="modal-box">
+        <div class="modal-head">
+            <h6 id="modalPdfTitulo"><i class="fas fa-file-pdf text-danger me-2"></i>Reporte</h6>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <a id="modalPdfDescargar" href="#" class="btn btn-sm btn-success" style="color:#fff; text-decoration:none; border-radius:8px; padding:6px 12px; font-size:13px;">
+                    <i class="fas fa-download me-1"></i> Descargar
+                </a>
+                <button type="button" class="modal-close" id="modalPdfCerrar" title="Cerrar"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+        <div class="modal-body-pdf">
+            <iframe class="pdf-preview-frame" id="modalPdfFrame" src=""></iframe>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function () {
+    var modal = document.getElementById('modalPdf');
+    var frame = document.getElementById('modalPdfFrame');
+
+    function abrirModal(url, nombre, descarga) {
+        document.getElementById('modalPdfTitulo').innerHTML = '<i class="fas fa-file-pdf text-danger me-2"></i>' + nombre;
+        document.getElementById('modalPdfDescargar').href = descarga;
+        frame.src = url;
+        modal.classList.add('open');
+    }
+
+    function cerrarModal() {
+        modal.classList.remove('open');
+        frame.src = '';
+    }
+
+    document.getElementById('modalPdfCerrar').addEventListener('click', cerrarModal);
+    modal.addEventListener('click', function (e) {
+        if (e.target === modal) cerrarModal();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') cerrarModal();
+    });
+
+    $(document).on('click', '.btn-ver, .report-thumb', function (e) {
+        e.preventDefault();
+        var $el = $(this);
+        var url = $el.data('url');
+        var nombre = $el.data('nombre');
+        var descarga = url.replace('?inline=1', '');
+        abrirModal(url, nombre, descarga);
+    });
+
+    $(document).on('click', '.btn-eliminar', function () {
+        var $el = $(this);
+        var url = $el.data('url');
+        var nombre = $el.data('nombre');
+        Swal.fire({
+            title: '¿Eliminar reporte?',
+            html: 'Se eliminará permanentemente el archivo:<br><strong>' + nombre + '</strong>',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        }).then(function (result) {
+            if (result.isConfirmed) {
+                var form = document.createElement('form');
+                form.method = 'POST';
+                form.action = url;
+                var csrf = document.createElement('input');
+                csrf.type = 'hidden';
+                csrf.name = 'csrfmiddlewaretoken';
+                csrf.value = '{{ csrf_token }}';
+                form.appendChild(csrf);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    });
+
+    var $cards = $('#reportGrid .report-card');
+    $('#buscarReporte').on('keyup', function () {
+        var termino = $(this).val().toLowerCase().trim();
+        var visibles = 0;
+        $cards.each(function () {
+            var coincide = !termino || $(this).data('nombre').indexOf(termino) !== -1;
+            $(this).toggle(coincide);
+            if (coincide) visibles++;
+        });
+        $('#sinResultados').toggle(visibles === 0);
+    });
+});
+</script>
+{% endblock %}

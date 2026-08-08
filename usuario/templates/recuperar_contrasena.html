@@ -1,0 +1,287 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Recuperar Contraseña | Sistema de Inventario</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f0f4f8;
+      font-family: 'Inter', sans-serif;
+      color: #0d1b2a;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 48px 44px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 2px 6px rgba(0,0,0,.06), 0 8px 32px rgba(0,0,0,.07);
+      transition: all 0.3s ease;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 32px 24px;
+        margin: 16px;
+        max-width: calc(100% - 32px);
+      }
+    }
+
+    .logo {
+      width: 44px; height: 44px;
+      background: #1a7fe8;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 24px;
+    }
+    .logo svg { width: 22px; height: 22px; fill: none; stroke: #fff; stroke-width: 1.8; }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 600;
+      text-align: center;
+      color: #0d1b2a;
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: #6b7c93;
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-error {
+      background: #fef2f2;
+      border-left: 3px solid #dc2626;
+      color: #991b1b;
+    }
+    .alert-success {
+      background: #f0fdf4;
+      border-left: 3px solid #22c55e;
+      color: #166534;
+    }
+    .alert-info {
+      background: #eff6ff;
+      border-left: 3px solid #3b82f6;
+      color: #1e3a8a;
+    }
+
+    .field { margin-bottom: 18px; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap { position: relative; }
+
+    input[type="email"],
+    input[type="text"] {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      color: #0d1b2a;
+      background: #f8fafc;
+      border: 1.5px solid #dde3ec;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color .18s, background .18s, box-shadow .18s;
+    }
+    input::placeholder { color: #b0bbc9; }
+    input:focus {
+      border-color: #1a7fe8;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(26,127,232,.12);
+    }
+    input.error { border-color: #dc2626; }
+
+    .error-message {
+      color: #dc2626;
+      font-size: 11px;
+      margin-top: 4px;
+      display: block;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      height: 44px;
+      background: #1a7fe8;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .18s, transform .1s;
+    }
+    .btn:hover { background: #1568c5; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.6s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .register {
+      text-align: center;
+      font-size: 13px;
+      color: #6b7c93;
+      margin-top: 24px;
+    }
+    .register a {
+      color: #1a7fe8;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .register a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="logo">
+    <svg viewBox="0 0 24 24">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  </div>
+
+  <h1>Recuperar contraseña</h1>
+  <p class="subtitle">Te enviaremos una nueva contraseña a tu correo</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}error{% elif message.tags == 'success' %}success{% else %}info{% endif %}">
+        {{ message }}
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <form method="post" id="recoverForm" novalidate>
+    {% csrf_token %}
+
+    <div class="field">
+      <label for="id_email">Correo electrónico o usuario</label>
+      <div class="input-wrap">
+        <input type="text"
+               id="id_email"
+               name="email"
+               placeholder="usuario@email.com"
+               autocomplete="email">
+      </div>
+      <span class="error-message" id="emailError"></span>
+    </div>
+
+    <button type="submit" class="btn" id="submitBtn">
+      <span id="btnText">Enviar nueva contraseña</span>
+      <span id="btnSpinner" style="display: none;">
+        <span class="spinner"></span> Enviando...
+      </span>
+    </button>
+  </form>
+
+  <p class="register">¿Recordaste tu contraseña? <a href="{% url 'login' %}">Inicia sesión</a></p>
+
+</div>
+
+<script>
+  const emailInput = document.getElementById('id_email');
+  const emailError = document.getElementById('emailError');
+
+  function validateEmail(value) {
+    if (!value || value.trim() === '') {
+      return 'Ingresa tu correo electrónico o usuario';
+    }
+    return '';
+  }
+
+  function showError(input, message) {
+    if (message) {
+      emailError.textContent = message;
+      input.classList.add('error');
+    } else {
+      emailError.textContent = '';
+      input.classList.remove('error');
+    }
+  }
+
+  if (emailInput) {
+    emailInput.addEventListener('input', function() {
+      showError(this, validateEmail(this.value));
+    });
+    emailInput.addEventListener('blur', function() {
+      showError(this, validateEmail(this.value));
+    });
+  }
+
+  const form = document.getElementById('recoverForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnText = document.getElementById('btnText');
+  const btnSpinner = document.getElementById('btnSpinner');
+
+  if (form) {
+    form.addEventListener('submit', function(event) {
+      const error = validateEmail(emailInput.value);
+      showError(emailInput, error);
+      if (error) {
+        event.preventDefault();
+        emailInput.focus();
+        return;
+      }
+      if (submitBtn && btnText && btnSpinner) {
+        btnText.style.display = 'none';
+        btnSpinner.style.display = 'inline-flex';
+        submitBtn.disabled = true;
+      }
+    });
+  }
+
+  emailInput?.focus();
+</script>
+
+</body>
+</html>

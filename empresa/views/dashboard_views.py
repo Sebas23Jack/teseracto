@@ -5,7 +5,7 @@ from django.db.models.functions import TruncMonth, Coalesce
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.utils import timezone
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
 
 from empresa.models import Empresa, Sucursal
@@ -163,6 +163,8 @@ def get_dashboard_data(empresa_id):
     }
 
 
+@login_required
+@permission_required('empresa.view_empresa', raise_exception=True)
 def dashboard_view(request):
     """Renderiza la página completa del dashboard (primera carga)."""
     empresas = Empresa.objects.filter(estado=True).order_by('nombre')
@@ -181,6 +183,8 @@ def dashboard_view(request):
     return render(request, 'dashboard_admin.html', context)
 
 
+@login_required
+@permission_required('empresa.view_empresa', raise_exception=True)
 def dashboard_data_api(request):
     """Endpoint AJAX: devuelve JSON con los datos para la empresa solicitada.
     Usado por el combo box de la esquina superior derecha al cambiar de empresa.

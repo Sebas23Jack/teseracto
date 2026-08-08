@@ -46,20 +46,41 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
     def process_response(self, request, response):
         response['X-Content-Type-Options'] = 'nosniff'
         response['X-Frame-Options'] = 'SAMEORIGIN'
-        response['X-XSS-Protection'] = '1; mode=block'
         response['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+        response['Cross-Origin-Opener-Policy'] = 'same-origin'
+        response['Cross-Origin-Resource-Policy'] = 'same-origin'
+        response['Content-Security-Policy'] = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://code.jquery.com https://cdn.datatables.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
+            "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
+            "img-src 'self' data: blob: https:; "
+            "connect-src 'self' http://127.0.0.1:7860 ws://127.0.0.1:7860 https:; "
+            "frame-src 'self' http://127.0.0.1:7860; "
+            "frame-ancestors 'self'; "
+            "object-src 'none'; "
+            "base-uri 'self'; "
+            "form-action 'self'"
+        )
         if request.path.startswith('/asistente'):
             response['Permissions-Policy'] = 'camera=(self "http://127.0.0.1:7860"), microphone=(self "http://127.0.0.1:7860"), geolocation=()'
         else:
             response['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+
+        if request.user.is_authenticated:
+            path = request.path
+            if not (path.startswith('/static') or path.startswith('/media')):
+                response['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
         return response
 
 
 class InputSanitizationMiddleware(MiddlewareMixin):
     SQL_PATTERNS = [
-        re.compile(r"\b(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|EXEC|EXECUTE|UNION|TRUNCATE|REPLACE|GRANT|REVOKE)\b", re.IGNORECASE),
-        re.compile(r"(--|/\*|\*/)", re.IGNORECASE),
-        re.compile(r"\b(OR|AND)\b\s+\w+\s*=\s*\w+", re.IGNORECASE),
+        re.compile(r"\b(?:insert\s+into|update\s+\w+\s+set|delete\s+from|drop\s+table|drop\s+database|alter\s+table|truncate\s+table|create\s+table|grant\s+all|revoke\s+all)\b", re.IGNORECASE),
+        re.compile(r"\bunion\s+(?:all\s+)?select\b", re.IGNORECASE),
+        re.compile(r"select\b.{0,80}\bfrom\b", re.IGNORECASE | re.DOTALL),
+        re.compile(r"/\*![0-9]{5}", re.IGNORECASE),
+        re.compile(r"\b(pg_sleep|waitfor\s+delay|benchmark|xp_cmdshell|information_schema)\b", re.IGNORECASE),
     ]
 
     def process_request(self, request):
@@ -75,9 +96,8 @@ class InputSanitizationMiddleware(MiddlewareMixin):
             if isinstance(value, str) and value:
                 for pattern in self.SQL_PATTERNS:
                     if pattern.search(value):
-                        if request.path.startswith('/api/'):
-                            return JsonResponse({'error': 'Entrada no valida'}, status=400)
-                        from django.contrib import messages
-                        messages.warning(request, 'Se detectó contenido no permitido en el campo "{}". No se permiten palabras reservadas de SQL.'.format(key))
-                        return redirect(request.path)
+                        return JsonResponse(
+                            {'error': 'Entrada no válida: contenido SQL no permitido.'},
+                            status=400,
+                        )
         return None

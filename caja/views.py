@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from .models import Caja, CajaMovimiento
 from .forms import (
@@ -8,6 +9,20 @@ from .forms import (
     ArqueoForm, CierreForm
 )
 from auditoria.models import Auditoria
+
+
+def _get_caja_scoped(request, pk):
+    """Obtiene una caja verificando que el usuario (no superusuario) sea su cajero."""
+    caja = get_object_or_404(Caja, pk=pk)
+    if request.user.is_superuser:
+        return caja
+    try:
+        empleado = request.user.empleado
+        if empleado is not None and caja.empleado_id == empleado.id:
+            return caja
+    except Exception:
+        pass
+    raise PermissionDenied('No tienes acceso a esta caja.')
 
 @login_required
 @permission_required('caja.view_caja', raise_exception=True)
@@ -52,7 +67,7 @@ def caja_create(request):
 @login_required
 @permission_required('caja.change_caja', raise_exception=True)
 def caja_edit(request, pk):
-    caja = get_object_or_404(Caja, pk=pk)
+    caja = _get_caja_scoped(request, pk)
     datos_anteriores = {
         'nombre': caja.nombre,
         'efectivo': float(caja.efectivo),
@@ -102,7 +117,7 @@ def caja_edit(request, pk):
 @login_required
 @permission_required('caja.change_caja', raise_exception=True)
 def caja_desactivar(request, pk):
-    caja = get_object_or_404(Caja, pk=pk)
+    caja = _get_caja_scoped(request, pk)
     if caja.estado_caja:
         messages.error(request, ' No se puede desactivar una caja abierta. Ciérrela primero.')
         return redirect('caja_list')
@@ -129,7 +144,7 @@ from usuario.models import Persona
 @login_required
 @permission_required('caja.view_cajamovimiento', raise_exception=True)
 def caja_historial(request, pk):
-    caja = get_object_or_404(Caja, pk=pk)
+    caja = _get_caja_scoped(request, pk)
     movimientos = caja.movimientos.all().order_by('-fecha_crea')
     
     user_ids = set(movimientos.values_list('usuario_crea', flat=True))
@@ -147,7 +162,7 @@ def caja_historial(request, pk):
 @login_required
 @permission_required('caja.change_caja', raise_exception=True)
 def caja_abrir(request, pk):
-    caja = get_object_or_404(Caja, pk=pk)
+    caja = _get_caja_scoped(request, pk)
     if caja.estado_caja:
         messages.warning(request, ' La caja ya está abierta.')
         return redirect('caja_list')
@@ -191,7 +206,7 @@ def caja_abrir(request, pk):
 @login_required
 @permission_required('caja.change_caja', raise_exception=True)
 def caja_arqueo(request, pk):
-    caja = get_object_or_404(Caja, pk=pk)
+    caja = _get_caja_scoped(request, pk)
     if not caja.estado_caja:
         messages.error(request, ' La caja debe estar abierta para realizar un arqueo.')
         return redirect('caja_list')
@@ -232,7 +247,7 @@ def caja_arqueo(request, pk):
 @login_required
 @permission_required('caja.change_caja', raise_exception=True)
 def caja_cerrar(request, pk):
-    caja = get_object_or_404(Caja, pk=pk)
+    caja = _get_caja_scoped(request, pk)
     if not caja.estado_caja:
         messages.error(request, ' La caja ya está cerrada.')
         return redirect('caja_list')
@@ -315,7 +330,7 @@ def caja_cerrar(request, pk):
 @login_required
 @permission_required('caja.add_cajamovimiento', raise_exception=True)
 def caja_movimiento(request, pk):
-    caja = get_object_or_404(Caja, pk=pk)
+    caja = _get_caja_scoped(request, pk)
     if not caja.estado_caja:
         messages.error(request, ' No se pueden realizar movimientos en una caja cerrada.')
         return redirect('caja_list')

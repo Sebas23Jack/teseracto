@@ -4,7 +4,7 @@ import os
 import socket
 import threading
 
-from asistente.engine import build_demo, env_int, WHATSAPP_STYLE
+from asistente.engine import build_demo, env_int, APP_STYLE
 
 
 def _port_is_open(host: str, port: int) -> bool:
@@ -34,7 +34,8 @@ def _launch_gradio() -> None:
         show_error=True,
         inbrowser=False,
         prevent_thread_lock=True,
-        css=WHATSAPP_STYLE,
+        theme=demo.theme,
+        css=demo.css,
     )
 
 
