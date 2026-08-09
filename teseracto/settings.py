@@ -1,3 +1,4 @@
+
 from pathlib import Path
 import os
 
@@ -15,6 +16,11 @@ SECRET_KEY = os.getenv(
 )
 
 DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
+
+CSRF_TRUSTED_ORIGINS = [
+    'https://suencarguito.de',
+    'https://www.suencarguito.de',
+]
 
 ALLOWED_HOSTS = [h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
 
