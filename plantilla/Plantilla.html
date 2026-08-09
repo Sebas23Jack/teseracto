@@ -83,7 +83,7 @@
     {% for item in menus %}
       {% if item.children %}
         <div class="nav-section{% if item.has_active %} has-active{% endif %}">
-          <div class="nav-section-title"><span>{{ item.menu.nombre }}</span></div>
+          <div class="nav-section-title"><i class="{{ item.menu.icono|default:'fas fa-circle' }}"></i><span>{{ item.menu.nombre }}</span></div>
           <div class="submenu-items">
             {% for child in item.children %}
               <a href="{{ child.url }}" class="submenu-item{% if child.is_active %} active{% endif %}">
@@ -380,7 +380,18 @@ $(document).ready(function() {
     });
 });
 </script>
+<script>
+  document.addEventListener("keydown", function(e){
+    if(e.ctrlKey && e.key === "u"){
+        e.preventDefault();
+    }
+});
+document.addEventListener("contextmenu", e => e.preventDefault());
 
+document.addEventListener("keydown", e => {
+    if (e.key === "F12") e.preventDefault();
+});
+</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>
