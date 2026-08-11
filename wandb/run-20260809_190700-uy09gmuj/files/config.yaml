@@ -1,0 +1,40 @@
+_wandb:
+    value:
+        cli_version: 0.28.0
+        e:
+            f3eol58rusjtky39bnvsgjrr66b9znte:
+                cpu_count: 10
+                cpu_count_logical: 12
+                disk:
+                    /:
+                        total: "1023068336128"
+                        used: "608293859328"
+                email: jhonnatanporras23@gmail.com
+                executable: C:\Users\Usuario\Desktop\Tesis_Sistema\venv\Scripts\python.exe
+                git:
+                    commit: f6113ba9096991ce61dea22dc8606c15c2829960
+                    remote: https://github.com/Sebas23Jack/teseracto.git
+                host: DESKTOP-TQ6JBU5
+                memory:
+                    total: "16849256448"
+                os: Windows-11-10.0.26200-SP0
+                program: <python with no main file>
+                python: CPython 3.14.3
+                root: C:\Users\Usuario\Desktop\Tesis_Sistema\teseracto
+                startedAt: "2026-08-10T00:07:00.668997Z"
+                writerId: f3eol58rusjtky39bnvsgjrr66b9znte
+        m: []
+        python_version: 3.14.3
+        t:
+            "3":
+                - 2
+                - 13
+                - 16
+            "4": 3.14.3
+            "5": 0.28.0
+            "8":
+                - 3
+            "12": 0.28.0
+            "13": windows-amd64
+modelo:
+    value: gpt-4.1-mini

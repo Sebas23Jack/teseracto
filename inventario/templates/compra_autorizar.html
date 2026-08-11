@@ -95,8 +95,23 @@
     <p><strong>Productos:</strong> {{ compra.detalles.count }}</p>
   </div>
 
+  <div class="form-group" style="margin-bottom: 1.2rem;">
+    <label for="id_numero_autorizacion" style="font-weight: 600; font-size: 0.92rem; color: #0f172a;">
+      Número de autorización <small style="color:#94a3b8; font-weight:400;">(opcional)</small>
+    </label>
+    {{ form.numero_autorizacion }}
+    {% if form.numero_autorizacion.errors %}
+      <small style="color:#dc2626; display:block; margin-top:6px;">
+        <i class="fas fa-exclamation-circle"></i> {{ form.numero_autorizacion.errors|join:", " }}
+      </small>
+    {% endif %}
+    <small style="color:#64748b; display:block; margin-top:6px;">
+      <i class="fas fa-info-circle"></i> Puedes dejarlo vacío o poner el número de factura del proveedor (ej. 001-001-000000123) o su clave de acceso SRI.
+    </small>
+  </div>
+
   <p style="font-size:0.9rem; color:#64748b;">
-    <i class="fas fa-info-circle"></i> Al autorizar, la compra pasará a estado <strong>AUTORIZADA</strong> y podrá ser pagada y recibida.
+    <i class="fas fa-info-circle"></i> Al autorizar, la compra pasará a estado <strong>AUTORIZADA</strong> y podrá ser recibida y luego pagada.
   </p>
 
   <form method="post" class="btn-group">

@@ -939,11 +939,19 @@ def obtener_presupuesto_inventario(empresa_id):
 def compra_list(request):
     try:
         from teseracto.scope import get_empresa_id, scope_proveedor_empresa
+        from django.db.models import Case, IntegerField, Value, When
         qs = Compra.objects.filter(estado=True)
         eid = get_empresa_id(request.user)
         if eid is not None:
             qs = qs.filter(scope_proveedor_empresa(request.user))
-        compras = qs.order_by('-fecha_crea').all()
+        compras = qs.order_by(
+            Case(
+                When(estado_compra='PENDIENTE', then=Value(0)),
+                default=Value(1),
+                output_field=IntegerField(),
+            ),
+            '-fecha_crea',
+        ).all()
         for compra in compras:
             proveedor = Proveedor.objects.filter(id=compra.proveedor_id).first()
             compra.proveedor_nombre = proveedor.get_full_name() if proveedor else 'Desconocido'
@@ -980,7 +988,6 @@ def compra_create(request):
             tipo = form.cleaned_data['tipo']
             fecha_documento = form.cleaned_data['fecha_documento']
             proforma = form.cleaned_data.get('proforma')
-            numero_autorizacion = form.cleaned_data.get('numero_autorizacion', '')
 
             productos_data = request.POST.get('productos_data', '[]')
             try:
@@ -1020,7 +1027,6 @@ def compra_create(request):
                     fecha_contable=fecha_documento,
                     fecha_documento=fecha_documento,
                     proforma=proforma,
-                    numero_autorizacion=numero_autorizacion,
                     estado=True,
                 )
                 compra.codigo_compra = generar_codigo_compra()
@@ -1141,13 +1147,18 @@ def compra_detail(request, pk):
     compra = get_object_or_404(
         Compra.objects.filter(scope_proveedor_empresa(request.user)), pk=pk, estado=True
     )
-    return render(request, 'compra_detail.html', {'compra': compra})
+    es_admin = request.user.is_superuser or request.user.groups.filter(name='Admin').exists()
+    return render(request, 'compra_detail.html', {'compra': compra, 'es_admin': es_admin})
 
 @login_required
 @permission_required('inventario.change_compra', raise_exception=True)
 @login_required
 @permission_required('inventario.delete_compra', raise_exception=True)
 def autorizar_compra(request, pk):
+    es_admin = request.user.is_superuser or request.user.groups.filter(name='Admin').exists()
+    if not es_admin:
+        raise PermissionDenied('Solo el administrador puede autorizar compras.')
+
     compra = get_object_or_404(
         Compra.objects.filter(scope_proveedor_empresa(request.user)), pk=pk, estado=True
     )
@@ -1158,18 +1169,20 @@ def autorizar_compra(request, pk):
     if request.method == 'POST':
         form = AutorizarCompraForm(request.POST)
         if form.is_valid():
+            numero_autorizacion = (form.cleaned_data.get('numero_autorizacion') or '').strip() or None
             compra.estado_compra = 'AUTORIZADA'
+            compra.numero_autorizacion = numero_autorizacion
             compra.save()
             Auditoria.objects.create(
                 tabla_afectada='compra',
                 operacion='UPDATE',
                 registro_id=compra.id,
-                datos_anteriores={'estado_compra': 'PENDIENTE'},
-                datos_nuevos={'estado_compra': 'AUTORIZADA'},
+                datos_anteriores={'estado_compra': 'PENDIENTE', 'numero_autorizacion': compra.numero_autorizacion or None},
+                datos_nuevos={'estado_compra': 'AUTORIZADA', 'numero_autorizacion': numero_autorizacion},
                 usuario_crea=request.user.id,
-                descripcion=f'Compra {compra.codigo_compra} autorizada por {request.user.username}'
+                descripcion=f'Compra {compra.codigo_compra} autorizada por {request.user.username} (N° {numero_autorizacion})'
             )
-            messages.success(request, f'Compra {compra.codigo_compra} autorizada.')
+            messages.success(request, f'Compra {compra.codigo_compra} autorizada' + (f' con N° {numero_autorizacion}.' if numero_autorizacion else '.'))
             return redirect('compra_detail', pk=pk)
     else:
         form = AutorizarCompraForm()
@@ -1215,8 +1228,8 @@ def pagar_compra(request, pk):
     compra = get_object_or_404(
         Compra.objects.filter(scope_proveedor_empresa(request.user)), pk=pk, estado=True
     )
-    if compra.estado_compra not in ('AUTORIZADA', 'RECIBIDA'):
-        messages.error(request, 'Solo se pueden pagar compras autorizadas o recibidas.')
+    if compra.estado_compra != 'RECIBIDA':
+        messages.error(request, 'Solo se pueden pagar compras recibidas.')
         return redirect('compra_detail', pk=pk)
 
     try:
@@ -1314,8 +1327,8 @@ def recibir_compra(request, pk):
         Compra.objects.filter(scope_proveedor_empresa(request.user)), pk=pk, estado=True
     )
 
-    if compra.estado_compra not in ['PENDIENTE', 'AUTORIZADA', 'PAGADA']:
-        messages.error(request, 'La compra debe estar pendiente, autorizada o pagada para recibirse.')
+    if compra.estado_compra not in ['AUTORIZADA', 'PAGADA']:
+        messages.error(request, 'La compra debe estar autorizada para recibirse.')
         return redirect('compra_detail', pk=pk)
 
     empresa_id = None

@@ -1,0 +1,213 @@
+{% extends 'Plantilla.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .aud-header {
+        background: linear-gradient(135deg, #1a7fe8 0%, #0e5bb8 100%);
+        border-radius: 18px;
+        padding: 26px 30px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+        box-shadow: 0 10px 24px rgba(14, 91, 184, 0.25);
+    }
+    .aud-header h2 { font-size: 20px; font-weight: 600; margin: 0; }
+    .aud-header p { margin: 4px 0 0; font-size: 13px; opacity: 0.85; }
+    .aud-header .aud-icon {
+        width: 52px; height: 52px; border-radius: 14px; background: rgba(255,255,255,0.15);
+        display: flex; align-items: center; justify-content: center; font-size: 22px;
+    }
+    .aud-count-badge {
+        background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35);
+        padding: 8px 18px; border-radius: 40px; font-size: 13px; font-weight: 600; white-space: nowrap;
+    }
+
+    .aud-chips { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+    .aud-chip {
+        flex: 1; min-width: 140px; background: #fff; border: 1px solid #e8edf4; border-radius: 14px;
+        padding: 14px 18px; display: flex; align-items: center; gap: 14px;
+    }
+    .aud-chip .chip-icon {
+        width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center;
+        justify-content: center; font-size: 17px; flex-shrink: 0;
+    }
+    .aud-chip .chip-num { font-size: 20px; font-weight: 700; color: #0d1b2a; line-height: 1.1; }
+    .aud-chip .chip-label { font-size: 12px; color: #6b7c93; }
+
+    .aud-table-card {
+        background: #fff; border: 1px solid #e8edf4; border-radius: 16px; overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+    .table-aud th {
+        background: #f8fafc; font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px;
+        color: #64748b; font-weight: 700; padding: 13px 16px; border-bottom: 1px solid #e8edf4;
+    }
+    .table-aud td { padding: 13px 16px; font-size: 13px; vertical-align: middle; border-color: #f1f5f9; }
+    .table-aud tbody tr { transition: background .15s; }
+    .table-aud tbody tr:hover { background: #f6faff; }
+
+    .user-cell { display: flex; align-items: center; gap: 10px; }
+    .user-avatar {
+        width: 34px; height: 34px; border-radius: 50%; background: #e8f1fd; color: #1a7fe8;
+        display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+        flex-shrink: 0;
+    }
+    .user-avatar.sistema { background: #f1f5f9; color: #64748b; }
+
+    .badge-op {
+        display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px;
+        font-size: 11px; font-weight: 700; letter-spacing: 0.3px;
+    }
+    .op-CREATE { background: #dcfce7; color: #166534; }
+    .op-UPDATE { background: #dbeafe; color: #1e40af; }
+    .op-DELETE { background: #fee2e2; color: #991b1b; }
+    .op-LOGIN, .op-LOGOUT { background: #f1f5f9; color: #334155; }
+    .op-OTHER, .op-ERROR { background: #fef3c7; color: #92400e; }
+
+    .tabla-chip {
+        display: inline-flex; align-items: center; gap: 6px; background: #f1f5f9; color: #334155;
+        padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; font-family: 'Consolas', monospace;
+    }
+    .tabla-chip i { color: #1a7fe8; font-size: 11px; }
+
+    .desc-cell { max-width: 380px; }
+    .desc-text {
+        color: #334155; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .reg-id { color: #94a3b8; font-size: 12px; font-family: 'Consolas', monospace; }
+    .fecha-cell { color: #475569; font-size: 12.5px; white-space: nowrap; }
+    .fecha-cell small { display: block; color: #94a3b8; }
+
+    .empty-aud { text-align: center; padding: 50px 20px; color: #94a3b8; }
+    .empty-aud i { font-size: 40px; display: block; margin-bottom: 12px; color: #cbd5e1; }
+    .dataTables_wrapper .dataTables_length select, .dataTables_wrapper .dataTables_filter input {
+        padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+
+    <div class="aud-header">
+        <div style="display:flex; align-items:center; gap:16px;">
+            <div class="aud-icon"><i class="fas fa-clipboard-list"></i></div>
+            <div>
+                <h2>Registro de Auditoría</h2>
+                <p>Últimos cambios y operaciones realizadas en el sistema</p>
+            </div>
+        </div>
+        <div class="aud-count-badge">
+            <i class="fas fa-database"></i> {{ registros|length }} registros
+        </div>
+    </div>
+
+    {% with total=registros|length %}
+    <div class="aud-chips">
+        <div class="aud-chip">
+            <div class="chip-icon" style="background:#e8f1fd; color:#1a7fe8;"><i class="fas fa-list"></i></div>
+            <div><div class="chip-num">{{ total }}</div><div class="chip-label">Registros mostrados</div></div>
+        </div>
+        <div class="aud-chip">
+            <div class="chip-icon" style="background:#fef3c7; color:#d97706;"><i class="fas fa-layer-group"></i></div>
+            <div><div class="chip-num">{{ tablas|length }}</div><div class="chip-label">Tablas monitoreadas</div></div>
+        </div>
+        <div class="aud-chip">
+            <div class="chip-icon" style="background:#f1f5f9; color:#475569;"><i class="fas fa-tags"></i></div>
+            <div><div class="chip-num">{{ operaciones|length }}</div><div class="chip-label">Operaciones</div></div>
+        </div>
+    </div>
+    {% endwith %}
+
+    <div class="aud-table-card">
+        <div class="table-responsive">
+            <table class="table table-aud mb-0" id="tablaAuditoria">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Usuario</th>
+                        <th>Tabla</th>
+                        <th>Operación</th>
+                        <th>Descripción</th>
+                        <th>Registro</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reg in registros %}
+                    <tr>
+                        <td class="fecha-cell">
+                            {{ reg.fecha_crea|date:"d/m/Y" }} <small>{{ reg.fecha_crea|time:"H:i" }}</small>
+                        </td>
+                        <td>
+                            <div class="user-cell">
+                                <div class="user-avatar {% if reg.usuario_nombre == 'Sistema' %}sistema{% endif %}">
+                                    {% if reg.usuario_nombre != 'Sistema' %}
+                                        {{ reg.usuario_nombre|truncatechars:2|upper }}
+                                    {% else %}
+                                        <i class="fas fa-robot"></i>
+                                    {% endif %}
+                                </div>
+                                <span>{{ reg.usuario_nombre }}</span>
+                            </div>
+                        </td>
+                        <td><span class="tabla-chip"><i class="fas fa-table"></i>{{ reg.tabla_afectada }}</span></td>
+                        <td>
+                            <span class="badge-op op-{{ reg.operacion|default:'OTHER' }}">
+                                {% if reg.operacion == 'CREATE' %}<i class="fas fa-plus"></i>
+                                {% elif reg.operacion == 'UPDATE' %}<i class="fas fa-pen"></i>
+                                {% elif reg.operacion == 'DELETE' %}<i class="fas fa-trash"></i>
+                                {% else %}<i class="fas fa-circle"></i>{% endif %}
+                                {{ reg.operacion }}
+                            </span>
+                        </td>
+                        <td class="desc-cell">
+                            <span class="desc-text" title="{{ reg.descripcion|default:'' }}">{{ reg.descripcion|default:"—" }}</span>
+                        </td>
+                        <td class="reg-id">{% if reg.registro_id %}#{{ reg.registro_id }}{% else %}—{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            <div class="empty-aud">
+                                <i class="fas fa-inbox"></i>
+                                <div style="font-size:14px; color:#64748b;">Sin registros de auditoría</div>
+                                <div style="font-size:12px; margin-top:4px;">Las operaciones del sistema aparecerán aquí.</div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function () {
+    $('#tablaAuditoria').DataTable({
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, type: 'date' }],
+        pageLength: 25,
+        language: {
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando _START_ a _END_ de _TOTAL_",
+            infoEmpty: "Mostrando 0 a 0 de 0 registros",
+            infoFiltered: "(filtrado de _MAX_ registros)",
+            zeroRecords: "No se encontraron registros",
+            emptyTable: "Sin registros de auditoría",
+            paginate: { next: "Siguiente", previous: "Anterior" }
+        }
+    });
+});
+</script>
+{% endblock %}

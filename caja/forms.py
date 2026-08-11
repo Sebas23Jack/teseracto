@@ -77,11 +77,35 @@ class ArqueoForm(forms.Form):
         max_digits=12,
         decimal_places=2,
         widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-        label='Monto en efectivo'
+        label='Monto físico en efectivo'
+    )
+    monto_fisico_cheque = forms.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+        label='Monto físico en cheque'
+    )
+    monto_fisico_transferencia = forms.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+        label='Monto físico en transferencia'
     )
 
     def clean_monto_fisico(self):
         monto = self.cleaned_data.get('monto_fisico')
+        if monto is None or monto < 0:
+            raise forms.ValidationError('El monto no puede ser negativo.')
+        return monto
+
+    def clean_monto_fisico_cheque(self):
+        monto = self.cleaned_data.get('monto_fisico_cheque')
+        if monto is None or monto < 0:
+            raise forms.ValidationError('El monto no puede ser negativo.')
+        return monto
+
+    def clean_monto_fisico_transferencia(self):
+        monto = self.cleaned_data.get('monto_fisico_transferencia')
         if monto is None or monto < 0:
             raise forms.ValidationError('El monto no puede ser negativo.')
         return monto

@@ -59,6 +59,18 @@ class Caja(models.Model):
         decimal_places=2,
         default=0
     )
+
+    monto_fisico_cheque_arqueo = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0
+    )
+
+    monto_fisico_transferencia_arqueo = models.DecimalField(
+        max_digits=12,
+        decimal_places=2,
+        default=0
+    )
     
     estado_caja = models.BooleanField(default=True)
 

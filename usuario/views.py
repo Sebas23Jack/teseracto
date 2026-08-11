@@ -13,6 +13,9 @@ def login_view(request):
         if form.is_valid():
             user = form.get_user()
             login(request, user)
+
+            from teseracto.jwt_auth import crear_token, JWT_SESSION_KEY
+            request.session[JWT_SESSION_KEY] = crear_token(user.id)
             
             if not form.cleaned_data.get('remember_me'):
                 request.session.set_expiry(0)

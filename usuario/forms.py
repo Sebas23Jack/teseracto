@@ -149,13 +149,13 @@ class EmpleadoForm(forms.ModelForm):
         label='Provincia'
     )
     canton = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        queryset=Localidad.objects.filter(padre__padre__isnull=True).order_by('nombre'),
         required=False,
         widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),
         label='Cantón'
     )
     parroquia = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        queryset=Localidad.objects.filter(padre__padre__isnull=False).order_by('nombre'),
         required=False,
         widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),
         label='Parroquia'
@@ -203,14 +203,14 @@ class EmpleadoForm(forms.ModelForm):
             loc = self.instance.localidad
             if loc.padre:
                 if loc.padre.padre is None:
-                    self.fields['canton'].initial = loc
-                    self.fields['provincia'].initial = loc.padre
+                    self.fields['canton'].initial = loc.pk
+                    self.fields['provincia'].initial = loc.padre.pk
                 else:
-                    self.fields['parroquia'].initial = loc
-                    self.fields['canton'].initial = loc.padre
-                    self.fields['provincia'].initial = loc.padre.padre
+                    self.fields['parroquia'].initial = loc.pk
+                    self.fields['canton'].initial = loc.padre.pk
+                    self.fields['provincia'].initial = loc.padre.padre.pk
             else:
-                self.fields['provincia'].initial = loc
+                self.fields['provincia'].initial = loc.pk
 
     def clean_cedula(self):
         cedula = self.cleaned_data.get('cedula')
@@ -377,9 +377,43 @@ class ClienteForm(forms.ModelForm):
     dias_credito = forms.IntegerField(required=False, widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '0'}), label='Días de crédito')
     observacion = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Observaciones'}), label='Observaciones')
 
+    provincia = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia'}),
+        label='Provincia'
+    )
+    canton = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__padre__isnull=True).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),
+        label='Cantón'
+    )
+    parroquia = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__padre__isnull=False).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),
+        label='Parroquia'
+    )
+
     class Meta:
         model = Cliente
         fields = ['first_name', 'last_name', 'cedula', 'telefono', 'email', 'direccion', 'tipo_cliente', 'limite_credito', 'acepta_credito', 'dias_credito', 'observacion']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and self.instance.localidad:
+            loc = self.instance.localidad
+            if loc.padre:
+                if loc.padre.padre is None:
+                    self.fields['canton'].initial = loc.pk
+                    self.fields['provincia'].initial = loc.padre.pk
+                else:
+                    self.fields['parroquia'].initial = loc.pk
+                    self.fields['canton'].initial = loc.padre.pk
+                    self.fields['provincia'].initial = loc.padre.padre.pk
+            else:
+                self.fields['provincia'].initial = loc.pk
 
     def clean_cedula(self):
         cedula = self.cleaned_data.get('cedula')
@@ -395,6 +429,24 @@ class ClienteForm(forms.ModelForm):
         val = self.cleaned_data.get('dias_credito')
         return val if val is not None else 0
 
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        provincia = self.cleaned_data.get('provincia')
+        canton = self.cleaned_data.get('canton')
+        parroquia = self.cleaned_data.get('parroquia')
+        if parroquia:
+            instance.localidad = parroquia
+        elif canton:
+            instance.localidad = canton
+        elif provincia:
+            instance.localidad = provincia
+        else:
+            instance.localidad = None
+        if commit:
+            instance.save()
+            self.save_m2m()
+        return instance
+
 
 class ProveedorForm(forms.ModelForm):
     first_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres'}), label='Nombres')
@@ -406,9 +458,43 @@ class ProveedorForm(forms.ModelForm):
     direccion = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Dirección completa'}), label='Dirección')
     condiciones_pago = forms.CharField(required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: 30 días'}), label='Condiciones de pago')
 
+    provincia = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia'}),
+        label='Provincia'
+    )
+    canton = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__padre__isnull=True).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),
+        label='Cantón'
+    )
+    parroquia = forms.ModelChoiceField(
+        queryset=Localidad.objects.filter(padre__padre__isnull=False).order_by('nombre'),
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),
+        label='Parroquia'
+    )
+
     class Meta:
         model = Proveedor
         fields = ['first_name', 'last_name', 'cedula', 'ruc', 'telefono', 'email', 'direccion', 'condiciones_pago']
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk and self.instance.localidad:
+            loc = self.instance.localidad
+            if loc.padre:
+                if loc.padre.padre is None:
+                    self.fields['canton'].initial = loc.pk
+                    self.fields['provincia'].initial = loc.padre.pk
+                else:
+                    self.fields['parroquia'].initial = loc.pk
+                    self.fields['canton'].initial = loc.padre.pk
+                    self.fields['provincia'].initial = loc.padre.padre.pk
+            else:
+                self.fields['provincia'].initial = loc.pk
 
     def clean_cedula(self):
         cedula = self.cleaned_data.get('cedula')
@@ -421,3 +507,21 @@ class ProveedorForm(forms.ModelForm):
         if ruc and Proveedor.objects.filter(ruc=ruc).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError('Este RUC ya está registrado.')
         return ruc
+
+    def save(self, commit=True):
+        instance = super().save(commit=False)
+        provincia = self.cleaned_data.get('provincia')
+        canton = self.cleaned_data.get('canton')
+        parroquia = self.cleaned_data.get('parroquia')
+        if parroquia:
+            instance.localidad = parroquia
+        elif canton:
+            instance.localidad = canton
+        elif provincia:
+            instance.localidad = provincia
+        else:
+            instance.localidad = None
+        if commit:
+            instance.save()
+            self.save_m2m()
+        return instance

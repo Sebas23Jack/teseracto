@@ -389,18 +389,6 @@
 
             <div class="col-md-6">
                 <div class="form-group">
-                    <label for="id_numero_autorizacion">Número de autorización <small class="text-muted">(opcional)</small></label>
-                    {{ form.numero_autorizacion }}
-                    {% if form.numero_autorizacion.errors %}
-                        <div class="errorlist">{{ form.numero_autorizacion.errors }}</div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-
-        <div class="row">
-            <div class="col-md-6">
-                <div class="form-group">
                     <label for="id_proforma">Proforma <small class="text-muted">(PDF, opcional)</small></label>
                     <div class="file-input-container">
                         {{ form.proforma }}

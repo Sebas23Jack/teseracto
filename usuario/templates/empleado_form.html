@@ -158,7 +158,7 @@
             <option value="">---------</option>
             {% for choice in field.field.queryset %}
               <option value="{{ choice.pk }}" 
-                      {% if choice.pk == field.value %}selected{% endif %}
+                      {% if choice.pk|stringformat:'s' == field.value|stringformat:'s' %}selected{% endif %}
                       data-padre="{{ choice.padre_id|default:'' }}">
                 {{ choice.nombre }}
               </option>

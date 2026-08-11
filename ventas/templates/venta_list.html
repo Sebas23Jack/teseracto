@@ -201,7 +201,8 @@ $(document).ready(function() {
                 last: "Último"
             }
         },
-        order: [[3, 'desc']]
+        order: [[3, 'desc']],
+        columnDefs: [{ targets: 3, type: 'date' }]
     });
 });
 </script>

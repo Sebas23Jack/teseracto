@@ -215,15 +215,23 @@ def caja_arqueo(request, pk):
         form = ArqueoForm(request.POST)
         if form.is_valid():
             monto_fisico = form.cleaned_data['monto_fisico']
+            monto_cheque = form.cleaned_data['monto_fisico_cheque']
+            monto_transferencia = form.cleaned_data['monto_fisico_transferencia']
             caja.monto_fisico_arqueo = monto_fisico
+            caja.monto_fisico_cheque_arqueo = monto_cheque
+            caja.monto_fisico_transferencia_arqueo = monto_transferencia
             caja.usuario_actualiza = request.user.id
             caja.save()
 
+            total_fisico = monto_fisico + monto_cheque + monto_transferencia
             CajaMovimiento.objects.create(
                 caja=caja,
                 motivo='ARQUEO',
-                detalle=f'Arqueo - Monto físico en efectivo: {monto_fisico}',
-                monto=monto_fisico,
+                detalle=(
+                    f'Arqueo - Efectivo: {monto_fisico}, Cheque: {monto_cheque}, '
+                    f'Transferencia: {monto_transferencia}'
+                ),
+                monto=total_fisico,
                 tipo='ARQUEO',
                 forma_pago='EFECTIVO',
                 saldo_anterior_efectivo=caja.efectivo,
@@ -233,10 +241,18 @@ def caja_arqueo(request, pk):
                 usuario_actualiza=request.user.id
             )
 
-            messages.success(request, f' Arqueo registrado con ${monto_fisico}. Puede proceder al cierre.')
+            messages.success(
+                request,
+                f'Arqueo registrado: ${monto_fisico} efectivo, ${monto_cheque} cheque, '
+                f'${monto_transferencia} transferencia. Puede proceder al cierre.'
+            )
             return redirect('caja_list')
     else:
-        form = ArqueoForm(initial={'monto_fisico': caja.efectivo})
+        form = ArqueoForm(initial={
+            'monto_fisico': caja.efectivo,
+            'monto_fisico_cheque': caja.cheque,
+            'monto_fisico_transferencia': caja.transferencia,
+        })
 
     return render(request, 'caja_arqueo.html', {
         'form': form,
@@ -252,8 +268,12 @@ def caja_cerrar(request, pk):
         messages.error(request, ' La caja ya está cerrada.')
         return redirect('caja_list')
 
-    monto_fisico = caja.monto_fisico_arqueo
-    if monto_fisico == 0:
+    monto_fisico = (
+        caja.monto_fisico_arqueo
+        + caja.monto_fisico_cheque_arqueo
+        + caja.monto_fisico_transferencia_arqueo
+    )
+    if caja.monto_fisico_arqueo == 0 and caja.monto_fisico_cheque_arqueo == 0 and caja.monto_fisico_transferencia_arqueo == 0:
         messages.warning(request, ' Debe realizar un arqueo antes de cerrar la caja.')
         return redirect('caja_arqueo', pk=caja.pk)
 

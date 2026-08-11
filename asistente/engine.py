@@ -883,8 +883,10 @@ def handle_text_message(
     if not text:
         return current_history, "", "Escribe una pregunta para comenzar.", None
 
+    inicio = time.monotonic()
     report_requested = is_report_request(text, current_history)
     report_path: str | None = None
+    hubo_error = False
     try:
         response = generate_answer(text, current_history, report_mode=report_requested)
         answer = sanitize_assistant_output(
@@ -907,13 +909,27 @@ def handle_text_message(
                     answer = "No se pudo generar el reporte PDF. Contacta con el administrador."
                     status = "Error al generar el PDF. Contacta con el administrador."
         elif response.database_error:
+            hubo_error = True
             status += " Si necesitas datos operativos, contacta con el administrador."
     except ConfigurationError:
+        hubo_error = True
         answer = "No fue posible procesar la solicitud. Contacta con el administrador."
         status = "Error de configuracion. Contacta con el administrador."
     except Exception:
+        hubo_error = True
         answer = "Ocurrio un error al procesar la solicitud. Contacta con el administrador."
         status = "No fue posible completar la solicitud. Contacta con el administrador."
+
+    try:
+        from .wandb_logger import log_uso_asistente
+
+        log_uso_asistente(
+            duracion_s=time.monotonic() - inicio,
+            reporte=bool(report_path),
+            error=hubo_error,
+        )
+    except Exception:
+        pass
 
     current_history.extend(
         [

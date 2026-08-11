@@ -1,0 +1,37 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acceso denegado - 403</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #f0f4f8; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .card { background: #ffffff; border: 1px solid #e8edf4; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); max-width: 460px; width: 100%; text-align: center; padding: 48px 40px; }
+    .icon-circle { width: 84px; height: 84px; border-radius: 50%; background: #fef2f2; color: #dc2626; display: inline-flex; align-items: center; justify-content: center; font-size: 34px; margin-bottom: 22px; }
+    h1 { font-size: 40px; font-weight: 600; color: #1e293b; line-height: 1.1; }
+    .code { font-size: 14px; font-weight: 600; color: #1a7fe8; letter-spacing: 2px; margin-bottom: 6px; }
+    p { color: #64748b; font-size: 14px; line-height: 1.6; margin: 14px 0 28px; }
+    .btn { display: inline-flex; align-items: center; gap: 10px; background: #1a7fe8; color: #ffffff; text-decoration: none; padding: 12px 26px; border-radius: 10px; font-size: 14px; font-weight: 500; transition: background .2s; }
+    .btn:hover { background: #0e5bb8; }
+    .btn-secondary { display: inline-flex; align-items: center; gap: 10px; background: #e2e8f0; color: #1e293b; text-decoration: none; padding: 12px 26px; border-radius: 10px; font-size: 14px; font-weight: 500; margin-left: 10px; transition: background .2s; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    @media (max-width: 480px) { .btn-secondary { margin-left: 0; margin-top: 10px; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon-circle"><i class="fas fa-lock"></i></div>
+    <div class="code">ERROR 403</div>
+    <h1>Acceso denegado</h1>
+    <p>No tienes permisos para ver esta página. Si crees que esto es un error, contacta con el administrador del sistema.</p>
+    <a class="btn" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">
+      <i class="fas fa-arrow-left"></i> Volver al inicio
+    </a>
+    <a class="btn-secondary" href="javascript:history.back()"><i class="fas fa-undo"></i> Atrás</a>
+  </div>
+</body>
+</html>

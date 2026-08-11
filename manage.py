@@ -19,4 +19,17 @@ def main():
 
 
 if __name__ == '__main__':
+    if sys.platform == 'win32':
+        try:
+            import asyncio.proactor_events as _proactor_events
+            _origen = _proactor_events._ProactorBasePipeTransport._call_connection_lost
+
+            def _call_connection_lost(self, exc):
+                if isinstance(exc, ConnectionResetError):
+                    return
+                _origen(self, exc)
+
+            _proactor_events._ProactorBasePipeTransport._call_connection_lost = _call_connection_lost
+        except Exception:
+            pass
     main()

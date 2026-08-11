@@ -124,7 +124,8 @@ $(document).ready(function() {
             emptyTable: "No hay movimientos registrados",
             paginate: { next: "Siguiente", previous: "Anterior", first: "Primero", last: "Último" }
         },
-        order: [[0, 'desc']]
+        order: [[0, 'desc']],
+        columnDefs: [{ targets: 0, type: 'date' }]
     });
 });
 </script>

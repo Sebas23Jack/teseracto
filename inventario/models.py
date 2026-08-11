@@ -190,8 +190,8 @@ class Compra(models.Model):
         ('COMPLETA', 'Completa'),
     )
     TIPO_CHOICES = (
-        ('ACTIVO CORRIENTE', 'Activo Corriente'),
-        ('ACTIVO FIJO', 'Activo Fijo'),
+        ('PRODUCTO INVENTARIO', 'Producto para inventario'),
+        ('INVERSION MATERIAL', 'Inversión de material'),
     )
 
     id = models.AutoField(primary_key=True)
@@ -215,7 +215,7 @@ class Compra(models.Model):
     tipo = models.CharField(
         max_length=25,
         choices=TIPO_CHOICES,
-        default='ACTIVO CORRIENTE',
+        default='PRODUCTO INVENTARIO',
         verbose_name='Tipo de compra'
     )
     fecha_contable = models.DateTimeField()

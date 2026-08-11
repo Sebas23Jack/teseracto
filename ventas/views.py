@@ -185,7 +185,7 @@ def venta_list(request):
     qs = Venta.objects.select_related('cliente', 'usuario')
     if not request.user.is_superuser:
         qs = qs.filter(usuario=request.user.empleado)
-    ventas = qs.all()
+    ventas = qs.order_by('-fecha').all()
     return render(request, 'venta_list.html', {'ventas': ventas})
 
 @login_required

@@ -330,12 +330,11 @@ class CompraCreateForm(forms.ModelForm):
     )
     class Meta:
         model = Compra
-        fields = ['tipo', 'fecha_documento', 'proforma', 'numero_autorizacion']
+        fields = ['tipo', 'fecha_documento', 'proforma']
         widgets = {
             'tipo': forms.Select(attrs={'class': 'form-control'}),
             'fecha_documento': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
             'proforma': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf'}),
-            'numero_autorizacion': forms.TextInput(attrs={'class': 'form-control'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -359,8 +358,16 @@ class CompraCreateForm(forms.ModelForm):
 
 
 class AutorizarCompraForm(forms.Form):
-    """Formulario simple para autorizar (solo confirmación)"""
-    pass
+    """Formulario para autorizar: el administrador ingresa el número de autorización (opcional)."""
+    numero_autorizacion = forms.CharField(
+        max_length=255,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Ej: 001-001-000000123 (opcional)',
+        }),
+        label='Número de autorización',
+    )
 
 
 class PagarCompraForm(forms.Form):

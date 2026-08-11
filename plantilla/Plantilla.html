@@ -59,6 +59,24 @@
       .sidebar.open { transform: translateX(0); }
       .main { margin-left: 0; padding-top: 60px; }
     }
+
+    /* ---------- Responsive global ---------- */
+    .table-responsive, .dataTables_wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    @media (max-width: 992px) {
+      .content { padding: 18px 14px; }
+      .table-responsive table, .dataTables_wrapper table, .card-modern table,
+      .aud-table-card table, .card table {
+        min-width: 720px; white-space: nowrap;
+      }
+      .table-responsive, .dataTables_wrapper { max-width: 100%; }
+      .dash-header { flex-direction: column; align-items: flex-start; }
+      .kpi-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important; }
+    }
+    @media (max-width: 576px) {
+      .content { padding: 14px 10px; }
+      .sidebar-logo { padding: 18px 16px; }
+      .nav-item, .nav-section-title { font-size: 13px; }
+    }
   </style>
   {% block extra_css %}{% endblock %}
 </head>

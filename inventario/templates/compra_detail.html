@@ -400,14 +400,9 @@
       <i class="fas fa-arrow-left"></i> Volver a lista
     </a>
 
-    {# ACCIONES SEGÚN ESTADO: registrar -> recibir -> pagar #}
+    {# ACCIONES SEGÚN ESTADO: autorizar -> recibir -> pagar #}
     {% if compra.estado_compra == 'PENDIENTE' %}
-      {% if perms.inventario.add_bodegaproducto %}
-      <a href="{% url 'compra_recibir' compra.pk %}" class="btn-action btn-recibir">
-        <i class="fas fa-truck"></i> Recibir
-      </a>
-      {% endif %}
-      {% if perms.inventario.delete_compra %}
+      {% if es_admin %}
       <a href="{% url 'compra_autorizar' compra.pk %}" class="btn-action btn-autorizar">
         <i class="fas fa-check-circle"></i> Autorizar compra
       </a>
@@ -417,11 +412,6 @@
       {% if perms.inventario.add_bodegaproducto %}
       <a href="{% url 'compra_recibir' compra.pk %}" class="btn-action btn-recibir">
         <i class="fas fa-truck"></i> Recibir
-      </a>
-      {% endif %}
-      {% if perms.inventario.add_detallepagocompra %}
-      <a href="{% url 'compra_pagar' compra.pk %}" class="btn-action btn-pagar">
-        <i class="fas fa-money-bill-wave"></i> Pagar
       </a>
       {% endif %}
 
