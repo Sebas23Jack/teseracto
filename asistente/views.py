@@ -7,13 +7,14 @@ from django.contrib.admin.views.decorators import staff_member_required
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
 
 REPORTS_DIR = Path(__file__).resolve().parent / "reportes_generados"
 
 _SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 
-@staff_member_required
+@login_required
 def asistente_view(request):
     port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
     host = os.getenv("GRADIO_SERVER_NAME", "127.0.0.1").strip() or "127.0.0.1"
@@ -21,7 +22,7 @@ def asistente_view(request):
     return render(request, "asistente/asistente.html", {"asistente_url": asistente_url})
 
 
-@staff_member_required
+@login_required
 def reportes_view(request):
     reportes = []
     if REPORTS_DIR.exists():
@@ -41,7 +42,7 @@ def reportes_view(request):
     )
 
 
-@staff_member_required
+@login_required
 def descargar_reporte_view(request, nombre):
     if not _SAFE_NAME_RE.fullmatch(nombre) or not nombre.endswith(".pdf"):
         raise Http404("Reporte no valido.")
@@ -58,7 +59,7 @@ def descargar_reporte_view(request, nombre):
     )
 
 
-@staff_member_required
+@login_required
 @require_POST
 def eliminar_reporte_view(request, nombre):
     if not _SAFE_NAME_RE.fullmatch(nombre) or not nombre.endswith(".pdf"):

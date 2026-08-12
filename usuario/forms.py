@@ -84,6 +84,33 @@ def generar_password():
     return ''.join(password)
 from empresa.models import Empresa
 
+
+def validar_cedula_ecuatoriana(cedula):
+    """Valida cédula ecuatoriana: 10 dígitos, provincia 01-24 y dígito verificador mod 10."""
+    cedula = str(cedula)
+    if not cedula.isdigit() or len(cedula) != 10:
+        return False
+    provincia = int(cedula[:2])
+    if not (1 <= provincia <= 24) or int(cedula[2]) > 5:
+        return False
+    suma = 0
+    for i in range(9):
+        d = int(cedula[i])
+        if i % 2 == 0:
+            d *= 2
+            if d > 9:
+                d -= 9
+        suma += d
+    verificador = (10 - (suma % 10)) % 10
+    return verificador == int(cedula[9])
+
+
+def validar_ruc_ecuatoriano(ruc):
+    """Valida RUC de persona natural: 13 dígitos, cédula válida y terminación 001."""
+    ruc = str(ruc)
+    return len(ruc) == 13 and ruc[-3:] == '001' and validar_cedula_ecuatoriana(ruc[:10])
+
+
 class EmpleadoForm(forms.ModelForm):
     first_name = forms.CharField(
         max_length=150,
@@ -215,8 +242,11 @@ class EmpleadoForm(forms.ModelForm):
     def clean_cedula(self):
         cedula = self.cleaned_data.get('cedula')
         if cedula:
-            if len(cedula) != 10:
-                raise forms.ValidationError('La cédula debe tener exactamente 10 dígitos.')
+            cedula = cedula.strip()
+            if cedula == '9999999999':
+                return cedula
+            if not validar_cedula_ecuatoriana(cedula):
+                raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
             if Empleado.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula
@@ -417,8 +447,14 @@ class ClienteForm(forms.ModelForm):
 
     def clean_cedula(self):
         cedula = self.cleaned_data.get('cedula')
-        if cedula and Cliente.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError('Esta cédula ya está registrada.')
+        if cedula:
+            cedula = cedula.strip()
+            if cedula == '9999999999':
+                return cedula
+            if not validar_cedula_ecuatoriana(cedula):
+                raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
+            if Cliente.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula
 
     def clean_limite_credito(self):
@@ -498,14 +534,24 @@ class ProveedorForm(forms.ModelForm):
 
     def clean_cedula(self):
         cedula = self.cleaned_data.get('cedula')
-        if cedula and Proveedor.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError('Esta cédula ya está registrada.')
+        if cedula:
+            cedula = cedula.strip()
+            if cedula == '9999999999':
+                return cedula
+            if not validar_cedula_ecuatoriana(cedula):
+                raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
+            if Proveedor.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula
 
     def clean_ruc(self):
         ruc = self.cleaned_data.get('ruc')
-        if ruc and Proveedor.objects.filter(ruc=ruc).exclude(pk=self.instance.pk).exists():
-            raise forms.ValidationError('Este RUC ya está registrado.')
+        if ruc:
+            ruc = ruc.strip()
+            if not validar_ruc_ecuatoriano(ruc):
+                raise forms.ValidationError('RUC ecuatoriano inválido: debe tener 13 dígitos y terminar en 001.')
+            if Proveedor.objects.filter(ruc=ruc).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Este RUC ya está registrado.')
         return ruc
 
     def save(self, commit=True):

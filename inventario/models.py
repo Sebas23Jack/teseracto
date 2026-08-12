@@ -58,6 +58,11 @@ class Categoria(models.Model):
     def __str__(self):
         return self.nombre
 
+    def save(self, *args, **kwargs):
+        self.nombre = (self.nombre or '').upper()
+        self.descripcion = (self.descripcion or '').upper()
+        super().save(*args, **kwargs)
+
 
 class Marca(models.Model):
     id = models.AutoField(primary_key=True)
@@ -78,6 +83,11 @@ class Marca(models.Model):
     def __str__(self):
         return self.nombre
 
+    def save(self, *args, **kwargs):
+        self.nombre = (self.nombre or '').upper()
+        self.descripcion = (self.descripcion or '').upper()
+        super().save(*args, **kwargs)
+
 
 class UnidadMedida(models.Model):
     id = models.AutoField(primary_key=True)
@@ -97,6 +107,11 @@ class UnidadMedida(models.Model):
 
     def __str__(self):
         return f"{self.nombre} ({self.abreviatura})"
+
+    def save(self, *args, **kwargs):
+        self.nombre = (self.nombre or '').upper()
+        self.abreviatura = (self.abreviatura or '').upper()
+        super().save(*args, **kwargs)
 
 
 class Producto(models.Model):
@@ -139,6 +154,12 @@ class Producto(models.Model):
 
     def __str__(self):
         return f"{self.codigo} - {self.nombre}"
+
+    def save(self, *args, **kwargs):
+        self.nombre = (self.nombre or '').upper()
+        self.modelo = (self.modelo or '').upper()
+        self.descripcion = (self.descripcion or '').upper()
+        super().save(*args, **kwargs)
 
     def generar_codigo(self):
         categoria_codigo = self.categoria.nombre[:3].upper() if self.categoria else 'PRO'

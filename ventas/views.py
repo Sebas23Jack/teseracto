@@ -184,7 +184,12 @@ def generar_contrato_pdf_view(request, pk):
 def venta_list(request):
     qs = Venta.objects.select_related('cliente', 'usuario')
     if not request.user.is_superuser:
-        qs = qs.filter(usuario=request.user.empleado)
+        try:
+            empleado = request.user.empleado
+        except (Empleado.DoesNotExist, AttributeError):
+            messages.warning(request, 'Tu usuario no está vinculado a un empleado.')
+            return render(request, 'venta_list.html', {'ventas': []})
+        qs = qs.filter(usuario=empleado)
     ventas = qs.order_by('-fecha').all()
     return render(request, 'venta_list.html', {'ventas': ventas})
 
@@ -204,6 +209,13 @@ def venta_create(request):
         return redirect('venta_list')
 
     caja = Caja.objects.filter(empleado=empleado, estado=True, estado_caja=True).first()
+    if not caja:
+        tiene_caja = Caja.objects.filter(empleado=empleado, estado=True).exists()
+        if tiene_caja:
+            messages.error(request, 'No tienes una caja abierta. Abre tu caja antes de realizar una venta.')
+        else:
+            messages.error(request, 'No tienes una caja asignada. Pide al administrador que te asigne una caja.')
+        return redirect('venta_list')
 
     sucursal = empleado.sucursal
     empresa_id = sucursal.empresa_id if sucursal else None
