@@ -604,6 +604,14 @@ def producto_create(request):
             producto.codigo = producto.generar_codigo()
             producto.usuario_crea = request.user.id
             producto.usuario_actualiza = request.user.id
+            try:
+                empleado = request.user.empleado
+                if empleado is not None:
+                    producto.porcentaje_cliente = empleado.porcentaje_cliente
+                    producto.porcentaje_distribuidor = empleado.porcentaje_distribuidor
+                    producto.porcentaje_promocion = empleado.porcentaje_oferta
+            except Exception:
+                pass
             producto.save()
             empresa_id = None
             try:

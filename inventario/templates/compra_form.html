@@ -601,15 +601,13 @@ $(document).ready(function() {
                 <tr id="fila-producto-${productoId}">
                     <td>${productoNombre}</td>
                     <td>
-                        <input type="number" class="form-control precio-input" 
+                        <input type="number" class="form-control precio-input" data-id="${productoId}"
                                value="${precio.toFixed(2)}" 
-                               step="0.01" min="0.01" 
-                               onchange="actualizarPrecio(${productoId}, this.value)">
+                               step="0.01" min="0.01">
                     </td>
                     <td>
-                        <input type="number" class="form-control cantidad-input" 
-                               value="${cantidad}" min="1" step="1" 
-                               onchange="actualizarCantidad(${productoId}, this.value)">
+                        <input type="number" class="form-control cantidad-input" data-id="${productoId}"
+                               value="${cantidad}" min="1" step="1">
                     </td>
                     <td class="subtotal">${subtotal.toFixed(2)}</td>
                     <td>
@@ -628,31 +626,31 @@ $(document).ready(function() {
         $('#cantidad-producto').val(1);
     });
 
-    window.actualizarPrecio = function(id, nuevoPrecio) {
+    $(document).on('input change', '.precio-input', function() {
+        var id = $(this).data('id');
         var index = productosSeleccionados.findIndex(p => p.producto_id == id);
         if (index === -1) return;
-        nuevoPrecio = parseFloat(nuevoPrecio) || 0;
-        if (nuevoPrecio <= 0) {
+        var nuevoPrecio = parseFloat($(this).val());
+        if (isNaN(nuevoPrecio) || nuevoPrecio <= 0) {
             Swal.fire('Error', 'El precio debe ser mayor a 0.', 'warning');
-            $(`#fila-producto-${id} .precio-input`).val(productosSeleccionados[index].precio);
+            $(this).val(productosSeleccionados[index].precio);
             return;
         }
         productosSeleccionados[index].precio = nuevoPrecio;
         productosSeleccionados[index].subtotal = nuevoPrecio * productosSeleccionados[index].cantidad;
-
         $(`#fila-producto-${id} .subtotal`).text(productosSeleccionados[index].subtotal.toFixed(2));
-
         actualizarTotales();
         actualizarDatosOcultos();
-    };
+    });
 
-    window.actualizarCantidad = function(id, nuevaCantidad) {
+    $(document).on('input change', '.cantidad-input', function() {
+        var id = $(this).data('id');
         var index = productosSeleccionados.findIndex(p => p.producto_id == id);
         if (index === -1) return;
-        nuevaCantidad = parseInt(nuevaCantidad) || 1;
+        var nuevaCantidad = parseInt($(this).val()) || 1;
         if (nuevaCantidad < 1) {
             Swal.fire('Error', 'Cantidad debe ser mayor a 0.', 'warning');
-            $(`#fila-producto-${id} .cantidad-input`).val(productosSeleccionados[index].cantidad);
+            $(this).val(productosSeleccionados[index].cantidad);
             return;
         }
         productosSeleccionados[index].cantidad = nuevaCantidad;
@@ -660,7 +658,7 @@ $(document).ready(function() {
         $(`#fila-producto-${id} .subtotal`).text(productosSeleccionados[index].subtotal.toFixed(2));
         actualizarTotales();
         actualizarDatosOcultos();
-    };
+    });
 
     window.eliminarProducto = function(id) {
         Swal.fire({
@@ -706,8 +704,46 @@ $(document).ready(function() {
         filePreviewContainer.style.display = 'none';
     });
 
+    function sincronizarDesdeDOM() {
+        $('.precio-input').each(function() {
+            var id = $(this).data('id');
+            var idx = productosSeleccionados.findIndex(p => p.producto_id == id);
+            var v = parseFloat($(this).val());
+            if (idx !== -1 && !isNaN(v) && v > 0) {
+                productosSeleccionados[idx].precio = v;
+                productosSeleccionados[idx].subtotal = v * productosSeleccionados[idx].cantidad;
+            }
+        });
+        $('.cantidad-input').each(function() {
+            var id = $(this).data('id');
+            var idx = productosSeleccionados.findIndex(p => p.producto_id == id);
+            var v = parseInt($(this).val());
+            if (idx !== -1 && !isNaN(v) && v >= 1) {
+                productosSeleccionados[idx].cantidad = v;
+                productosSeleccionados[idx].subtotal = productosSeleccionados[idx].precio * v;
+            }
+        });
+    }
+
+    function cargarImpuestos(proveedorId) {
+        if (!proveedorId) return;
+        $.ajax({
+            url: "{% url 'impuestos_por_proveedor_json' %}",
+            data: { 'proveedor_id': proveedorId },
+            dataType: 'json',
+            success: function(d) {
+                window.impuestosCompra = d;
+            },
+            error: function() {
+                window.impuestosCompra = null;
+            }
+        });
+    }
+
     $('#formCompra').on('submit', function(e) {
         e.preventDefault();
+        sincronizarDesdeDOM();
+        actualizarDatosOcultos();
         if (!$('#id_proveedor').val()) {
             Swal.fire('Error', 'Debe seleccionar un proveedor.', 'error');
             return;

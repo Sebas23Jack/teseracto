@@ -57,9 +57,9 @@
             <thead>
                 <tr>
                     <th>Nombre</th>
-                    <th>Efectivo</th>
-                    <th>Transferencia</th>
-                    <th>Cheque</th>
+                    {% if not es_vendedor %}<th>Efectivo</th>{% endif %}
+                    {% if not es_vendedor %}<th>Transferencia</th>{% endif %}
+                    {% if not es_vendedor %}<th>Cheque</th>{% endif %}
                     <th>Total</th>
                     <th>Estado Caja</th>
                     <th>Activo</th>
@@ -70,9 +70,9 @@
                 {% for c in cajas %}
                 <tr>
                     <td>{{ c.nombre }}</td>
-                    <td>$ {{ c.efectivo|floatformat:2 }}</td>
-                    <td>$ {{ c.transferencia|floatformat:2 }}</td>
-                    <td>$ {{ c.cheque|floatformat:2 }}</td>
+                    {% if not es_vendedor %}<td>$ {{ c.efectivo|floatformat:2 }}</td>{% endif %}
+                    {% if not es_vendedor %}<td>$ {{ c.transferencia|floatformat:2 }}</td>{% endif %}
+                    {% if not es_vendedor %}<td>$ {{ c.cheque|floatformat:2 }}</td>{% endif %}
                     <td>$ {{ c.monto_total|floatformat:2 }}</td>
                     <td>
                         {% if c.estado_caja %}

@@ -21,12 +21,14 @@
     <h2><i class="fas fa-check-double"></i> {{ title }}</h2>
     <br>
     <p>Ingrese los montos físicos en <strong>efectivo, cheque y transferencia</strong> para realizar el arqueo.</p>
+    {% if not es_vendedor %}
     <div class="info-box">
         <strong>Saldos registrados en caja:</strong><br>
         Efectivo: <strong>${{ caja.efectivo }}</strong> |
         Cheque: <strong>${{ caja.cheque }}</strong> |
         Transferencia: <strong>${{ caja.transferencia }}</strong>
     </div>
+    {% endif %}
     <form method="post">
         {% csrf_token %}
         {% for field in form %}

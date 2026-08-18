@@ -8,13 +8,10 @@ class Bodega(models.Model):
     sucursal = models.ForeignKey(Sucursal,on_delete=models.SET_NULL, null=True, blank=True)
     nombre = models.CharField(max_length=75)
     TIPOS = [
-        ('PRINCIPAL', 'Principal'),
-        ('SECUNDARIA', 'Secundaria'),
+        ('BODEGA', 'Bodega'),
         ('ALMACEN', 'Almacén'),
-        ('OFICINA', 'Oficina'),
-        ('OTRO', 'Otro'),
     ]
-    tipo = models.CharField(max_length=20, choices=TIPOS, default='PRINCIPAL')
+    tipo = models.CharField(max_length=20, choices=TIPOS, default='BODEGA')
     estado = models.BooleanField(default=True)
     usuario_crea = models.IntegerField()
     usuario_actualiza = models.IntegerField(null=True, blank=True)
@@ -211,8 +208,7 @@ class Compra(models.Model):
         ('COMPLETA', 'Completa'),
     )
     TIPO_CHOICES = (
-        ('PRODUCTO INVENTARIO', 'Producto para inventario'),
-        ('INVERSION MATERIAL', 'Inversión de material'),
+        ('COMPRA', 'Compra'),
     )
 
     id = models.AutoField(primary_key=True)

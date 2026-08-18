@@ -87,15 +87,6 @@
         border: 1px solid #d1d9e6;
         font-size: 0.85rem;
     }
-    .precio-input {
-        width: 110px;
-        padding: 0.4rem 0.7rem;
-        border-radius: 8px;
-        border: 1px solid #d1d9e6;
-        font-size: 0.85rem;
-        font-weight: 600;
-        color: #1e293b;
-    }
     .btn-remove-row {
         width: 30px;
         height: 30px;
@@ -193,8 +184,7 @@
             <div class="detalle-header">
                 <span class="producto-nombre">{{ detalle.nombre_producto }}</span>
                 <span class="producto-info">
-                    Cantidad comprada: <strong>{{ detalle.cantidad }}</strong> ·
-                    Precio unit.: <input type="number" name="precio_{{ detalle.id }}" class="precio-input" value="{{ detalle.precio }}" min="0.01" step="0.01">
+                    Cantidad comprada: <strong>{{ detalle.cantidad }}</strong>
                 </span>
             </div>
             <table class="reparto-tabla">

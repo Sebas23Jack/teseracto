@@ -417,6 +417,11 @@ document.addEventListener("keydown", e => {
     if (e.key === "F12") e.preventDefault();
 });
 </script>
+<script>
+$(document).on('input', 'input[inputmode="numeric"], input[data-solo-numeros]', function () {
+    this.value = this.value.replace(/[^0-9]/g, '');
+});
+</script>
 {% block extra_js %}{% endblock %}
 </body>
 </html>

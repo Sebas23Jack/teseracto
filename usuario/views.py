@@ -6,6 +6,7 @@ from .forms import LoginForm, EmpleadoForm, ClienteForm, ProveedorForm, generar_
 from django.db import DatabaseError
 from .utils import enviar_credenciales, enviar_nueva_contrasena
 from django.http import JsonResponse
+from decimal import Decimal
 
 def login_view(request):
     if request.method == 'POST':
@@ -535,6 +536,11 @@ def cambiar_clave(request):
 @login_required
 def editar_perfil(request):
     persona = request.user
+    empleado = None
+    try:
+        empleado = persona.empleado
+    except Exception:
+        pass
     if request.method == 'POST':
         first_name = request.POST.get('first_name', '').strip()
         last_name = request.POST.get('last_name', '').strip()
@@ -566,9 +572,25 @@ def editar_perfil(request):
                 usuario_actualiza=persona.id,
                 descripcion=f'Perfil actualizado por {persona.username}'
             )
+
+            if empleado:
+                try:
+                    empleado.porcentaje_cliente = Decimal(request.POST.get('porcentaje_cliente', '0'))
+                    empleado.porcentaje_distribuidor = Decimal(request.POST.get('porcentaje_distribuidor', '0'))
+                    empleado.porcentaje_oferta = Decimal(request.POST.get('porcentaje_oferta', '0'))
+                except Exception:
+                    messages.error(request, 'Los porcentajes deben ser números válidos.')
+                else:
+                    if min(empleado.porcentaje_cliente, empleado.porcentaje_distribuidor, empleado.porcentaje_oferta) < 0:
+                        messages.error(request, 'Los porcentajes no pueden ser negativos.')
+                    else:
+                        empleado.save(
+                            update_fields=['porcentaje_cliente', 'porcentaje_distribuidor', 'porcentaje_oferta']
+                        )
+
             messages.success(request, 'Perfil actualizado correctamente.')
             return redirect('editar_perfil')
-    return render(request, 'editar_perfil.html', {'persona': persona})
+    return render(request, 'editar_perfil.html', {'persona': persona, 'empleado': empleado})
 
 from .models import Cliente, Proveedor
 
@@ -677,7 +699,7 @@ def proveedor_create(request):
         form = ProveedorForm(request.POST)
         if form.is_valid():
             proveedor = form.save(commit=False)
-            proveedor.username = form.cleaned_data.get('cedula') or form.cleaned_data.get('ruc', f'prov_{generar_password()[:8]}')
+            proveedor.username = form.cleaned_data.get('ruc') or f'prov_{generar_password()[:8]}'
             raw_password = generar_password()
             proveedor.set_password(raw_password)
             if empresa_id:

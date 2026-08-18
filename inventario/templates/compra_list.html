@@ -88,7 +88,6 @@
             <thead>
                 <tr>
                     <th>Código</th>
-                    <th>N° Autorización</th>
                     <th>Proveedor</th>
                     <th>Estado</th>
                     <th>Total</th>
@@ -100,7 +99,6 @@
                 {% for compra in compras %}
                 <tr>
                     <td><strong>{{ compra.codigo_compra }}</strong></td>
-                    <td>{{ compra.numero_autorizacion|default:"—" }}</td>
                     <td>{{ compra.proveedor_nombre|default:compra.proveedor_id }}</td>
                     <td>
                         <span class="badge-estado

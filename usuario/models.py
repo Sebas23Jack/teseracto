@@ -4,7 +4,7 @@ from empresa.models import Empresa, Sucursal,Localidad
 
 class Persona(AbstractUser):
     id = models.AutoField(primary_key=True)
-    cedula = models.CharField(max_length=20, unique=True, blank=True)
+    cedula = models.CharField(max_length=20, unique=True, blank=True, null=True)
     telefono = models.CharField(max_length=10, blank=True)    
     localidad = models.ForeignKey(Localidad, on_delete=models.CASCADE, null=True, blank=True)
     direccion = models.TextField(blank=True)
@@ -119,6 +119,9 @@ class Empleado(Persona):
         related_name='empleados'
     )
     fecha_ingreso = models.DateField(blank=True, null=True)
+    porcentaje_cliente = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    porcentaje_distribuidor = models.DecimalField(max_digits=5, decimal_places=2, default=0)
+    porcentaje_oferta = models.DecimalField(max_digits=5, decimal_places=2, default=0)
 
     class Meta:
         db_table = 'empleado'

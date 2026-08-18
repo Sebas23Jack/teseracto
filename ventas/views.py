@@ -270,6 +270,19 @@ def venta_create(request):
                     'config': config, 'es_proforma': es_proforma,
                 })
 
+            for item in productos:
+                prod_sin_precio = get_object_or_404(Producto, pk=item['producto_id'], estado=True)
+                if prod_sin_precio.precio_venta_cliente <= 0 or prod_sin_precio.precio_venta_distribuidor <= 0:
+                    messages.error(
+                        request,
+                        f'El producto "{prod_sin_precio.nombre}" no tiene definido el precio de cliente y distribuidor, '
+                        'no se puede vender. Defina sus precios antes de registrar la venta.'
+                    )
+                    return render(request, 'venta_form.html', {
+                        'form': form, 'caja': caja, 'publico_general': publico_general,
+                        'config': config, 'es_proforma': es_proforma,
+                    })
+
             form_ctx = {
                 'form': form, 'caja': caja, 'publico_general': publico_general,
                 'config': config, 'es_proforma': es_proforma,
@@ -940,6 +953,8 @@ def api_buscar_producto(request):
     for p in productos:
         stock = stock_map.get(p.id, p.stock)
         if stock <= 0:
+            continue
+        if p.precio_venta_cliente <= 0 or p.precio_venta_distribuidor <= 0:
             continue
         data.append({
             'id': p.id,

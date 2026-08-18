@@ -38,7 +38,8 @@ def caja_list(request):
             return render(request, 'caja_list.html', {'cajas': []})
         qs = qs.filter(empleado=empleado)
     cajas = qs.all().order_by('nombre')
-    return render(request, 'caja_list.html', {'cajas': cajas})
+    es_vendedor = request.user.groups.filter(name='Vendedor').exists()
+    return render(request, 'caja_list.html', {'cajas': cajas, 'es_vendedor': es_vendedor})
 
 @login_required
 @permission_required('caja.add_caja', raise_exception=True)
@@ -218,6 +219,8 @@ def caja_arqueo(request, pk):
         messages.error(request, ' La caja debe estar abierta para realizar un arqueo.')
         return redirect('caja_list')
 
+    es_vendedor = request.user.groups.filter(name='Vendedor').exists()
+
     if request.method == 'POST':
         form = ArqueoForm(request.POST)
         if form.is_valid():
@@ -255,15 +258,19 @@ def caja_arqueo(request, pk):
             )
             return redirect('caja_list')
     else:
-        form = ArqueoForm(initial={
-            'monto_fisico': caja.efectivo,
-            'monto_fisico_cheque': caja.cheque,
-            'monto_fisico_transferencia': caja.transferencia,
-        })
+        if es_vendedor:
+            form = ArqueoForm()
+        else:
+            form = ArqueoForm(initial={
+                'monto_fisico': caja.efectivo,
+                'monto_fisico_cheque': caja.cheque,
+                'monto_fisico_transferencia': caja.transferencia,
+            })
 
     return render(request, 'caja_arqueo.html', {
         'form': form,
         'caja': caja,
+        'es_vendedor': es_vendedor,
         'title': f'Arqueo de {caja.nombre}'
     })
 

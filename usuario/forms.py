@@ -120,7 +120,7 @@ class EmpleadoForm(forms.ModelForm):
                 message='El nombre solo puede contener letras y espacios.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el nombre'}),
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el nombre', 'maxlength': '150'}),
         label='Nombre'
     )
     last_name = forms.CharField(
@@ -131,24 +131,31 @@ class EmpleadoForm(forms.ModelForm):
                 message='El apellido solo puede contener letras y espacios.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el apellido'}),
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el apellido', 'maxlength': '150'}),
         label='Apellido'
     )
     cedula = forms.CharField(
-        max_length=20,
+        max_length=10,
         required=False,
         validators=[
             RegexValidator(
-                regex=r'^\d+$',
-                message='La cédula solo puede contener dígitos.'
+                regex=r'^\d{10}$',
+                message='La cédula debe tener exactamente 10 dígitos.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese la cédula'}),
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Cédula (10 dígitos)',
+            'maxlength': '10',
+            'inputmode': 'numeric',
+            'pattern': '[0-9]*',
+            'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"
+        }),
         label='Cédula'
     )
     email = forms.EmailField(
         required=True,
-        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com'}),
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com', 'maxlength': '254'}),
         label='Correo electrónico'
     )
     telefono = forms.CharField(
@@ -156,11 +163,18 @@ class EmpleadoForm(forms.ModelForm):
         max_length=10,
         validators=[
             RegexValidator(
-                regex=r'^\d+$',
-                message='El teléfono solo puede contener dígitos.'
+                regex=r'^\d{10}$',
+                message='El teléfono debe tener exactamente 10 dígitos.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'}),
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': '0987654321',
+            'maxlength': '10',
+            'inputmode': 'numeric',
+            'pattern': '[0-9]*',
+            'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"
+        }),
         label='Teléfono'
     )
     direccion = forms.CharField(
@@ -249,7 +263,7 @@ class EmpleadoForm(forms.ModelForm):
                 raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
             if Empleado.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('Esta cédula ya está registrada.')
-        return cedula
+        return cedula or None
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
@@ -382,13 +396,13 @@ class ClienteCrearForm(forms.ModelForm):
         model = Cliente
         fields = ['username', 'first_name', 'last_name', 'cedula', 'telefono', 'direccion', 'email']
         widgets = {
-            'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Usuario'}),
-            'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres'}),
-            'last_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellidos'}),
-            'cedula': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cédula'}),
-            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Teléfono'}),
+            'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Usuario', 'maxlength': '150'}),
+            'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres', 'maxlength': '150'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellidos', 'maxlength': '150'}),
+            'cedula': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cédula (10 dígitos)', 'maxlength': '10', 'inputmode': 'numeric', 'pattern': '[0-9]*', 'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"}),
+            'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321', 'maxlength': '10', 'inputmode': 'numeric', 'pattern': '[0-9]*', 'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"}),
             'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección'}),
-            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email', 'maxlength': '254'}),
         }
 
     def __init__(self, *args, **kwargs):
@@ -397,13 +411,34 @@ class ClienteCrearForm(forms.ModelForm):
         self.fields['telefono'].required = False
         self.fields['direccion'].required = False
 
+    def clean_cedula(self):
+        cedula = self.cleaned_data.get('cedula')
+        if cedula:
+            cedula = cedula.strip()
+            if not validar_cedula_ecuatoriana(cedula):
+                raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
+            if Cliente.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta cédula ya está registrada.')
+        return cedula or None
+
 
 class ClienteForm(forms.ModelForm):
-    first_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres'}), label='Nombres')
-    last_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellidos'}), label='Apellidos')
-    cedula = forms.CharField(max_length=20, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cédula'}), label='Cédula')
-    telefono = forms.CharField(max_length=10, required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'}), label='Teléfono')
-    email = forms.EmailField(required=False, widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com'}), label='Correo electrónico')
+    first_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres', 'maxlength': '150'}), label='Nombres')
+    last_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellidos', 'maxlength': '150'}), label='Apellidos')
+    cedula = forms.CharField(
+        max_length=10,
+        validators=[RegexValidator(regex=r'^\d{10}$', message='La cédula debe tener exactamente 10 dígitos.')],
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cédula (10 dígitos)', 'maxlength': '10', 'inputmode': 'numeric', 'pattern': '[0-9]*', 'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"}),
+        label='Cédula'
+    )
+    telefono = forms.CharField(
+        max_length=10,
+        required=False,
+        validators=[RegexValidator(regex=r'^\d{10}$', message='El teléfono debe tener exactamente 10 dígitos.')],
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321', 'maxlength': '10', 'inputmode': 'numeric', 'pattern': '[0-9]*', 'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"}),
+        label='Teléfono'
+    )
+    email = forms.EmailField(required=False, widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com', 'maxlength': '254'}), label='Correo electrónico')
     direccion = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Dirección completa'}), label='Dirección')
     tipo_cliente = forms.ChoiceField(choices=Cliente.TIPO_CLIENTE_CHOICES, widget=forms.Select(attrs={'class': 'form-control'}), label='Tipo de cliente')
     limite_credito = forms.DecimalField(max_digits=12, decimal_places=2, required=False, widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '0.00'}), label='Límite de crédito')
@@ -459,7 +494,7 @@ class ClienteForm(forms.ModelForm):
                 raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
             if Cliente.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('Esta cédula ya está registrada.')
-        return cedula
+        return cedula or None
 
     def clean_limite_credito(self):
         val = self.cleaned_data.get('limite_credito')
@@ -489,64 +524,47 @@ class ClienteForm(forms.ModelForm):
 
 
 class ProveedorForm(forms.ModelForm):
-    first_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres'}), label='Nombres')
-    last_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellidos'}), label='Apellidos')
-    cedula = forms.CharField(max_length=20, required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cédula'}), label='Cédula')
-    ruc = forms.CharField(max_length=20, required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'RUC'}), label='RUC')
-    telefono = forms.CharField(max_length=10, required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'}), label='Teléfono')
-    email = forms.EmailField(required=False, widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com'}), label='Correo electrónico')
-    direccion = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Dirección completa'}), label='Dirección')
-    condiciones_pago = forms.CharField(required=False, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: 30 días'}), label='Condiciones de pago')
-
-    provincia = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
-        required=False,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia'}),
-        label='Provincia'
+    ruc = forms.CharField(
+        max_length=13,
+        validators=[RegexValidator(regex=r'^\d{13}$', message='El RUC debe tener exactamente 13 dígitos.')],
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'RUC (13 dígitos)',
+            'maxlength': '13',
+            'inputmode': 'numeric',
+            'pattern': '[0-9]*',
+            'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"
+        }),
+        label='RUC'
     )
-    canton = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__padre__isnull=True).order_by('nombre'),
-        required=False,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),
-        label='Cantón'
+    first_name = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del proveedor', 'maxlength': '150'}),
+        label='Nombre'
     )
-    parroquia = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__padre__isnull=False).order_by('nombre'),
+    telefono = forms.CharField(
+        max_length=10,
         required=False,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),
-        label='Parroquia'
+        validators=[RegexValidator(regex=r'^\d{10}$', message='El teléfono debe tener exactamente 10 dígitos.')],
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': '0987654321',
+            'maxlength': '10',
+            'inputmode': 'numeric',
+            'pattern': '[0-9]*',
+            'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"
+        }),
+        label='Teléfono'
+    )
+    email = forms.EmailField(
+        required=False,
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com', 'maxlength': '254'}),
+        label='Correo electrónico'
     )
 
     class Meta:
         model = Proveedor
-        fields = ['first_name', 'last_name', 'cedula', 'ruc', 'telefono', 'email', 'direccion', 'condiciones_pago']
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if self.instance and self.instance.pk and self.instance.localidad:
-            loc = self.instance.localidad
-            if loc.padre:
-                if loc.padre.padre is None:
-                    self.fields['canton'].initial = loc.pk
-                    self.fields['provincia'].initial = loc.padre.pk
-                else:
-                    self.fields['parroquia'].initial = loc.pk
-                    self.fields['canton'].initial = loc.padre.pk
-                    self.fields['provincia'].initial = loc.padre.padre.pk
-            else:
-                self.fields['provincia'].initial = loc.pk
-
-    def clean_cedula(self):
-        cedula = self.cleaned_data.get('cedula')
-        if cedula:
-            cedula = cedula.strip()
-            if cedula == '9999999999':
-                return cedula
-            if not validar_cedula_ecuatoriana(cedula):
-                raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
-            if Proveedor.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
-                raise forms.ValidationError('Esta cédula ya está registrada.')
-        return cedula
+        fields = ['first_name', 'ruc', 'telefono', 'email']
 
     def clean_ruc(self):
         ruc = self.cleaned_data.get('ruc')
@@ -557,21 +575,3 @@ class ProveedorForm(forms.ModelForm):
             if Proveedor.objects.filter(ruc=ruc).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('Este RUC ya está registrado.')
         return ruc
-
-    def save(self, commit=True):
-        instance = super().save(commit=False)
-        provincia = self.cleaned_data.get('provincia')
-        canton = self.cleaned_data.get('canton')
-        parroquia = self.cleaned_data.get('parroquia')
-        if parroquia:
-            instance.localidad = parroquia
-        elif canton:
-            instance.localidad = canton
-        elif provincia:
-            instance.localidad = provincia
-        else:
-            instance.localidad = None
-        if commit:
-            instance.save()
-            self.save_m2m()
-        return instance
