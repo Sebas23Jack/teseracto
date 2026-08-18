@@ -14,7 +14,7 @@ from auditoria.models import Auditoria
 def _get_caja_scoped(request, pk):
     """Obtiene una caja verificando que el usuario (no superusuario) sea su cajero."""
     caja = get_object_or_404(Caja, pk=pk)
-    if request.user.is_superuser or request.user.groups.filter(name='Admin').exists():
+    if es_admin(request.user):
         return caja
     try:
         empleado = request.user.empleado
@@ -24,12 +24,16 @@ def _get_caja_scoped(request, pk):
         pass
     raise PermissionDenied('No tienes acceso a esta caja.')
 
+
+def es_admin(user):
+    return user.is_superuser or user.groups.filter(name='Admin').exists()
+
 @login_required
 @permission_required('caja.view_caja', raise_exception=True)
 def caja_list(request):
     qs = Caja.objects.select_related('empleado')
-    es_admin = request.user.is_superuser or request.user.groups.filter(name='Admin').exists()
-    if not es_admin:
+    es_admin_ = es_admin(request.user)
+    if not es_admin_:
         try:
             empleado = request.user.empleado
             if empleado is None:
@@ -39,8 +43,7 @@ def caja_list(request):
             return render(request, 'caja_list.html', {'cajas': []})
         qs = qs.filter(empleado=empleado)
     cajas = qs.all().order_by('nombre')
-    es_vendedor = request.user.groups.filter(name='Vendedor').exists()
-    return render(request, 'caja_list.html', {'cajas': cajas, 'es_vendedor': es_vendedor})
+    return render(request, 'caja_list.html', {'cajas': cajas, 'es_vendedor': not es_admin_, 'es_admin': es_admin_})
 
 @login_required
 @permission_required('caja.add_caja', raise_exception=True)
@@ -74,8 +77,9 @@ def caja_create(request):
     return render(request, 'caja_form.html', {'form': form, 'title': 'Nueva Caja'})
 
 @login_required
-@permission_required('caja.change_caja', raise_exception=True)
 def caja_edit(request, pk):
+    if not es_admin(request.user):
+        raise PermissionDenied('Solo el administrador puede editar las cajas.')
     caja = _get_caja_scoped(request, pk)
     datos_anteriores = {
         'nombre': caja.nombre,
@@ -124,8 +128,9 @@ def caja_edit(request, pk):
 
 
 @login_required
-@permission_required('caja.change_caja', raise_exception=True)
 def caja_desactivar(request, pk):
+    if not es_admin(request.user):
+        raise PermissionDenied('Solo el administrador puede desactivar una caja.')
     caja = _get_caja_scoped(request, pk)
     if caja.estado_caja:
         messages.error(request, ' No se puede desactivar una caja abierta. Ciérrela primero.')
@@ -278,8 +283,9 @@ def caja_arqueo(request, pk):
     })
 
 @login_required
-@permission_required('caja.change_caja', raise_exception=True)
 def caja_cerrar(request, pk):
+    if not es_admin(request.user):
+        raise PermissionDenied('Solo el administrador puede cerrar la caja.')
     caja = _get_caja_scoped(request, pk)
     if not caja.estado_caja:
         messages.error(request, ' La caja ya está cerrada.')

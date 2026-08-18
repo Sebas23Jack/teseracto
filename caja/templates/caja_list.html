@@ -89,8 +89,8 @@
                         {% endif %}
                     </td>
                     <td>
-                        {% if perms.caja.change_caja %}
-                                <a href="{% url 'caja_edit' c.id %}" class="btn-accion btn-editar" title="Editar"><i class="fas fa-pencil-alt"></i></a>
+                        {% if es_admin %}
+                            <a href="{% url 'caja_edit' c.id %}" class="btn-accion btn-editar" title="Editar"><i class="fas fa-pencil-alt"></i></a>
                         {% endif %}
                         {% if perms.caja.view_caja %}<a href="{% url 'caja_historial' c.id %}" class="btn-accion btn-historial" title="Historial"><i class="fas fa-history"></i></a>{% endif %}
                         
@@ -100,19 +100,19 @@
                                 {% if perms.caja.change_caja %}
                                     {% if not c.arqueo_realizado %}
                                         <a href="{% url 'caja_arqueo' c.id %}" class="btn-accion btn-arqueo" title="Realizar arqueo"><i class="fas fa-check-double"></i></a>
-                                        <span class="btn-accion btn-cerrar btn-accion-disabled" title="Debe realizar el arqueo antes de cerrar"><i class="fas fa-door-closed"></i></span>
+                                        {% if es_admin %}<span class="btn-accion btn-cerrar btn-accion-disabled" title="Debe realizar el arqueo antes de cerrar"><i class="fas fa-door-closed"></i></span>{% endif %}
                                     {% else %}
                                         <span class="btn-accion btn-arqueo btn-accion-disabled" title="Arqueo ya realizado"><i class="fas fa-check-double"></i></span>
-                                        <a href="{% url 'caja_cerrar' c.id %}" class="btn-accion btn-cerrar" title="Cerrar caja"><i class="fas fa-door-closed"></i></a>
+                                        {% if es_admin %}<a href="{% url 'caja_cerrar' c.id %}" class="btn-accion btn-cerrar" title="Cerrar caja"><i class="fas fa-door-closed"></i></a>{% endif %}
                                     {% endif %}
                                 {% endif %}
                                 {% if perms.caja.add_cajamovimiento %}<a href="{% url 'caja_movimiento' c.id %}" class="btn-accion btn-movimiento" title="Realizar movimiento"><i class="fas fa-exchange-alt"></i></a>{% endif %}
                                 
                             {% else %}
                                 {% if perms.caja.change_caja %}<a href="{% url 'caja_abrir' c.id %}" class="btn-accion btn-abrir" title="Abrir caja"><i class="fas fa-door-open"></i></a>{% endif %}
-                                {% if perms.caja.delete_caja %}<button class="btn-accion btn-desactivar btnDesactivarCaja" data-url="{% url 'caja_desactivar' c.id %}" data-nombre="{{ c.nombre }}" title="Desactivar"><i class="fas fa-toggle-off"></i></button>{% endif %}
+                                {% if es_admin %}{% if perms.caja.delete_caja %}<button class="btn-accion btn-desactivar btnDesactivarCaja" data-url="{% url 'caja_desactivar' c.id %}" data-nombre="{{ c.nombre }}" title="Desactivar"><i class="fas fa-toggle-off"></i></button>{% endif %}{% endif %}
                                 {% if perms.caja.change_caja %}<span class="btn-accion btn-arqueo btn-accion-disabled" title="La caja debe estar abierta para arqueo"><i class="fas fa-check-double"></i></span>{% endif %}
-                                {% if perms.caja.change_caja %}<span class="btn-accion btn-cerrar btn-accion-disabled" title="Ya está cerrada"><i class="fas fa-door-closed"></i></span>{% endif %}
+                                {% if es_admin %}{% if perms.caja.change_caja %}<span class="btn-accion btn-cerrar btn-accion-disabled" title="Ya está cerrada"><i class="fas fa-door-closed"></i></span>{% endif %}{% endif %}
                                 {% if perms.caja.add_cajamovimiento %}<span class="btn-accion btn-movimiento btn-accion-disabled" title="Caja cerrada"><i class="fas fa-exchange-alt"></i></span>{% endif %}
                                 
                             {% endif %}
@@ -120,9 +120,9 @@
                         {% else %}
                             {% if perms.caja.change_caja %}<span class="btn-accion btn-abrir btn-accion-disabled" title="Inactiva"><i class="fas fa-door-open"></i></span>{% endif %}
                             {% if perms.caja.change_caja %}<span class="btn-accion btn-arqueo btn-accion-disabled" title="Inactiva"><i class="fas fa-check-double"></i></span>{% endif %}
-                            {% if perms.caja.change_caja %}<span class="btn-accion btn-cerrar btn-accion-disabled" title="Inactiva"><i class="fas fa-door-closed"></i></span>{% endif %}
+                            {% if es_admin %}{% if perms.caja.change_caja %}<span class="btn-accion btn-cerrar btn-accion-disabled" title="Inactiva"><i class="fas fa-door-closed"></i></span>{% endif %}{% endif %}
                             {% if perms.caja.add_cajamovimiento %}<span class="btn-accion btn-movimiento btn-accion-disabled" title="Inactiva"><i class="fas fa-exchange-alt"></i></span>{% endif %}
-                            {% if perms.caja.delete_caja %}<span class="btn-accion btn-desactivar btn-accion-disabled" title="Inactiva"><i class="fas fa-toggle-off"></i></span>{% endif %}
+                            {% if es_admin %}{% if perms.caja.delete_caja %}<span class="btn-accion btn-desactivar btn-accion-disabled" title="Inactiva"><i class="fas fa-toggle-off"></i></span>{% endif %}{% endif %}
                         {% endif %}
                     </td>
                 </tr>
