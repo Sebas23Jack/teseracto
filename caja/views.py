@@ -14,7 +14,7 @@ from auditoria.models import Auditoria
 def _get_caja_scoped(request, pk):
     """Obtiene una caja verificando que el usuario (no superusuario) sea su cajero."""
     caja = get_object_or_404(Caja, pk=pk)
-    if request.user.is_superuser:
+    if request.user.is_superuser or request.user.groups.filter(name='Admin').exists():
         return caja
     try:
         empleado = request.user.empleado
@@ -28,7 +28,8 @@ def _get_caja_scoped(request, pk):
 @permission_required('caja.view_caja', raise_exception=True)
 def caja_list(request):
     qs = Caja.objects.select_related('empleado')
-    if not request.user.is_superuser:
+    es_admin = request.user.is_superuser or request.user.groups.filter(name='Admin').exists()
+    if not es_admin:
         try:
             empleado = request.user.empleado
             if empleado is None:
