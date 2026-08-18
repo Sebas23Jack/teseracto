@@ -644,9 +644,7 @@ def producto_create(request):
 @login_required
 @permission_required('inventario.change_producto', raise_exception=True)
 def producto_edit(request, pk):
-    producto = get_object_or_404(
-        Producto.objects.filter(scope_empresa_q(request.user)), pk=pk
-    )
+    producto = get_object_or_404(Producto, pk=pk)
 
     old_data = {
         'codigo': producto.codigo,
@@ -701,9 +699,7 @@ def producto_edit(request, pk):
 @login_required
 @permission_required('inventario.change_producto', raise_exception=True)
 def producto_precios(request, pk):
-    producto = get_object_or_404(
-        Producto.objects.filter(scope_empresa_q(request.user)), pk=pk
-    )
+    producto = get_object_or_404(Producto, pk=pk)
 
     old_data = {
         'precio_compra': float(producto.precio_compra),
@@ -756,9 +752,7 @@ def producto_precios(request, pk):
 @login_required
 @permission_required('inventario.change_producto', raise_exception=True)
 def producto_toggle_estado(request, pk):
-    producto = get_object_or_404(
-        Producto.objects.filter(scope_empresa_q(request.user)), pk=pk
-    )
+    producto = get_object_or_404(Producto, pk=pk)
     old_estado = producto.estado
     nuevo_estado = not old_estado
     producto.estado = nuevo_estado
