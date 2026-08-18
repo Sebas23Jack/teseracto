@@ -30,6 +30,8 @@ urlpatterns = [
     path('productos/precios/<int:pk>/', views.producto_precios, name='producto_precios'),
     path('productos/toggle_estado/<int:pk>/', views.producto_toggle_estado, name='producto_toggle_estado'),
 
+    path('kardex/', views.kardex_list, name='kardex_list'),
+
     path('bodegas/productos_asignados/<int:bodega_id>/', views.bodega_productos_asignados, name='bodega_productos_asignados'),
     path('bodegas/asignar_producto/<int:bodega_id>/', views.bodega_asignar_producto, name='bodega_asignar_producto'),
     path('bodegas/asignacion/<int:pk>/actualizar_porcentajes/', views.bodega_asignacion_actualizar_porcentajes, name='bodega_asignacion_actualizar_porcentajes'),

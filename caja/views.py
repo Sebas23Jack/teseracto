@@ -178,6 +178,7 @@ def caja_abrir(request, pk):
 
     if request.method == 'POST':
         caja.estado_caja = True
+        caja.arqueo_realizado = False
         caja.usuario_actualiza = request.user.id
         caja.save()
 
@@ -231,6 +232,7 @@ def caja_arqueo(request, pk):
             caja.monto_fisico_arqueo = monto_fisico
             caja.monto_fisico_cheque_arqueo = monto_cheque
             caja.monto_fisico_transferencia_arqueo = monto_transferencia
+            caja.arqueo_realizado = True
             caja.usuario_actualiza = request.user.id
             caja.save()
 
@@ -288,7 +290,7 @@ def caja_cerrar(request, pk):
         + caja.monto_fisico_cheque_arqueo
         + caja.monto_fisico_transferencia_arqueo
     )
-    if caja.monto_fisico_arqueo == 0 and caja.monto_fisico_cheque_arqueo == 0 and caja.monto_fisico_transferencia_arqueo == 0:
+    if not caja.arqueo_realizado:
         messages.warning(request, ' Debe realizar un arqueo antes de cerrar la caja.')
         return redirect('caja_arqueo', pk=caja.pk)
 
@@ -325,6 +327,9 @@ def caja_cerrar(request, pk):
             caja.monto_total = 10
             caja.estado_caja = False
             caja.monto_fisico_arqueo = 0
+            caja.monto_fisico_cheque_arqueo = 0
+            caja.monto_fisico_transferencia_arqueo = 0
+            caja.arqueo_realizado = False
             caja.usuario_actualiza = request.user.id
             caja.save()
 

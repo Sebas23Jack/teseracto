@@ -70,6 +70,8 @@ class Caja(models.Model):
         decimal_places=2,
         default=0
     )
+
+    arqueo_realizado = models.BooleanField(default=False)
     
     estado_caja = models.BooleanField(default=True)
 

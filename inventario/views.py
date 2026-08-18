@@ -909,8 +909,49 @@ from .forms import CompraCreateForm, AutorizarCompraForm, PagarCompraForm
 from usuario.models import Proveedor
 from empresa.models import ConfiguracionEmpresa, Empresa
 from auditoria.models import Auditoria
-from inventario.models import Producto, Bodega, BodegaProducto
+from inventario.models import Producto, Bodega, BodegaProducto, Kardex
 from django.utils import timezone
+
+@login_required
+@permission_required('inventario.view_kardex', raise_exception=True)
+def kardex_list(request):
+    tipo = request.GET.get('tipo', '')
+    bodega_id = request.GET.get('bodega', '')
+
+    registros = Kardex.objects.all().order_by('-fecha_crea')
+
+    if tipo in ('E', 'S'):
+        registros = registros.filter(tipo_movimiento=tipo)
+    if bodega_id.isdigit():
+        registros = registros.filter(bodega_codigo=bodega_id)
+
+    nombres_producto = {p.id: f"{p.codigo} - {p.nombre}" for p in Producto.objects.all()}
+    nombres_bodega = {b.id: b.nombre for b in Bodega.objects.all()}
+
+    filas = []
+    for k in registros:
+        filas.append({
+            'id': k.id,
+            'fecha_crea': k.fecha_crea,
+            'producto': nombres_producto.get(k.producto_codigo, f"Código {k.producto_codigo}"),
+            'bodega': nombres_bodega.get(k.bodega_codigo, '—'),
+            'tipo_movimiento': k.tipo_movimiento,
+            'detalle': k.detalle,
+            'cantidad_entrada': k.cantidad_entrada,
+            'costo_unitario_entrada': k.costo_unitario_entrada,
+            'costo_total_entrada': k.costo_total_entrada,
+            'cantidad_salida': k.cantidad_salida,
+            'costo_unitario_salida': k.costo_unitario_salida,
+            'costo_total_salida': k.costo_total_salida,
+            'estado': k.estado,
+        })
+
+    return render(request, 'kardex_list.html', {
+        'kardex': filas,
+        'tipo': tipo,
+        'bodega_id': bodega_id,
+        'bodegas': Bodega.objects.all().order_by('nombre'),
+    })
 
 def _obtener_impuestos_por_empresa(empresa_id):
     configs = {

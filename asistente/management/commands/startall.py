@@ -25,6 +25,21 @@ def _detectar_certificado():
     return None, None
 
 
+def _buscar_sql(base):
+    candidatas = []
+    env_sql = os.getenv("IMPORTAR_SQL", "").strip()
+    if env_sql:
+        candidatas.append(env_sql)
+    candidatas.append(os.path.join(base, "solucion_ventas.sql"))
+    descargas = os.path.join(os.path.expanduser("~"), "Downloads")
+    candidatas.append(os.path.join(descargas, "solucion_ventas (1).sql"))
+    candidatas.append(os.path.join(descargas, "solucion_ventas.sql"))
+    for ruta in candidatas:
+        if os.path.exists(ruta):
+            return ruta
+    return None
+
+
 class Command(BaseCommand):
     help = "Configura y arranca Django + Gradio para suencarguito.de"
 
@@ -66,8 +81,23 @@ class Command(BaseCommand):
         else:
             self.stdout.write(self.style.WARNING(f"   {result.stderr[:200]}"))
 
+        # 3.5 Importar datos del sistema anterior a esta base
+        ruta_sql = _buscar_sql(base)
+        if ruta_sql:
+            self.stdout.write(self.style.NOTICE(f"3/5 Importando datos desde: {ruta_sql}"))
+            result = subprocess.run(
+                [sys.executable, "manage.py", "importardatos", ruta_sql],
+                cwd=base, capture_output=True, text=True,
+            )
+            if result.returncode == 0:
+                self.stdout.write(self.style.SUCCESS("   Datos importados correctamente"))
+            else:
+                self.stdout.write(self.style.WARNING(f"   {result.stderr[:200]}"))
+        else:
+            self.stdout.write(self.style.WARNING("   No se encontró SQL de importación, se omite"))
+
         # 4. Arrancar servidores
-        self.stdout.write(self.style.NOTICE("3/5 Arrancando servidores..."))
+        self.stdout.write(self.style.NOTICE("4/5 Arrancando servidores..."))
         self.stdout.write("")
         self.stdout.write(self.style.SUCCESS("=" * 50))
         self.stdout.write(self.style.SUCCESS(f"  TESERACTO - {host}"))
