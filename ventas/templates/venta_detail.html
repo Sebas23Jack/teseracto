@@ -117,12 +117,12 @@
                 <span class="info-value">{{ venta.get_tipo_venta_display }}</span>
             </div>
             <div class="info-item">
-                <span class="info-label"><i class="fas fa-money-bill-wave"></i> Metodo pago:</span>
+                <span class="info-label"><i class="fas fa-money-bill-wave"></i> Método pago:</span>
                 <span class="info-value">{{ venta.get_metodo_pago_display }}</span>
             </div>
             {% if venta.observacion %}
             <div class="info-item" style="grid-column: span 2;">
-                <span class="info-label"><i class="fas fa-comment-dots"></i> Observacion:</span>
+                <span class="info-label"><i class="fas fa-comment-dots"></i> Observación:</span>
                 <span class="info-value">{{ venta.observacion }}</span>
             </div>
             {% endif %}
@@ -165,13 +165,13 @@
         {% if venta.tipo_venta == 'CREDITO' and venta.credito %}
         {% with pago=venta.credito %}
         <div class="credito-card" style="margin-top:1.5rem;">
-            <h3><i class="fas fa-hand-holding-usd"></i> Informacion de Credito</h3>
+            <h3><i class="fas fa-hand-holding-usd"></i> Información de Crédito</h3>
             <div class="info-grid">
                 <div class="info-item"><span class="info-label">Entrada:</span> <span class="info-value text-mono">${{ pago.entrada|floatformat:2 }}</span></div>
                 <div class="info-item"><span class="info-label">Saldo financiado:</span> <span class="info-value text-mono">${{ pago.saldo_financiado|floatformat:2 }}</span></div>
                 <div class="info-item"><span class="info-label">N Cuotas:</span> <span class="info-value">{{ pago.numero_cuotas }}</span></div>
                 <div class="info-item"><span class="info-label">Valor cuota:</span> <span class="info-value text-mono">${{ pago.monto_cuota|floatformat:2 }}</span></div>
-                <div class="info-item"><span class="info-label">Interes:</span> <span class="info-value">{{ pago.porcentaje_interes }}%</span></div>
+                <div class="info-item"><span class="info-label">Interés:</span> <span class="info-value">{{ pago.porcentaje_interes }}%</span></div>
                 <div class="info-item"><span class="info-label">Total financiado:</span> <span class="info-value text-mono"><strong>${{ pago.monto_total|floatformat:2 }}</strong></span></div>
                 <div class="info-item"><span class="info-label">Fecha inicio:</span> <span class="info-value">{{ pago.fecha_inicio|date:"d/m/Y" }}</span></div>
                 <div class="info-item"><span class="info-label">Fecha fin:</span> <span class="info-value">{{ pago.fecha_fin|date:"d/m/Y" }}</span></div>
@@ -296,7 +296,7 @@
         {% if venta.tipo_venta == 'CREDITO' and venta.credito and venta.credito.contrato_pdf %}
         <div id="preview-contrato" class="pdf-panel panel-contrato">
             <div class="pdf-panel-header">
-                <strong style="color:#7c3aed;"><i class="fas fa-file-contract" style="color:#7c3aed;"></i> Contrato de Credito</strong>
+                <strong style="color:#7c3aed;"><i class="fas fa-file-contract" style="color:#7c3aed;"></i> Contrato de Crédito</strong>
                 <div class="pdf-actions">
                     <a href="{{ venta.credito.contrato_pdf.url }}" target="_blank" style="background:#059669;"><i class="fas fa-external-link-alt"></i> Abrir</a>
                     <a href="{{ venta.credito.contrato_pdf.url }}" download style="background:#2563eb;"><i class="fas fa-download"></i> Descargar</a>
@@ -312,7 +312,7 @@
             {% if cuota.comprobante %}
             <div id="preview-pagare-{{ cuota.id }}" class="pdf-panel panel-pagare">
                 <div class="pdf-panel-header">
-                    <strong style="color:#059669;"><i class="fas fa-file-pdf" style="color:#059669;"></i> Pagare - Cuota {{ cuota.numero_cuota }}</strong>
+                    <strong style="color:#059669;"><i class="fas fa-file-pdf" style="color:#059669;"></i> Pagaré - Cuota {{ cuota.numero_cuota }}</strong>
                     <div class="pdf-actions">
                         <a href="{{ cuota.comprobante.url }}" target="_blank" style="background:#059669;"><i class="fas fa-external-link-alt"></i> Abrir</a>
                         <a href="{{ cuota.comprobante.url }}" download style="background:#2563eb;"><i class="fas fa-download"></i> Descargar</a>
@@ -351,7 +351,7 @@
             </div>
         </div>
         <div class="info-item" style="flex-direction:column; gap:0.3rem; margin-bottom:1rem;">
-            <span class="info-label">Observacion (opcional)</span>
+            <span class="info-label">Observación (opcional)</span>
             <input type="text" name="observacion" placeholder="Ej: Pago parcial cuota 1"
                    style="padding:0.5rem 0.7rem; border:1px solid #e2e8f0; border-radius:10px; font-size:0.9rem; width:100%;">
         </div>
@@ -365,7 +365,7 @@
 {% if venta.estado == 'PROFORMA' %}
 <div class="detail-card" id="convertirSection" style="margin-top:1.5rem; display:none;">
     <div class="section-title" style="margin-top:0;"><i class="fas fa-sync-alt"></i> Convertir Proforma a Venta</div>
-    <p style="color:#64748b; font-size:0.9rem; margin-bottom:1rem;">Seleccione el tipo de venta. Si es credito, el sistema calculara entrada y cuotas segun la configuracion.</p>
+    <p style="color:#64748b; font-size:0.9rem; margin-bottom:1rem;">Seleccione el tipo de venta. Si es crédito, el sistema calculará entrada y cuotas según la configuración.</p>
     <form method="post" action="{% url 'convertir_proforma' pk=venta.pk %}">
         {% csrf_token %}
         <input type="hidden" name="cliente_id" value="{{ venta.cliente.id }}">
@@ -374,11 +374,11 @@
                 <span class="info-label">Tipo de venta</span>
                 <select name="tipo_venta" id="convTipoVenta" style="padding:0.5rem 0.7rem; border:1px solid #e2e8f0; border-radius:10px; font-size:0.9rem; width:100%;">
                     <option value="CONTADO">Contado</option>
-                    <option value="CREDITO">Credito</option>
+                    <option value="CREDITO">Crédito</option>
                 </select>
             </div>
             <div class="info-item" style="flex-direction:column; gap:0.3rem;">
-                <span class="info-label">Metodo de pago</span>
+                <span class="info-label">Método de pago</span>
                 <select name="metodo_pago" style="padding:0.5rem 0.7rem; border:1px solid #e2e8f0; border-radius:10px; font-size:0.9rem; width:100%;">
                     <option value="EFECTIVO">Efectivo</option>
                     <option value="TRANSFERENCIA">Transferencia</option>
@@ -387,7 +387,7 @@
             </div>
         </div>
         <div class="info-item" style="flex-direction:column; gap:0.3rem; margin-bottom:1rem;">
-            <span class="info-label">Monto pagado (para contado) / Entrada (para credito)</span>
+            <span class="info-label">Monto pagado (para contado) / Entrada (para crédito)</span>
             <input type="number" name="monto_pagado" step="0.01" min="0" value="{{ venta.total }}" placeholder="0.00"
                    style="padding:0.5rem 0.7rem; border:1px solid #e2e8f0; border-radius:10px; font-size:0.9rem; width:100%;">
         </div>
@@ -412,7 +412,7 @@ document.addEventListener('DOMContentLoaded', function() {
             var self = this;
             Swal.fire({
                 title: 'Registrar pago',
-                text: 'Se registrara el pago de la cuota seleccionada.',
+                text: 'Se registrará el pago de la cuota seleccionada.',
                 icon: 'question',
                 showCancelButton: true,
                 confirmButtonColor: '#059669',
@@ -429,14 +429,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     }).then(function(resp) { return resp.json(); })
                     .then(function(json) {
                         if (json.success) {
-                            Swal.fire('Exito', json.mensaje || 'Pago registrado.', 'success').then(function() {
+                            Swal.fire('Éxito', json.mensaje || 'Pago registrado.', 'success').then(function() {
                                 window.location.href = window.location.pathname + '?show=pago-registrado';
                             });
                         } else {
                             Swal.fire('Error', json.error || 'No se pudo registrar el pago.', 'error');
                         }
                     }).catch(function() {
-                        Swal.fire('Error', 'Error de conexion.', 'error');
+                        Swal.fire('Error', 'Error de conexión.', 'error');
                     });
                 }
             });
@@ -466,8 +466,8 @@ document.addEventListener('DOMContentLoaded', function() {
         var form = e.target.closest('form');
         var tipoVenta = form.querySelector('[name="tipo_venta"]').value;
         var texto = tipoVenta === 'CREDITO'
-            ? 'Se convertira esta proforma a una venta a credito. Se descontara stock y se generara el contrato de credito.'
-            : 'Se convertira esta proforma a una venta de contado. Se descontara stock y se registrara el pago en caja.';
+            ? 'Se convertirá esta proforma a una venta a crédito. Se descontará stock y se generará el contrato de crédito.'
+            : 'Se convertirá esta proforma a una venta de contado. Se descontará stock y se registrará el pago en caja.';
 
         Swal.fire({
             title: 'Convertir proforma?',

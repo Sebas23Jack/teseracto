@@ -104,6 +104,15 @@
         margin-top: 4px;
         display: block;
     }
+    .field-warning {
+        font-size: 0.78rem;
+        color: #b45309;
+        margin-top: 0.3rem;
+        display: none;
+        align-items: center;
+        gap: 4px;
+    }
+    .field-warning.show { display: flex; }
     @media (max-width: 768px) {
         .form-card { margin: 1rem; padding: 1.5rem; }
         .form-actions { flex-direction: column; }
@@ -157,7 +166,7 @@
         <div style="display:flex;gap:8px;align-items:center;">
           {{ field }}
           {% if field.name == 'categoria' %}
-            <button type="button" class="btn-quick-add" onclick="abrirModal('categoria')" title="Crear categoria">
+            <button type="button" class="btn-quick-add" onclick="abrirModal('categoria')" title="Crear categoría">
               <i class="fas fa-plus"></i>
             </button>
           {% elif field.name == 'unidad_medida' %}
@@ -216,9 +225,9 @@
     var body = document.getElementById('modalBody');
     
     var forms = {
-      categoria: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Electrónicos"></div><div class="modal-form-group"><label>Descripcion</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripcion (opcional)"></textarea></div>',
+      categoria: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Electrónicos"></div><div class="modal-form-group"><label>Descripción</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripción (opcional)"></textarea></div>',
       unidad: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Kilogramo"></div><div class="modal-form-group"><label>Abreviatura *</label><input type="text" id="modal-abreviatura" class="form-control" placeholder="Ej: kg" maxlength="10"></div>',
-      marca: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Samsung"></div><div class="modal-form-group"><label>Descripcion</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripcion (opcional)"></textarea></div>'
+      marca: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Samsung"></div><div class="modal-form-group"><label>Descripción</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripción (opcional)"></textarea></div>'
     };
     
     var titles = {
@@ -272,7 +281,7 @@
       });
     }).then(function(result) {
       if (result.ok && result.status === 200) {
-        Swal.fire('Exito', 'Registro creado correctamente.', 'success');
+        Swal.fire('Éxito', 'Registro creado correctamente.', 'success');
         cerrarModal();
         var selectMap = { categoria: 'id_categoria', unidad: 'id_unidad_medida', marca: 'id_marca' };
         location.reload();
@@ -280,7 +289,7 @@
         Swal.fire('Error', 'No se pudo crear el registro. Verifique los datos.', 'error');
       }
     }).catch(function() {
-      Swal.fire('Error', 'Error de conexion.', 'error');
+      Swal.fire('Error', 'Error de conexión.', 'error');
     });
   }
 
@@ -291,25 +300,174 @@
   var formEl = document.getElementById('productoForm');
   formEl.addEventListener('submit', function(e) {
     e.preventDefault();
-    Swal.fire({
-        title: '¿Está seguro?',
-        text: "Se guardarán los cambios del producto.",
+
+    var nombre = document.getElementById('id_nombre').value.trim();
+    var descripcion = (document.getElementById('id_descripcion') || {}).value || '';
+    var stockMin = parseFloat(document.getElementById('id_stock_minimo').value) || 0;
+    var stockMax = parseFloat(document.getElementById('id_stock_maximo').value) || 0;
+
+    if (!nombre) {
+      Swal.fire('Error', 'El nombre del producto es obligatorio.', 'error');
+      return;
+    }
+
+    if (nombre.length < 3) {
+      Swal.fire('Error', 'El nombre debe tener al menos 3 caracteres.', 'error');
+      return;
+    }
+
+    var nombreMayus = nombre.toUpperCase();
+    if (/^[\d\s]+$/.test(nombreMayus)) {
+      Swal.fire('Error', 'El nombre no puede contener solo numeros.', 'error');
+      return;
+    }
+
+    var typos = detectarErroresOrtografia(nombre);
+    if (typos.length > 0) {
+      Swal.fire({
+        title: 'Posible error de ortografia',
+        html: 'Se detectaron posibles errores en el nombre:<br><strong>' + typos.join(', ') + '</strong><br><br>Verifique antes de guardar.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#1a7fe8',
         cancelButtonColor: '#d33',
-        confirmButtonText: 'Sí, guardar',
-        cancelButtonText: 'Cancelar'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            Swal.fire({
-            title: 'Guardando...',
-            allowOutsideClick: false,
-            didOpen: () => Swal.showLoading()
-          });
-          formEl.submit();
-        }
-    });
+        confirmButtonText: 'Continuar de todas formas',
+        cancelButtonText: 'Corregir'
+      }).then(function(result) {
+        if (!result.isConfirmed) return;
+        continuarSubmit();
+      });
+      return;
+    }
+
+    if (descripcion.length > 0) {
+      var typosDesc = detectarErroresOrtografia(descripcion);
+      if (typosDesc.length > 0) {
+        Swal.fire({
+          title: 'Posible error de ortografia',
+          html: 'Se detectaron posibles errores en la descripcion:<br><strong>' + typosDesc.join(', ') + '</strong><br><br>Verifique antes de guardar.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#1a7fe8',
+          cancelButtonColor: '#d33',
+          confirmButtonText: 'Continuar de todas formas',
+          cancelButtonText: 'Corregir'
+        }).then(function(result) {
+          if (!result.isConfirmed) return;
+          continuarSubmit();
+        });
+        return;
+      }
+    }
+
+    if (stockMin > stockMax) {
+      Swal.fire('Error', 'El stock minimo (' + stockMin + ') no puede ser mayor al stock maximo (' + stockMax + ').', 'error');
+      return;
+    }
+
+    continuarSubmit();
   });
+
+  function continuarSubmit() {
+    Swal.fire({
+      title: 'Guardando...',
+      allowOutsideClick: false,
+      didOpen: function() { Swal.showLoading(); }
+    });
+    formEl.submit();
+  }
+
+  function detectarErroresOrtografia(texto) {
+    var errores = [];
+    var palabras = texto.split(/\s+/);
+
+    var vocales = 'AEIOU';
+    for (var v = 0; v < vocales.length; v++) {
+      var tripleVocal = new RegExp(vocales[v] + '{3,}', 'g');
+      if (tripleVocal.test(texto)) {
+        errores.push('Triple vocal "' + vocales[v].toLowerCase() + vocales[v].toLowerCase() + vocales[v].toLowerCase() + '"');
+      }
+    }
+
+    for (var i = 0; i < palabras.length; i++) {
+      var palabra = palabras[i].toUpperCase().replace(/[^A-Z]/g, '');
+      if (palabra.length < 3) continue;
+
+      var tripleConsonante = palabra.match(/([^AEIOU])\1{2,}/g);
+      if (tripleConsonante) {
+        for (var t = 0; t < tripleConsonante.length; t++) {
+          errores.push('Triple consonante "' + tripleConsonante[t].toLowerCase() + '" en "' + palabras[i] + '"');
+        }
+      }
+
+      var vocalesDobles = palabra.match(/([AEIOU])\1{2,}/g);
+      if (vocalesDobles) {
+        for (var vd = 0; vd < vocalesDobles.length; vd++) {
+          errores.push('Triple vocal "' + vocalesDobles[vd].toLowerCase() + '" en "' + palabras[i] + '"');
+        }
+      }
+
+      var patron = /([A-Z])\1([A-Z])\2/g;
+      var match;
+      while ((match = patron.exec(palabra)) !== null) {
+        errores.push(' Patron repetido "' + match[1].toLowerCase() + match[1].toLowerCase() + match[2].toLowerCase() + match[2].toLowerCase() + '" en "' + palabras[i] + '"');
+      }
+    }
+
+    return errores;
+  }
+
+  var stockMinInput = document.getElementById('id_stock_minimo');
+  var stockMaxInput = document.getElementById('id_stock_maximo');
+  var stockWarning = document.createElement('div');
+  stockWarning.className = 'field-warning';
+  stockWarning.innerHTML = '<i class="fas fa-exclamation-triangle"></i> <span></span>';
+  if (stockMaxInput && stockMaxInput.parentNode) {
+    stockMaxInput.parentNode.appendChild(stockWarning);
+  }
+
+  function validarStock() {
+    var min = parseFloat(stockMinInput.value) || 0;
+    var max = parseFloat(stockMaxInput.value) || 0;
+    if (max > 0 && min > max) {
+      stockWarning.querySelector('span').textContent =
+        'Stock minimo (' + min + ') no puede ser mayor al stock maximo (' + max + ')';
+      stockWarning.classList.add('show');
+      stockWarning.style.color = '#dc2626';
+    } else if (max > 0 && min === max) {
+      stockWarning.querySelector('span').textContent = 'Minimo y maximo son iguales';
+      stockWarning.classList.add('show');
+      stockWarning.style.color = '#b45309';
+    } else {
+      stockWarning.classList.remove('show');
+    }
+  }
+  if (stockMinInput) stockMinInput.addEventListener('input', validarStock);
+  if (stockMaxInput) stockMaxInput.addEventListener('input', validarStock);
+
+  var nombreInput = document.getElementById('id_nombre');
+  var nombreWarning = document.createElement('div');
+  nombreWarning.className = 'field-warning';
+  nombreWarning.innerHTML = '<i class="fas fa-spell-check"></i> <span></span>';
+  if (nombreInput && nombreInput.parentNode) {
+    nombreInput.parentNode.appendChild(nombreWarning);
+  }
+
+  function validarNombre() {
+    var val = nombreInput.value.trim();
+    if (val.length < 3) {
+      nombreWarning.classList.remove('show');
+      return;
+    }
+    var typos = detectarErroresOrtografia(val);
+    if (typos.length > 0) {
+      nombreWarning.querySelector('span').textContent = typos.join(', ');
+      nombreWarning.classList.add('show');
+      nombreWarning.style.color = '#b45309';
+    } else {
+      nombreWarning.classList.remove('show');
+    }
+  }
+  if (nombreInput) nombreInput.addEventListener('input', validarNombre);
 </script>
 {% endblock %}

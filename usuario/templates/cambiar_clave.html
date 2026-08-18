@@ -1,7 +1,7 @@
 {% extends 'Plantilla.html' %}
 {% load static %}
 
-{% block title %}Cambiar Contrasena{% endblock %}
+{% block title %}Cambiar Contraseña{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -90,10 +90,10 @@
 {% block content %}
 <div class="form-card">
     <div class="form-title">
-        <i class="fas fa-lock" style="color:#1a7fe8;"></i> Cambiar Contrasena
+        <i class="fas fa-lock" style="color:#1a7fe8;"></i> Cambiar Contraseña
     </div>
     <div class="form-subtitle">
-        Actualiza tu contrasena para mantener tu cuenta segura.
+        Actualiza tu contraseña para mantener tu cuenta segura.
     </div>
 
     <form method="post" id="claveForm">
@@ -115,7 +115,7 @@
         
         <div class="form-actions">
             <button type="submit" class="btn-primary">
-                <i class="fas fa-save"></i> Guardar contrasena
+                <i class="fas fa-save"></i> Guardar contraseña
             </button>
         </div>
     </form>
@@ -127,8 +127,8 @@
 document.getElementById('claveForm').addEventListener('submit', function(e) {
     e.preventDefault();
     Swal.fire({
-        title: 'Cambiar contrasena?',
-        text: 'Tu contrasena sera actualizada.',
+        title: 'Cambiar contraseña?',
+        text: 'Tu contraseña será actualizada.',
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#1a7fe8',

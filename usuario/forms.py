@@ -338,6 +338,7 @@ class GrupoForm(forms.ModelForm):
 
 
 from django import forms
+from django.db.models import Q
 from caja.models import Caja
 
 class AsignarCajaForm(forms.Form):
@@ -355,15 +356,18 @@ class AsignarCajaForm(forms.Form):
         if empleado:
             sucursal_id = empleado.sucursal_id
 
-            queryset = Caja.objects.filter(
-                sucursal_codigo=sucursal_id,
-                estado=True,
-                empleado__isnull=True
-            ) | Caja.objects.filter(
-                sucursal_codigo=sucursal_id,
-                estado=True,
-                empleado=empleado
-            )
+            queryset = (
+                Caja.objects.filter(
+                    Q(estado=True),
+                    Q(empleado__isnull=True),
+                    Q(sucursal_codigo=sucursal_id) | Q(sucursal_codigo__isnull=True),
+                )
+                | Caja.objects.filter(
+                    Q(estado=True),
+                    Q(empleado=empleado),
+                    Q(sucursal_codigo=sucursal_id) | Q(sucursal_codigo__isnull=True),
+                )
+            ).distinct()
             self.fields['caja'].queryset = queryset
             if empleado.caja_set.exists():
                 caja_actual = empleado.caja_set.first()

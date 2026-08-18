@@ -1,4 +1,5 @@
 from unicodedata import decimal
+import re
 
 from django import forms
 from django.core.validators import RegexValidator, MinLengthValidator
@@ -97,6 +98,21 @@ class UnidadMedidaForm(forms.ModelForm):
             raise forms.ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
         return nombre
 
+def _detectar_errores_ortografia(texto):
+    errores = []
+    palabras = texto.split()
+    for palabra in palabras:
+        p = palabra.upper()
+        if len(p) < 3:
+            continue
+        for v in 'AEIOU':
+            if re.search(v + '{3,}', p):
+                errores.append('Triple vocal "' + v.lower() * 3 + '"')
+        consonantes = re.findall(r'([^AEIOU])\1{2,}', p)
+        for c in consonantes:
+            errores.append('Triple consonante "' + c.lower() * 3 + '"')
+    return errores
+
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
@@ -137,7 +153,21 @@ class ProductoForm(forms.ModelForm):
         min_val = cleaned_data.get('stock_minimo')
         max_val = cleaned_data.get('stock_maximo')
         if min_val is not None and max_val is not None and min_val > max_val:
-            raise forms.ValidationError('El stock mínimo no puede ser mayor que el stock máximo.')
+            raise forms.ValidationError('El stock minimo no puede ser mayor que el stock maximo.')
+        nombre = cleaned_data.get('nombre', '')
+        if nombre:
+            errores = _detectar_errores_ortografia(nombre)
+            if errores:
+                raise forms.ValidationError({
+                    'nombre': 'Posible error de ortografia: ' + ', '.join(errores)
+                })
+        descripcion = cleaned_data.get('descripcion', '')
+        if descripcion:
+            errores = _detectar_errores_ortografia(descripcion)
+            if errores:
+                raise forms.ValidationError({
+                    'descripcion': 'Posible error de ortografia: ' + ', '.join(errores)
+                })
         return cleaned_data
 
     def save(self, commit=True):

@@ -39,6 +39,13 @@
         Seleccione una caja disponible para asignar al empleado.
     </div>
 
+    {% if not hay_cajas %}
+    <div class="info-box" style="background:#fef3f2; border-left:4px solid #e11d48; color:#9f1239;">
+        <strong>No hay cajas disponibles para asignar.</strong> Cree una caja en Cajas &rarr; Nueva Caja
+        (o asígnela a una sucursal en Empresa &rarr; Sucursales) para poder asignarla a este empleado.
+    </div>
+    {% endif %}
+
     <form method="post">
         {% csrf_token %}
         {% for field in form %}

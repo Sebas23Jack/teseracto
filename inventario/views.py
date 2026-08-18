@@ -2,6 +2,7 @@ import django
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required, permission_required
 from django.db import DatabaseError
+from django.db.models import Q
 from django.contrib import messages
 from django.http import JsonResponse
 from django.core.exceptions import PermissionDenied
@@ -555,33 +556,47 @@ from .forms import ProductoForm, ProductoPreciosForm, BodegaProductoForm
 @login_required
 @permission_required('inventario.view_producto', raise_exception=True)
 def producto_list(request):
-    from teseracto.scope import get_empresa_id
-    from inventario.models import BodegaProducto, Bodega
-    qs = Producto.objects.select_related('categoria', 'marca', 'unidad_medida')
-    eid = get_empresa_id(request.user)
-    if eid is not None:
-        qs = qs.filter(empresa_id=eid)
-    productos = list(qs.all().order_by('nombre'))
+    from inventario.models import Producto, BodegaProducto, Bodega
 
-    bp_qs = BodegaProducto.objects.filter(
-        producto_id__in=[p.id for p in productos], estado=True
+    # Obtener TODOS los productos de la tabla Producto
+    productos = list(
+        Producto.objects
+        .select_related('categoria', 'marca', 'unidad_medida')
+        .all()
+        .order_by('nombre')
     )
+
+    # Obtener bodegas y stock de los productos
+    bp_qs = BodegaProducto.objects.filter(
+        producto_id__in=[p.id for p in productos],
+        estado=True
+    )
+
     bodega_map = {}
+
     for bp in bp_qs:
         bodega = Bodega.objects.filter(id=bp.bodega_id).first()
         nombre = bodega.nombre if bodega else 'Sin bodega'
-        bodega_map.setdefault(bp.producto_id, []).append({'nombre': nombre, 'stock': bp.stock})
 
+        bodega_map.setdefault(bp.producto_id, []).append({
+            'nombre': nombre,
+            'stock': bp.stock
+        })
+
+    # Agregar información de bodegas a cada producto
     for p in productos:
         p.bodegas_info = bodega_map.get(p.id, [])
 
-    return render(request, 'producto_list.html', {'productos': productos})
+    return render(
+        request,
+        'producto_list.html',
+        {'productos': productos}
+    )
 
 
 @login_required
+@permission_required('inventario.add_producto', raise_exception=True)
 def producto_create(request):
-    if not request.user.is_superuser:
-        raise PermissionDenied
     if request.method == 'POST':
         form = ProductoForm(request.POST)
         if form.is_valid():
@@ -1126,6 +1141,37 @@ def productos_por_proveedor_json(request):
     return JsonResponse(data, safe=False)
 
 @login_required
+def api_buscar_producto_compra(request):
+    if not _es_empleado_o_superuser(request):
+        return JsonResponse({'error': 'No autorizado'}, status=403)
+    q = request.GET.get('q', '')
+    from teseracto.scope import get_sucursal_id
+    sucursal_id = get_sucursal_id(request.user)
+    bodegas = Bodega.objects.filter(estado=True)
+    if sucursal_id is not None:
+        bodegas = bodegas.filter(sucursal_id=sucursal_id)
+    bodega_ids = list(bodegas.values_list('id', flat=True))
+    stock_map = {}
+    if bodega_ids:
+        for bp in BodegaProducto.objects.filter(bodega_id__in=bodega_ids, estado=True):
+            stock_map[bp.producto_id] = stock_map.get(bp.producto_id, 0) + bp.stock
+    productos = Producto.objects.filter(
+        Q(nombre__icontains=q) | Q(codigo__icontains=q)
+    ).filter(estado=True).distinct()[:50]
+    data = []
+    for p in productos:
+        stock = stock_map.get(p.id, 0)
+        data.append({
+            'id': p.id,
+            'text': f'{p.nombre} ({p.codigo})',
+            'nombre': p.nombre,
+            'codigo': p.codigo,
+            'precio_compra': float(p.precio_compra),
+            'stock': int(stock),
+        })
+    return JsonResponse(data, safe=False)
+
+@login_required
 def impuestos_por_proveedor_json(request):
     if not _es_empleado_o_superuser(request):
         return JsonResponse({'error': 'No autorizado'}, status=403)
@@ -1319,6 +1365,7 @@ def pagar_compra(request, pk):
         'form': form,
         'pendiente': pendiente,
         'presupuesto': presupuesto,
+        'total_pagado': total_pagado,
     })
 @login_required
 @permission_required('inventario.add_bodegaproducto', raise_exception=True)

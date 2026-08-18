@@ -107,20 +107,63 @@
     border-radius: 12px;
     padding: 1rem;
     margin-bottom: 1.5rem;
+  }
+  .info-row {
     display: flex;
     justify-content: space-between;
+    padding: 0.35rem 0;
   }
-  .info-box span:first-child {
+  .info-row + .info-row {
+    border-top: 1px solid #eef2f6;
+  }
+  .info-row span:first-child {
     color: #64748b;
   }
-  .info-box span:last-child {
+  .info-row span:last-child {
     font-weight: 600;
     color: #1e293b;
   }
+  .info-row.pending span:last-child {
+    color: #dc2626;
+  }
+  .btn-fill {
+    background: #10b981;
+    border: none;
+    padding: 0.5rem 1.2rem;
+    border-radius: 40px;
+    font-weight: 500;
+    color: white;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-fill:hover {
+    background: #059669;
+  }
+  .monto-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+  }
+  .monto-row .form-group {
+    flex: 1;
+    margin-bottom: 0;
+  }
+  #validation-msg {
+    font-size: 0.8rem;
+    margin-top: 0.3rem;
+    display: none;
+  }
+  #validation-msg.error { color: #dc2626; }
+  #validation-msg.ok { color: #10b981; }
   @media (max-width: 768px) {
     .form-card { margin: 1rem; padding: 1.5rem; }
     .form-actions { flex-direction: column; }
     .btn-primary, .btn-secondary { justify-content: center; }
+    .monto-row { flex-direction: column; align-items: stretch; }
   }
 </style>
 {% endblock %}
@@ -136,11 +179,21 @@
   </div>
 
   <div class="info-box">
-    <span>Saldo pendiente</span>
-    <span>${{ pendiente|floatformat:2 }}</span>
+    <div class="info-row">
+      <span>Total compra</span>
+      <span>${{ compra.total|floatformat:2 }}</span>
+    </div>
+    <div class="info-row">
+      <span>Total pagado</span>
+      <span>${{ total_pagado|floatformat:2 }}</span>
+    </div>
+    <div class="info-row pending">
+      <span>Saldo pendiente</span>
+      <span id="pendiente-display">${{ pendiente|floatformat:2 }}</span>
+    </div>
   </div>
 
-  <form method="post" novalidate>
+  <form method="post" novalidate id="formPago">
     {% csrf_token %}
 
     {% if form.non_field_errors %}
@@ -159,14 +212,22 @@
 
     <div class="form-group">
       <label for="id_monto">Monto *</label>
-      {{ form.monto }}
-      {% if form.monto.errors %}
-        <ul class="errorlist">{% for e in form.monto.errors %}<li>{{ e }}</li>{% endfor %}</ul>
-      {% endif %}
+      <div class="monto-row">
+        <div>
+          {{ form.monto }}
+          <div id="validation-msg"></div>
+          {% if form.monto.errors %}
+            <ul class="errorlist">{% for e in form.monto.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        </div>
+        <button type="button" class="btn-fill" id="btnPagarCompleto">
+          <i class="fas fa-bolt"></i> Pagar total
+        </button>
+      </div>
     </div>
 
     <div class="form-group">
-      <label for="id_descripcion">Descripción</label>
+      <label for="id_descripcion">Descripcion</label>
       {{ form.descripcion }}
       {% if form.descripcion.errors %}
         <ul class="errorlist">{% for e in form.descripcion.errors %}<li>{{ e }}</li>{% endfor %}</ul>
@@ -183,4 +244,51 @@
     </div>
   </form>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var pendiente = {{ pendiente|floatformat:2 }};
+    var montoInput = document.querySelector('#id_monto');
+    var msgEl = document.getElementById('validation-msg');
+    var form = document.getElementById('formPago');
+
+    function validarMonto() {
+        var val = parseFloat(montoInput.value) || 0;
+        if (val <= 0) {
+            msgEl.style.display = 'none';
+            return;
+        }
+        if (val > pendiente) {
+            msgEl.textContent = 'El monto excede el saldo pendiente ($' + pendiente.toFixed(2) + ')';
+            msgEl.className = 'error';
+            msgEl.style.display = 'block';
+        } else {
+            msgEl.textContent = 'Monto valido ($' + val.toFixed(2) + ' de $' + pendiente.toFixed(2) + ')';
+            msgEl.className = 'ok';
+            msgEl.style.display = 'block';
+        }
+    }
+
+    montoInput.addEventListener('input', validarMonto);
+
+    document.getElementById('btnPagarCompleto').addEventListener('click', function() {
+        montoInput.value = pendiente.toFixed(2);
+        validarMonto();
+    });
+
+    form.addEventListener('submit', function(e) {
+        var val = parseFloat(montoInput.value) || 0;
+        if (val <= 0) {
+            e.preventDefault();
+            Swal.fire('Error', 'El monto debe ser mayor a 0.', 'warning');
+            return;
+        }
+        if (val > pendiente) {
+            e.preventDefault();
+            Swal.fire('Error', 'El monto no puede exceder el saldo pendiente ($' + pendiente.toFixed(2) + ').', 'error');
+            return;
+        }
+    });
+});
+</script>
 {% endblock %}

@@ -296,13 +296,13 @@
                             {{ form.tipo_venta }}
                         </div>
                         <div class="field-group">
-                            <div class="field-label"><i class="fas fa-money-bill-wave"></i> Metodo de pago</div>
+                            <div class="field-label"><i class="fas fa-money-bill-wave"></i> Método de pago</div>
                             {{ form.metodo_pago }}
                         </div>
                     </div>
 
                     <div class="seccion-credito" id="seccion-credito">
-                        <div class="credito-flag"><i class="fas fa-hand-holding-usd"></i> Financiamiento a credito</div>
+                        <div class="credito-flag"><i class="fas fa-hand-holding-usd"></i> Financiamiento a crédito</div>
                         <div class="credito-grid">
                             <div class="field-group">
                                 <div class="field-label">Entrada ($)</div>
@@ -315,7 +315,7 @@
                                 <input type="hidden" name="num_cuotas" value="{{ config.cuotas|default:'6' }}">
                             </div>
                             <div class="field-group">
-                                <div class="field-label">Interes (%)</div>
+                                <div class="field-label">Interés (%)</div>
                                 <input type="text" id="interes" class="form-control" value="{{ config.interes|default:'5' }}" readonly style="background:#f8f4e6; font-weight:700; color:#7a4a0a;">
                                 <input type="hidden" name="interes" value="{{ config.interes|default:'5' }}">
                             </div>
@@ -325,15 +325,15 @@
                             <div class="resumen-line"><span>Subtotal productos</span><span id="rSubtotal">$0.00</span></div>
                             <div class="resumen-line minus"><span>Entrada</span><span id="rEntrada">-$0.00</span></div>
                             <div class="resumen-line"><span>Saldo a financiar</span><span id="rSaldo">$0.00</span></div>
-                            <div class="resumen-line plus"><span>Interes (<span id="rInteresPct">{{ config.interes|floatformat:0 }}</span>%)</span><span id="rInteresValor">+$0.00</span></div>
+                            <div class="resumen-line plus"><span>Interés (<span id="rInteresPct">{{ config.interes|floatformat:0 }}</span>%)</span><span id="rInteresValor">+$0.00</span></div>
                             <div class="resumen-line total"><span>Total financiado</span><span id="rTotalFinanciado">$0.00</span></div>
                             <div class="resumen-line total"><span>Valor por cuota</span><span id="rCuota">$0.00</span></div>
                         </div>
-                        <small style="display:block; margin-top:0.5rem; color:#9a6a1f; font-size:0.72rem;"><i class="fas fa-info-circle"></i> La entrada se calcula automaticamente segun el porcentaje configurado.</small>
+                        <small style="display:block; margin-top:0.5rem; color:#9a6a1f; font-size:0.72rem;"><i class="fas fa-info-circle"></i> La entrada se calcula automáticamente según el porcentaje configurado.</small>
                     </div>
 
                     <div class="field-group">
-                        <div class="field-label"><i class="fas fa-comment-dots"></i> Observacion</div>
+                        <div class="field-label"><i class="fas fa-comment-dots"></i> Observación</div>
                         {{ form.observacion }}
                     </div>
 
@@ -392,15 +392,15 @@
                 <input type="text" id="cliente-last_name" placeholder="Ej. Perez Ruiz">
             </div>
             <div class="field-group">
-                <div class="field-label"><i class="fas fa-address-card"></i> Cedula *</div>
-                <input type="text" id="cliente-cedula" placeholder="10 digitos">
+                <div class="field-label"><i class="fas fa-address-card"></i> Cédula *</div>
+                <input type="text" id="cliente-cedula" placeholder="10 dígitos">
             </div>
             <div class="field-group">
-                <div class="field-label"><i class="fas fa-phone"></i> Telefono</div>
+                <div class="field-label"><i class="fas fa-phone"></i> Teléfono</div>
                 <input type="text" id="cliente-telefono" placeholder="09XXXXXXXX">
             </div>
             <div class="field-group modal-cliente-full">
-                <div class="field-label"><i class="fas fa-map-marker-alt"></i> Direccion</div>
+                <div class="field-label"><i class="fas fa-map-marker-alt"></i> Dirección</div>
                 <input type="text" id="cliente-direccion" placeholder="Calle principal y secundaria">
             </div>
         </div>
@@ -666,7 +666,7 @@ $(document).ready(function() {
         var apellidos = $('#cliente-last_name').val().trim();
         var cedula = $('#cliente-cedula').val().trim();
         if (!nombres || !apellidos || !cedula) {
-            Swal.fire('Aviso', 'Nombres, Apellidos y Cedula son obligatorios.', 'warning');
+            Swal.fire('Aviso', 'Nombres, Apellidos y Cédula son obligatorios.', 'warning');
             return;
         }
         var data = {
@@ -684,9 +684,9 @@ $(document).ready(function() {
                 $('#select-cliente').append(option).trigger('change');
                 $('#modalCliente').hide();
                 $('#cliente-first_name, #cliente-last_name, #cliente-cedula, #cliente-telefono, #cliente-direccion').val('');
-                Swal.fire('Exito', 'Cliente creado correctamente.', 'success');
+                Swal.fire('Éxito', 'Cliente creado correctamente.', 'success');
             } else {
-                var mensaje = 'Complete los campos obligatorios (Nombres, Apellidos, Cedula).';
+                var mensaje = 'Complete los campos obligatorios (Nombres, Apellidos, Cédula).';
                 if (resp.errors) {
                     try {
                         var obj = JSON.parse(resp.errors);
@@ -748,7 +748,7 @@ $(document).ready(function() {
             return;
         }
         if (tipoVenta === 'CREDITO' && total < 100 && !esProforma) {
-            Swal.fire('Error', 'Las ventas a credito requieren un monto minimo de $100.', 'error');
+            Swal.fire('Error', 'Las ventas a crédito requieren un monto mínimo de $100.', 'error');
             return;
         }
 

@@ -468,6 +468,11 @@ def empleado_asignar_caja(request, pk):
                 caja_anterior.empleado = None
                 caja_anterior.save()
 
+            if caja.sucursal_codigo is None and empleado.sucursal_id:
+                caja.sucursal_codigo = empleado.sucursal_id
+            if caja.empresa_id is None and empleado.sucursal_id:
+                caja.empresa_id = empleado.sucursal.empresa_id
+
             caja.empleado = empleado
             caja.save()
             
@@ -475,7 +480,7 @@ def empleado_asignar_caja(request, pk):
                 tabla_afectada='empleado_caja',
                 operacion='UPDATE',
                 registro_id=empleado.id,
-                datos_nuevos={'caja_id': caja.id, 'empleado_id': empleado.id},
+                datos_nuevos={'caja_id': caja.id, 'empleado_id': empleado.id, 'sucursal_codigo': caja.sucursal_codigo},
                 usuario_actualiza=request.user.id,
                 descripcion=f'Asignación de caja "{caja.nombre}" a empleado "{empleado.get_full_name()}" por {request.user.username}'
             )
@@ -486,11 +491,13 @@ def empleado_asignar_caja(request, pk):
         form = AsignarCajaForm(empleado=empleado)
     
     caja_actual = empleado.caja_set.first()
+    hay_cajas = form.fields['caja'].queryset.exists()
     
     return render(request, 'empleado_asignar_caja.html', {
         'form': form,
         'empleado': empleado,
         'caja_actual': caja_actual,
+        'hay_cajas': hay_cajas,
         'title': f'Asignar caja a {empleado.get_full_name()}'
     })
 

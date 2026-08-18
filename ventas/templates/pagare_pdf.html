@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Pagare - {{ cuota.pago.venta.numero_comprobante }}</title>
+    <title>Pagaré - {{ cuota.pago.venta.numero_comprobante }}</title>
     <style>
         @page { size: letter; margin: 25mm; }
         * { margin: 0; padding: 0; }
@@ -46,7 +46,7 @@
                 </div>
             </td>
             <td style="width:35%;">
-                <div class="doc-title">PAGARE</div>
+                <div class="doc-title">PAGARÉ</div>
                 <div class="doc-num">No. {{ cuota.pago.venta.numero_comprobante }}-CU{{ cuota.numero_cuota }}</div>
                 <div class="doc-fecha">{{ fecha|date:"d/m/Y" }}</div>
             </td>
@@ -56,18 +56,18 @@
     <div class="pagare-box">
         <div class="valor-titulo">VALOR: US$ {{ monto_pagado|floatformat:2 }}</div>
         <div class="monto-linea">___________________________________________ DOLARES DE LOS ESTADOS UNIDOS DE AMERICA (US$ {{ monto_pagado|floatformat:2 }})</div>
-        <p>Yo, <strong>{{ cliente.get_full_name }}</strong>, portador(a) de la cedula de ciudadania No. <strong>{{ cliente.cedula }}</strong>, por medio del presente <strong>PAGARE A LA ORDEN</strong>, prometo pagar incondicionalmente a la orden de <strong>{{ empresa.nombre|default:"EL VENDEDOR" }}</strong>, o a quien legalmente corresponda, la cantidad indicada en la linea superior.</p>
-        <p>Este valor corresponde al pago de la cuota No. <strong>{{ cuota.numero_cuota }}</strong> del credito derivado de la compraventa realizada con fecha {{ cuota.pago.venta.fecha|date:"d/m/Y" }}, conforme al contrato de compraventa a credito celebrado entre las partes.</p>
-        <p>El pago debera realizarse en la ciudad de {{ empresa.localidad.nombre|default:"Quito" }}, provincia de Pichincha, Ecuador, de conformidad con la legislacion ecuatoriana aplicable.</p>
-        <p><strong>Clausula de Aceleracion:</strong> En caso de falta de pago de una o mas cuotas, el tenedor legitimo de este pagare podra dar por vencido el plazo y exigir el pago total e inmediato del saldo adeudado, mas los intereses de mora legales.</p>
-        <p>El suscriptor declara aceptar expresamente las obligaciones contenidas en el presente pagare y reconoce la deuda representada por este documento.</p>
+        <p>Yo, <strong>{{ cliente.get_full_name }}</strong>, portador(a) de la cédula de ciudadanía No. <strong>{{ cliente.cedula }}</strong>, por medio del presente <strong>PAGARÉ A LA ORDEN</strong>, prometo pagar incondicionalmente a la orden de <strong>{{ empresa.nombre|default:"EL VENDEDOR" }}</strong>, o a quien legalmente corresponda, la cantidad indicada en la línea superior.</p>
+        <p>Este valor corresponde al pago de la cuota No. <strong>{{ cuota.numero_cuota }}</strong> del crédito derivado de la compraventa realizada con fecha {{ cuota.pago.venta.fecha|date:"d/m/Y" }}, conforme al contrato de compraventa a crédito celebrado entre las partes.</p>
+        <p>El pago deberá realizarse en la ciudad de {{ empresa.localidad.nombre|default:"Quito" }}, provincia de Pichincha, Ecuador, de conformidad con la legislación ecuatoriana aplicable.</p>
+        <p><strong>Cláusula de Aceleración:</strong> En caso de falta de pago de una o mas cuotas, el tenedor legítimo de este pagaré podrá dar por vencido el plazo y exigir el pago total e inmediato del saldo adeudado, mas los intereses de mora legales.</p>
+        <p>El suscriptor declara aceptar expresamente las obligaciones contenidas en el presente pagaré y reconoce la deuda representada por este documento.</p>
     </div>
 
     <table class="datos">
         <tr><td class="label">Deudor</td><td>{{ cliente.get_full_name }}</td></tr>
-        <tr><td class="label">Cedula</td><td>{{ cliente.cedula }}</td></tr>
-        <tr><td class="label">Direccion</td><td>{{ cliente.direccion|default:"-" }}</td></tr>
-        <tr><td class="label">Telefono</td><td>{{ cliente.telefono|default:"-" }}</td></tr>
+        <tr><td class="label">Cédula</td><td>{{ cliente.cedula }}</td></tr>
+        <tr><td class="label">Dirección</td><td>{{ cliente.direccion|default:"-" }}</td></tr>
+        <tr><td class="label">Teléfono</td><td>{{ cliente.telefono|default:"-" }}</td></tr>
         <tr><td class="label">Cuota No.</td><td>{{ cuota.numero_cuota }} de {{ cuota.pago.numero_cuotas }}</td></tr>
         <tr><td class="label">Vencimiento</td><td>{{ cuota.fecha_vencimiento|date:"d/m/Y" }}</td></tr>
         <tr><td class="label">Acreedor</td><td>{{ empresa.nombre|default:"-" }}</td></tr>
@@ -100,7 +100,7 @@
     </table>
 
     <div class="footer">
-        Documento generado electronicamente por {{ empresa.nombre|default:"Sistema" }} — {{ fecha|date:"d/m/Y" }}
+        Documento generado electrónicamente por {{ empresa.nombre|default:"Sistema" }} — {{ fecha|date:"d/m/Y" }}
     </div>
 
 </body>

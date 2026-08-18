@@ -9,6 +9,7 @@ from .forms import (
     ArqueoForm, CierreForm
 )
 from auditoria.models import Auditoria
+from teseracto.scope import get_empresa_id
 
 
 def _get_caja_scoped(request, pk):
@@ -29,7 +30,14 @@ def _get_caja_scoped(request, pk):
 def caja_list(request):
     qs = Caja.objects.select_related('empleado')
     if not request.user.is_superuser:
-        qs = qs.filter(empleado=request.user.empleado)
+        try:
+            empleado = request.user.empleado
+            if empleado is None:
+                raise Empleado.DoesNotExist
+        except Empleado.DoesNotExist:
+            messages.warning(request, 'Tu usuario no está vinculado a un empleado.')
+            return render(request, 'caja_list.html', {'cajas': []})
+        qs = qs.filter(empleado=empleado)
     cajas = qs.all().order_by('nombre')
     return render(request, 'caja_list.html', {'cajas': cajas})
 
@@ -40,6 +48,7 @@ def caja_create(request):
         form = CajaCreateForm(request.POST)
         if form.is_valid():
             caja = form.save(commit=False)
+            caja.empresa_id = get_empresa_id(request.user)
             caja.efectivo = 0
             caja.transferencia = 0
             caja.cheque = 0
@@ -139,7 +148,7 @@ def caja_desactivar(request, pk):
     messages.success(request, f' Caja "{caja.nombre}" {estado_texto} correctamente.')
     return redirect('caja_list')
     
-from usuario.models import Persona
+from usuario.models import Persona, Empleado
 
 @login_required
 @permission_required('caja.view_cajamovimiento', raise_exception=True)

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Contrato de Compraventa a Credito</title>
+    <title>Contrato de Compraventa a Crédito</title>
     <style>
         @page { size: letter; margin: 20mm; }
         * { margin: 0; padding: 0; }
@@ -71,7 +71,7 @@
                 </div>
             </td>
             <td style="width:35%;">
-                <div class="doc-title">CONTRATO DE CREDITO</div>
+                <div class="doc-title">CONTRATO DE CRÉDITO</div>
                 <div class="doc-num">No. {{ venta.numero_comprobante }}</div>
                 <div class="doc-fecha">{{ fecha|date:"d/m/Y" }}</div>
             </td>
@@ -79,12 +79,12 @@
     </table>
 
     <div class="lugar-fecha">
-        En la ciudad de {{ empresa.localidad.nombre|default:"Quito D.M." }}, provincia de {{ empresa.localidad.padre.nombre|default:"Pichincha" }}, Republica del Ecuador, a los <strong>{{ fecha.day }}</strong> dias del mes de <strong>{{ fecha|date:"F" }}</strong> del ano <strong>{{ fecha.year }}</strong>.
+        En la ciudad de {{ empresa.localidad.nombre|default:"Quito D.M." }}, provincia de {{ empresa.localidad.padre.nombre|default:"Pichincha" }}, República del Ecuador, a los <strong>{{ fecha.day }}</strong> días del mes de <strong>{{ fecha|date:"F" }}</strong> del año <strong>{{ fecha.year }}</strong>.
     </div>
 
     <div class="comparecientes">
-        <p>Comparecen por una parte <strong>{{ empresa.nombre|default:"EL VENDEDOR" }}</strong>, en adelante <strong>"EL VENDEDOR"</strong>, representada por su Representante Legal; y por otra parte, <strong>{{ cliente.get_full_name }}</strong>, cedula de ciudadania No. <strong>{{ cliente.cedula }}</strong>, domiciliado en <strong>{{ cliente.direccion|default:"-" }}</strong>, en adelante <strong>"EL COMPRADOR"</strong>.</p>
-        <p>Las partes acuerdan celebrar el presente <strong>CONTRATO DE COMPRAVENTA A CREDITO</strong> bajo las siguientes clausulas:</p>
+        <p>Comparecen por una parte <strong>{{ empresa.nombre|default:"EL VENDEDOR" }}</strong>, en adelante <strong>"EL VENDEDOR"</strong>, representada por su Representante Legal; y por otra parte, <strong>{{ cliente.get_full_name }}</strong>, cédula de ciudadanía No. <strong>{{ cliente.cedula }}</strong>, domiciliado en <strong>{{ cliente.direccion|default:"-" }}</strong>, en adelante <strong>"EL COMPRADOR"</strong>.</p>
+        <p>Las partes acuerdan celebrar el presente <strong>CONTRATO DE COMPRAVENTA A CRÉDITO</strong> bajo las siguientes cláusulas:</p>
     </div>
 
     <div class="clausula">
@@ -98,7 +98,7 @@
             <thead>
                 <tr>
                     <th style="width:5%;">#</th>
-                    <th>Descripcion</th>
+                    <th>Descripción</th>
                     <th style="width:10%;" class="cen">Cant.</th>
                     <th style="width:16%;" class="der">P. Unitario</th>
                     <th style="width:16%;" class="der">Subtotal</th>
@@ -126,16 +126,16 @@
 
     <div class="clausula" style="clear:both;">
         <div class="clausula-titulo">III. Condiciones de Pago</div>
-        <p>EL COMPRADOR pagara el valor total de la venta bajo las siguientes condiciones:</p>
+        <p>EL COMPRADOR pagará el valor total de la venta bajo las siguientes condiciones:</p>
         <table class="info-pago">
             <tr><td class="lbl">Valor total:</td><td>${{ venta.total|floatformat:2 }}</td></tr>
             <tr><td class="lbl">Entrada:</td><td>${{ pago.entrada|floatformat:2 }}</td></tr>
             <tr><td class="lbl">Saldo financiado:</td><td>${{ pago.saldo_financiado|floatformat:2 }}</td></tr>
-            <tr><td class="lbl">Numero de cuotas:</td><td>{{ pago.numero_cuotas }}</td></tr>
-            <tr><td class="lbl">Interes:</td><td>{{ pago.porcentaje_interes|floatformat:2 }}%</td></tr>
+            <tr><td class="lbl">Número de cuotas:</td><td>{{ pago.numero_cuotas }}</td></tr>
+            <tr><td class="lbl">Interés:</td><td>{{ pago.porcentaje_interes|floatformat:2 }}%</td></tr>
             <tr><td class="lbl">Valor por cuota:</td><td>${{ pago.monto_cuota|floatformat:2 }}</td></tr>
             <tr><td class="lbl">Primera fecha de pago:</td><td>{{ pago.fecha_inicio|date:"d/m/Y" }}</td></tr>
-            <tr><td class="lbl">Ultima fecha de pago:</td><td>{{ pago.fecha_fin|date:"d/m/Y" }}</td></tr>
+            <tr><td class="lbl">Última fecha de pago:</td><td>{{ pago.fecha_fin|date:"d/m/Y" }}</td></tr>
         </table>
     </div>
 
@@ -161,22 +161,22 @@
                 {% endfor %}
             </tbody>
         </table>
-        <p style="font-size:9px; color:#666;">El pago se considerara efectuado solo cuando EL VENDEDOR haya recibido el dinero o confirmado la acreditacion del deposito o transferencia.</p>
+        <p style="font-size:9px; color:#666;">El pago se considerará efectuado solo cuando EL VENDEDOR haya recibido el dinero o confirmado la acreditación del depósito o transferencia.</p>
     </div>
 
     <div class="clausula">
         <div class="clausula-titulo">V. Intereses, Mora e Incumplimiento</div>
-        <p>En caso de mora, la obligacion devengara intereses moratorios calculados sobre la cuota vencida por los dias de retraso, sin exceder el limite legal. Si EL COMPRADOR incumple una o mas cuotas, EL VENDEDOR podra dar por vencida la totalidad de la obligacion, exigiendo el saldo adeudado mas intereses. Las partes acordaran mecanismos de cobro; de no llegar a acuerdo, EL VENDEDOR ejercera las acciones legales correspondientes.</p>
+        <p>En caso de mora, la obligación devengará intereses moratorios calculados sobre la cuota vencida por los días de retraso, sin exceder el límite legal. Si EL COMPRADOR incumple una o mas cuotas, EL VENDEDOR podrá dar por vencida la totalidad de la obligación, exigiendo el saldo adeudado mas intereses. Las partes acordarán mecanismos de cobro; de no llegar a acuerdo, EL VENDEDOR ejercerá las acciones legales correspondientes.</p>
     </div>
 
     <div class="clausula">
-        <div class="clausula-titulo">VI. Pagare, Entrega, Garantias y Datos Personales</div>
-        <p>EL COMPRADOR suscribe un pagare como respaldo de la obligacion, que constituye titulo ejecutivo independiente. Declara recibir los productos en buen estado y se sujet a las garantias de la Ley Organica de Defensa del Consumidor. Autoriza a EL VENDEDOR para tratar sus datos personales con fines de gestion, cobro y comunicaciones comerciales, conforme a la Ley Organica de Proteccion de Datos Personales.</p>
+        <div class="clausula-titulo">VI. Pagaré, Entrega, Garantías y Datos Personales</div>
+        <p>EL COMPRADOR suscribe un pagaré como respaldo de la obligación, que constituye título ejecutivo independiente. Declara recibir los productos en buen estado y se sujet a las garantías de la Ley Orgánica de Defensa del Consumidor. Autoriza a EL VENDEDOR para tratar sus datos personales con fines de gestión, cobro y comunicaciones comerciales, conforme a la Ley Orgánica de Protección de Datos Personales.</p>
     </div>
 
     <div class="clausula">
-        <div class="clausula-titulo">VII. Domicilio y Aceptacion</div>
-        <p>Domicilio para notificaciones: <strong>{{ cliente.direccion|default:"___________________________" }}</strong>, telefono <strong>{{ cliente.telefono|default:"___________________________" }}</strong>, correo <strong>{{ cliente.email|default:"___________________________" }}</strong>.</p>
+        <div class="clausula-titulo">VII. Domicilio y Aceptación</div>
+        <p>Domicilio para notificaciones: <strong>{{ cliente.direccion|default:"___________________________" }}</strong>, teléfono <strong>{{ cliente.telefono|default:"___________________________" }}</strong>, correo <strong>{{ cliente.email|default:"___________________________" }}</strong>.</p>
         <p>Las partes declaran haber leido, comprendido y aceptado el presente contrato, que firman en dos ejemplares del mismo tenor y valor.</p>
     </div>
 
@@ -205,7 +205,7 @@
             <td class="firma-col" style="padding-top:4px;">
                 <div class="firma-nombre">{{ cliente.get_full_name }}</div>
                 <div class="firma-detalle">C.I.: {{ cliente.cedula }}</div>
-                <div class="firma-detalle">Direccion: {{ cliente.direccion|default:"-" }}</div>
+                <div class="firma-detalle">Dirección: {{ cliente.direccion|default:"-" }}</div>
             </td>
         </tr>
     </table>
@@ -222,7 +222,7 @@
                 </div>
             </td>
             <td style="width:35%;">
-                <div class="doc-title">PAGARE A LA ORDEN</div>
+                <div class="doc-title">PAGARÉ A LA ORDEN</div>
                 <div class="doc-num">No. {{ venta.numero_comprobante }}-P</div>
                 <div class="doc-fecha">{{ fecha|date:"d/m/Y" }}</div>
             </td>
@@ -232,9 +232,9 @@
     <div class="pagare-box">
         <p><strong>VALOR: US$ {{ pago.saldo_financiado|floatformat:2 }}</strong></p>
         <p class="pagare-valor">_________________________________________________ DOLARES DE LOS ESTADOS UNIDOS DE AMERICA (US$ {{ pago.saldo_financiado|floatformat:2 }})</p>
-        <p>Yo, <strong>{{ cliente.get_full_name }}</strong>, cedula de ciudadania No. <strong>{{ cliente.cedula }}</strong>, por medio del presente <strong>PAGARE A LA ORDEN</strong>, prometo pagar incondicionalmente a la orden de <strong>{{ empresa.nombre|default:"EL VENDEDOR" }}</strong>, o a quien legalmente corresponda, la cantidad indicada en la linea superior.</p>
-        <p>Este valor corresponde a la obligacion derivada de la compra a credito, conforme al contrato celebrado entre las partes.</p>
-        <p><strong>Clausula de Aceleracion:</strong> En caso de falta de pago, el tenedor legitimo podra dar por vencido el plazo y exigir el pago total e inmediato del saldo adeudado mas intereses de mora legales.</p>
+        <p>Yo, <strong>{{ cliente.get_full_name }}</strong>, cédula de ciudadanía No. <strong>{{ cliente.cedula }}</strong>, por medio del presente <strong>PAGARÉ A LA ORDEN</strong>, prometo pagar incondicionalmente a la orden de <strong>{{ empresa.nombre|default:"EL VENDEDOR" }}</strong>, o a quien legalmente corresponda, la cantidad indicada en la línea superior.</p>
+        <p>Este valor corresponde a la obligación derivada de la compra a crédito, conforme al contrato celebrado entre las partes.</p>
+        <p><strong>Cláusula de Aceleración:</strong> En caso de falta de pago, el tenedor legítimo podrá dar por vencido el plazo y exigir el pago total e inmediato del saldo adeudado mas intereses de mora legales.</p>
     </div>
 
     <table class="fila-firmas" style="margin-top:16px;">
@@ -263,7 +263,7 @@
     </table>
 
     <div class="footer">
-        Documento generado electronicamente por {{ empresa.nombre|default:"Sistema" }} — {{ fecha|date:"d/m/Y" }}
+        Documento generado electrónicamente por {{ empresa.nombre|default:"Sistema" }} — {{ fecha|date:"d/m/Y" }}
     </div>
 
 </body>

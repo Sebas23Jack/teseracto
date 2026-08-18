@@ -37,6 +37,7 @@ urlpatterns = [
     path('compras/', views.compra_list, name='compra_list'),
     path('nueva/', views.compra_create, name='compra_create'),
     path('productos_por_proveedor/', views.productos_por_proveedor_json, name='productos_por_proveedor_json'),
+    path('api/buscar-producto-compra/', views.api_buscar_producto_compra, name='api_buscar_producto_compra'),
     path('impuestos_por_proveedor/', views.impuestos_por_proveedor_json, name='impuestos_por_proveedor_json'),    
     path('proveedores_por_empresa/', views.proveedores_por_empresa_json, name='proveedores_por_empresa_json'),
     path('<int:pk>/', views.compra_detail, name='compra_detail'),

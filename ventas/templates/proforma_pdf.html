@@ -74,7 +74,7 @@
             <td>
                 <div class="titulo">Resumen</div>
                 <p><strong>Tipo:</strong> {{ venta.get_tipo_venta_display }}</p>
-                <p><strong>Metodo:</strong> {{ venta.get_metodo_pago_display }}</p>
+                <p><strong>Método:</strong> {{ venta.get_metodo_pago_display }}</p>
                 <p><strong>Vendedor:</strong> {{ venta.usuario.get_full_name|default:venta.usuario.username }}</p>
             </td>
         </tr>
@@ -111,7 +111,7 @@
     </table>
 
     <div class="nota">
-        <strong>Validez:</strong> 8 dias desde la fecha de emision. Precios y disponibilidad sujetos a cambio sin previo aviso.
+        <strong>Validez:</strong> 8 días desde la fecha de emisión. Precios y disponibilidad sujetos a cambio sin previo aviso.
     </div>
 
     <div class="pie">

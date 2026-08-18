@@ -5,6 +5,7 @@
 
 {% block extra_css %}
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
     
     .form-card {
@@ -416,14 +417,12 @@
 
         <div class="productos-wrapper">
             <div class="add-product-row">
-                <div class="form-group">
+                <div class="form-group" style="flex:1 1 300px;">
                     <label for="select-producto">Producto *</label>
-                    <select id="select-producto" class="form-control">
-                        <option value="" selected disabled>Seleccione un producto</option>
-                    </select>
+                    <select id="select-producto" class="form-control" style="width:100%;"></select>
                 </div>
 
-                <div class="form-group">
+                <div class="form-group" style="flex:0 0 120px;">
                     <label for="cantidad-producto">Cantidad *</label>
                     <input type="number" id="cantidad-producto" class="form-control" value="1" min="1" step="1">
                 </div>
@@ -450,39 +449,6 @@
                     </tbody>
                     <tfoot>
                         <tr>
-                            <td colspan="3" style="text-align: right;"><strong>Subtotal:</strong></td>
-                            <td id="subtotal">0.00</td>
-                            <td></td>
-                        </tr>
-                        <tr id="fila-iva">
-                            <td colspan="3" style="text-align: right;">
-                                <strong>IVA (<span id="label-iva">{{ base_imponible|floatformat:2 }}</span>%):</strong>
-                            </td>
-                            <td id="iva">0.00</td>
-                            <td></td>
-                        </tr>
-                        <tr id="fila-impuesto1"{% if impuesto_1 <= 0 %} style="display:none;"{% endif %}>
-                            <td colspan="3" style="text-align: right;">
-                                <strong>Impuesto 1 (<span id="label-impuesto1">{{ impuesto_1|floatformat:2 }}</span>%):</strong>
-                            </td>
-                            <td id="impuesto1">0.00</td>
-                            <td></td>
-                        </tr>
-                        <tr id="fila-impuesto2"{% if impuesto_2 <= 0 %} style="display:none;"{% endif %}>
-                            <td colspan="3" style="text-align: right;">
-                                <strong>Impuesto 2 (<span id="label-impuesto2">{{ impuesto_2|floatformat:2 }}</span>%):</strong>
-                            </td>
-                            <td id="impuesto2">0.00</td>
-                            <td></td>
-                        </tr>
-                        <tr id="fila-impuesto3"{% if impuesto_3 <= 0 %} style="display:none;"{% endif %}>
-                            <td colspan="3" style="text-align: right;">
-                                <strong>Impuesto 3 (<span id="label-impuesto3">{{ impuesto_3|floatformat:2 }}</span>%):</strong>
-                            </td>
-                            <td id="impuesto3">0.00</td>
-                            <td></td>
-                        </tr>
-                        <tr>
                             <td colspan="3" style="text-align: right; font-weight: bold; font-size: 1.05rem;">Total:</td>
                             <td id="total" class="total-compra">0.00</td>
                             <td></td>
@@ -507,11 +473,38 @@
 {% endblock %}
 
 {% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
 
     var productosSeleccionados = [];
-    var ivaPorcentaje = {{ base_imponible|default:"0" }}, imp1Porcentaje = {{ impuesto_1|default:"0" }}, imp2Porcentaje = {{ impuesto_2|default:"0" }}, imp3Porcentaje = {{ impuesto_3|default:"0" }};
+
+    $('#select-producto').select2({
+        ajax: {
+            url: "{% url 'api_buscar_producto_compra' %}",
+            dataType: 'json',
+            delay: 250,
+            data: function(params) { return { q: params.term }; },
+            processResults: function(data) {
+                return { results: data.map(function(item) {
+                    return {
+                        id: item.id,
+                        text: item.text,
+                        nombre: item.nombre,
+                        codigo: item.codigo,
+                        precio_compra: item.precio_compra,
+                        stock: item.stock
+                    };
+                }) };
+            }
+        },
+        placeholder: 'Buscar producto por nombre o codigo...',
+        minimumInputLength: 2,
+        language: {
+            inputTooShort: function() { return 'Escriba al menos 2 caracteres'; },
+            noResults: function() { return 'No se encontraron productos'; }
+        }
+    });
 
     function cargarProveedores(empresaId) {
         var proveedorSelect = $('#id_proveedor');
@@ -538,82 +531,15 @@ $(document).ready(function() {
                 $('#productosBody').empty();
                 actualizarTotales();
                 $('#select-producto').html('<option value="" selected disabled>Seleccione un producto</option>');
-                ivaPorcentaje = imp1Porcentaje = imp2Porcentaje = imp3Porcentaje = 0;
+
                 actualizarTotales();
-                $('#label-iva').text('0.00');
-                $('#fila-impuesto1').hide();
-                $('#fila-impuesto2').hide();
-                $('#fila-impuesto3').hide();
+
             },
             error: function() {
                 proveedorSelect.html('<option value="" disabled>Error al cargar</option>');
             }
         });
     }
-
-    function cargarImpuestos(proveedorId) {
-        if (!proveedorId) {
-            ivaPorcentaje = imp1Porcentaje = imp2Porcentaje = imp3Porcentaje = 0;
-            actualizarTotales();
-            return;
-        }
-        $.ajax({
-            url: "{% url 'impuestos_por_proveedor_json' %}",
-            data: { 'proveedor_id': proveedorId },
-            dataType: 'json',
-            success: function(data) {
-                ivaPorcentaje = parseFloat(data.iva) || 0;
-                imp1Porcentaje = parseFloat(data.impuesto_1) || 0;
-                imp2Porcentaje = parseFloat(data.impuesto_2) || 0;
-                imp3Porcentaje = parseFloat(data.impuesto_3) || 0;
-                $('#label-iva').text(ivaPorcentaje.toFixed(2));
-                $('#fila-impuesto1').toggle(imp1Porcentaje > 0);
-                if (imp1Porcentaje > 0) $('#label-impuesto1').text(imp1Porcentaje.toFixed(2));
-                $('#fila-impuesto2').toggle(imp2Porcentaje > 0);
-                if (imp2Porcentaje > 0) $('#label-impuesto2').text(imp2Porcentaje.toFixed(2));
-                $('#fila-impuesto3').toggle(imp3Porcentaje > 0);
-                if (imp3Porcentaje > 0) $('#label-impuesto3').text(imp3Porcentaje.toFixed(2));
-                actualizarTotales();
-            },
-            error: function() {
-                ivaPorcentaje = imp1Porcentaje = imp2Porcentaje = imp3Porcentaje = 0;
-                actualizarTotales();
-            }
-        });
-    }
-
-    function cargarProductos() {
-        $('#select-producto').html('<option value="">Cargando...</option>');
-        $.ajax({
-            url: "{% url 'productos_por_proveedor_json' %}",
-            dataType: 'json',
-            success: function(data) {
-                var options = '<option value="" selected disabled>Seleccione un producto</option>';
-                if (data.length === 0) {
-                    options = '<option value="" disabled>No hay productos disponibles</option>';
-                } else {
-                    $.each(data, function(i, item) {
-                        options += `<option value="${item.producto_id}" data-precio="${item.precio_compra}" data-stock="${item.stock}">${item.producto_nombre} - $${item.precio_compra} (Stock: ${item.stock})</option>`;
-                    });
-                }
-                $('#select-producto').html(options);
-            },
-            error: function() {
-                Swal.fire('Error', 'No se pudieron cargar los productos.', 'error');
-                $('#select-producto').html('<option value="" disabled>Error al cargar</option>');
-            }
-        });
-    }
-
-    $('#id_empresa').change(function() {
-        cargarProveedores($(this).val());
-        productosSeleccionados = [];
-        $('#productosBody').empty();
-        actualizarTotales();
-        $('#select-producto').html('<option value="" selected disabled>Seleccione un producto</option>');
-        ivaPorcentaje = imp1Porcentaje = imp2Porcentaje = imp3Porcentaje = 0;
-        actualizarTotales();
-    });
 
     $('#id_proveedor').change(function() {
         var proveedorId = $(this).val();
@@ -622,6 +548,7 @@ $(document).ready(function() {
             productosSeleccionados = [];
             $('#productosBody').empty();
             actualizarTotales();
+            $('#select-producto').val('').trigger('change');
         } else {
             cargarImpuestos(null);
         }
@@ -630,20 +557,7 @@ $(document).ready(function() {
     function actualizarTotales() {
         var subtotal = 0;
         productosSeleccionados.forEach(function(p) { subtotal += p.subtotal; });
-        $('#subtotal').text(subtotal.toFixed(2));
-        var iva = subtotal * (ivaPorcentaje / 100);
-        var imp1 = subtotal * (imp1Porcentaje / 100);
-        var imp2 = subtotal * (imp2Porcentaje / 100);
-        var imp3 = subtotal * (imp3Porcentaje / 100);
-        $('#iva').text(iva.toFixed(2));
-        $('#impuesto1').text(imp1.toFixed(2));
-        $('#impuesto2').text(imp2.toFixed(2));
-        $('#impuesto3').text(imp3.toFixed(2));
-        $('#fila-impuesto1').toggle(imp1Porcentaje > 0);
-        $('#fila-impuesto2').toggle(imp2Porcentaje > 0);
-        $('#fila-impuesto3').toggle(imp3Porcentaje > 0);
-        var total = subtotal + iva + imp1 + imp2 + imp3;
-        $('#total').text(total.toFixed(2));
+        $('#total').text(subtotal.toFixed(2));
     }
 
     function actualizarDatosOcultos() {
@@ -654,14 +568,14 @@ $(document).ready(function() {
     }
 
     $('#btnAgregarProducto').click(function() {
-        var productoSelect = $('#select-producto');
-        var productoId = productoSelect.val();
-        if (!productoId) {
+        var selected = $('#select-producto').select2('data')[0];
+        if (!selected || !selected.id) {
             Swal.fire('Error', 'Debe seleccionar un producto.', 'warning');
             return;
         }
-        var productoNombre = productoSelect.find('option:selected').text().split(' - ')[0];
-        var precio = parseFloat(productoSelect.find('option:selected').data('precio')) || 0;
+        var productoId = selected.id;
+        var productoNombre = selected.nombre;
+        var precio = parseFloat(selected.precio_compra) || 0;
         var cantidad = parseInt($('#cantidad-producto').val()) || 1;
         if (cantidad < 1) {
             Swal.fire('Error', 'La cantidad debe ser mayor a 0.', 'warning');
@@ -710,7 +624,7 @@ $(document).ready(function() {
         }
         actualizarTotales();
         actualizarDatosOcultos();
-        $('#select-producto').val('');
+        $('#select-producto').val('').trigger('change');
         $('#cantidad-producto').val(1);
     });
 
@@ -824,7 +738,6 @@ $(document).ready(function() {
         });
     });
 
-    cargarProductos();
     var proveedorInicial = $('#id_proveedor').val();
     if (proveedorInicial) {
         cargarImpuestos(proveedorInicial);
