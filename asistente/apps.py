@@ -19,10 +19,10 @@ class AsistenteConfig(AppConfig):
     verbose_name = "Asistente Inteligente"
 
     def ready(self):
-        if "runserver" not in sys.argv:
+        if "runserver" not in sys.argv and "startall" not in sys.argv:
             return
 
-        main_process = os.environ.get("RUN_MAIN") == "true" or "--noreload" in sys.argv
+        main_process = os.environ.get("RUN_MAIN") == "true" or "--noreload" in sys.argv or "startall" in sys.argv
         if not main_process:
             return
 
