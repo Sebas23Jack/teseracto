@@ -97,8 +97,15 @@
                         {% if c.estado %}
                             {% if c.estado_caja %}
                                 {% if perms.caja.change_caja %}<span class="btn-accion btn-abrir btn-accion-disabled" title="Ya está abierta"><i class="fas fa-door-open"></i></span>{% endif %}
-                                {% if perms.caja.change_caja %}<a href="{% url 'caja_arqueo' c.id %}" class="btn-accion btn-arqueo" title="Realizar arqueo"><i class="fas fa-check-double"></i></a>{% endif %}
-                                {% if perms.caja.change_caja %}<a href="{% url 'caja_cerrar' c.id %}" class="btn-accion btn-cerrar" title="Cerrar caja"><i class="fas fa-door-closed"></i></a>{% endif %}
+                                {% if perms.caja.change_caja %}
+                                    {% if c.monto_fisico_arqueo == 0 and c.monto_fisico_cheque_arqueo == 0 and c.monto_fisico_transferencia_arqueo == 0 %}
+                                        <a href="{% url 'caja_arqueo' c.id %}" class="btn-accion btn-arqueo" title="Realizar arqueo"><i class="fas fa-check-double"></i></a>
+                                        <span class="btn-accion btn-cerrar btn-accion-disabled" title="Debe realizar el arqueo antes de cerrar"><i class="fas fa-door-closed"></i></span>
+                                    {% else %}
+                                        <span class="btn-accion btn-arqueo btn-accion-disabled" title="Arqueo ya realizado"><i class="fas fa-check-double"></i></span>
+                                        <a href="{% url 'caja_cerrar' c.id %}" class="btn-accion btn-cerrar" title="Cerrar caja"><i class="fas fa-door-closed"></i></a>
+                                    {% endif %}
+                                {% endif %}
                                 {% if perms.caja.add_cajamovimiento %}<a href="{% url 'caja_movimiento' c.id %}" class="btn-accion btn-movimiento" title="Realizar movimiento"><i class="fas fa-exchange-alt"></i></a>{% endif %}
                                 
                             {% else %}
