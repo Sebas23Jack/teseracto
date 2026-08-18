@@ -699,7 +699,7 @@ def proveedor_create(request):
         form = ProveedorForm(request.POST)
         if form.is_valid():
             proveedor = form.save(commit=False)
-            proveedor.username = form.cleaned_data.get('ruc') or f'prov_{generar_password()[:8]}'
+            proveedor.username = form.cleaned_data.get('cedula') or f'prov_{generar_password()[:8]}'
             raw_password = generar_password()
             proveedor.set_password(raw_password)
             if empresa_id:
@@ -715,7 +715,7 @@ def proveedor_create(request):
                 tabla_afectada='proveedor',
                 operacion='CREATE',
                 registro_id=proveedor.id,
-                datos_nuevos={'first_name': proveedor.first_name, 'last_name': proveedor.last_name, 'ruc': proveedor.ruc},
+                datos_nuevos={'first_name': proveedor.first_name, 'last_name': proveedor.last_name, 'cedula': proveedor.cedula},
                 usuario_crea=request.user.id,
                 descripcion=f'Creación de proveedor "{proveedor.get_full_name()}" por {request.user.username}'
             )
@@ -740,7 +740,7 @@ def proveedor_edit(request, pk):
                 operacion='UPDATE',
                 registro_id=proveedor.id,
                 datos_anteriores=None,
-                datos_nuevos={'first_name': proveedor.first_name, 'last_name': proveedor.last_name, 'ruc': proveedor.ruc},
+                datos_nuevos={'first_name': proveedor.first_name, 'last_name': proveedor.last_name, 'cedula': proveedor.cedula},
                 usuario_actualiza=request.user.id,
                 descripcion=f'Edición de proveedor "{proveedor.get_full_name()}" por {request.user.username}'
             )

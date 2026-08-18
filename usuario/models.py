@@ -4,7 +4,7 @@ from empresa.models import Empresa, Sucursal,Localidad
 
 class Persona(AbstractUser):
     id = models.AutoField(primary_key=True)
-    cedula = models.CharField(max_length=20, unique=True, blank=True, null=True)
+    cedula = models.CharField(max_length=10, unique=True, blank=True, null=True)
     telefono = models.CharField(max_length=10, blank=True)    
     localidad = models.ForeignKey(Localidad, on_delete=models.CASCADE, null=True, blank=True)
     direccion = models.TextField(blank=True)
@@ -84,12 +84,6 @@ class Cliente(Persona):
         return f"Cliente: {self.get_full_name() or self.username}"
 
 class Proveedor(Persona):
-    ruc = models.CharField(
-        max_length=20,
-        unique=True,
-        blank=True,
-        null=True
-    )
     condiciones_pago = models.CharField(
         max_length=100,
         blank=True
@@ -104,7 +98,6 @@ class Proveedor(Persona):
         db_table = 'proveedor'
         indexes = [
             models.Index(fields=['empresa'], name='idx_proveedor_empresa'),
-            models.Index(fields=['ruc'], name='idx_proveedor_ruc'),
         ]
 
     def __str__(self):

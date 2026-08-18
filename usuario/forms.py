@@ -524,23 +524,23 @@ class ClienteForm(forms.ModelForm):
 
 
 class ProveedorForm(forms.ModelForm):
-    ruc = forms.CharField(
-        max_length=13,
-        validators=[RegexValidator(regex=r'^\d{13}$', message='El RUC debe tener exactamente 13 dígitos.')],
+    cedula = forms.CharField(
+        max_length=10,
+        validators=[RegexValidator(regex=r'^\d{10}$', message='La cédula debe tener exactamente 10 dígitos.')],
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'RUC (13 dígitos)',
-            'maxlength': '13',
+            'placeholder': 'Cédula (10 dígitos)',
+            'maxlength': '10',
             'inputmode': 'numeric',
             'pattern': '[0-9]*',
             'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"
         }),
-        label='RUC'
+        label='Cédula'
     )
     first_name = forms.CharField(
         max_length=150,
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del proveedor', 'maxlength': '150'}),
-        label='Nombre'
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre comercial', 'maxlength': '150'}),
+        label='Nombre comercial'
     )
     telefono = forms.CharField(
         max_length=10,
@@ -564,14 +564,16 @@ class ProveedorForm(forms.ModelForm):
 
     class Meta:
         model = Proveedor
-        fields = ['first_name', 'ruc', 'telefono', 'email']
+        fields = ['first_name', 'cedula', 'telefono', 'email']
 
-    def clean_ruc(self):
-        ruc = self.cleaned_data.get('ruc')
-        if ruc:
-            ruc = ruc.strip()
-            if not validar_ruc_ecuatoriano(ruc):
-                raise forms.ValidationError('RUC ecuatoriano inválido: debe tener 13 dígitos y terminar en 001.')
-            if Proveedor.objects.filter(ruc=ruc).exclude(pk=self.instance.pk).exists():
-                raise forms.ValidationError('Este RUC ya está registrado.')
-        return ruc
+    def clean_cedula(self):
+        cedula = self.cleaned_data.get('cedula')
+        if cedula:
+            cedula = cedula.strip()
+            if cedula == '9999999999':
+                return cedula
+            if not validar_cedula_ecuatoriana(cedula):
+                raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
+            if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta cédula ya está registrada.')
+        return cedula or None
