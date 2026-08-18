@@ -26,7 +26,7 @@ CSRF_TRUSTED_ORIGINS = [
     'http://127.0.0.1:7860',
 ]
 
-ALLOWED_HOSTS = ['suencarguito.de', 'www.suencarguito.de', 'localhost', '127.0.0.1']
+ALLOWED_HOSTS = ['suencarguito.de', 'www.suencarguito.de', '142.132.230.207', 'localhost', '127.0.0.1']
 
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 

@@ -48,13 +48,13 @@ class EmpresaForm(forms.ModelForm):
         label='Provincia'
     )
     canton = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        queryset=Localidad.objects.filter(padre__padre__isnull=True).order_by('nombre'),
         required=True,
         widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),
         label='Cantón'
     )
     parroquia = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        queryset=Localidad.objects.filter(padre__padre__isnull=False).order_by('nombre'),
         required=False,
         widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),
         label='Parroquia'
@@ -79,14 +79,14 @@ class EmpresaForm(forms.ModelForm):
             loc = self.instance.localidad
             if loc.padre:
                 if loc.padre.padre is None:
-                    self.fields['canton'].initial = loc
-                    self.fields['provincia'].initial = loc.padre
+                    self.fields['canton'].initial = loc.pk
+                    self.fields['provincia'].initial = loc.padre.pk
                 else:
-                    self.fields['parroquia'].initial = loc
-                    self.fields['canton'].initial = loc.padre
-                    self.fields['provincia'].initial = loc.padre.padre
+                    self.fields['parroquia'].initial = loc.pk
+                    self.fields['canton'].initial = loc.padre.pk
+                    self.fields['provincia'].initial = loc.padre.padre.pk
             else:
-                self.fields['provincia'].initial = loc
+                self.fields['provincia'].initial = loc.pk
 
     def clean_ruc(self):
         ruc = self.cleaned_data.get('ruc')
@@ -111,9 +111,9 @@ class EmpresaForm(forms.ModelForm):
 
     def save(self, commit=True):
         instance = super().save(commit=False)
-        provincia = self.cleaned_data.get('PROVINCIA')
-        canton = self.cleaned_data.get('CANTON')
-        parroquia = self.cleaned_data.get('PARROQUIA')
+        provincia = self.cleaned_data.get('provincia')
+        canton = self.cleaned_data.get('canton')
+        parroquia = self.cleaned_data.get('parroquia')
 
         if parroquia:
             instance.localidad = parroquia
@@ -126,6 +126,7 @@ class EmpresaForm(forms.ModelForm):
 
         if commit:
             instance.save()
+            self.save_m2m()
         return instance
     
 class SucursalForm(forms.ModelForm):
@@ -146,13 +147,13 @@ class SucursalForm(forms.ModelForm):
         label='Provincia'
     )
     canton = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        queryset=Localidad.objects.filter(padre__padre__isnull=True).order_by('nombre'),
         required=True,
         widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),
         label='Cantón'
     )
     parroquia = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__isnull=False).order_by('nombre'),
+        queryset=Localidad.objects.filter(padre__padre__isnull=False).order_by('nombre'),
         required=False,
         widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),
         label='Parroquia'
@@ -182,14 +183,14 @@ class SucursalForm(forms.ModelForm):
             loc = self.instance.localidad
             if loc.padre:
                 if loc.padre.padre is None:
-                    self.fields['canton'].initial = loc
-                    self.fields['provincia'].initial = loc.padre
+                    self.fields['canton'].initial = loc.pk
+                    self.fields['provincia'].initial = loc.padre.pk
                 else:
-                    self.fields['parroquia'].initial = loc
-                    self.fields['canton'].initial = loc.padre
-                    self.fields['provincia'].initial = loc.padre.padre
+                    self.fields['parroquia'].initial = loc.pk
+                    self.fields['canton'].initial = loc.padre.pk
+                    self.fields['provincia'].initial = loc.padre.padre.pk
             else:
-                self.fields['provincia'].initial = loc
+                self.fields['provincia'].initial = loc.pk
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')

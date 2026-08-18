@@ -101,6 +101,16 @@ def get_dashboard_data(empresa_id):
     )
     top_prod_labels = [p['nombre_producto'] for p in top_productos]
     top_prod_valores = [float(p['cantidad']) for p in top_productos]
+    total_top = sum(top_prod_valores) or 1
+    top_prod_tabla = [
+        {
+            'pos': i + 1,
+            'nombre': p['nombre_producto'],
+            'cantidad': float(p['cantidad']),
+            'porcentaje': round(float(p['cantidad']) / total_top * 100, 1),
+        }
+        for i, p in enumerate(top_productos)
+    ]
 
     ventas_forma_pago = (
         ventas_mes.values('tipo_venta')
@@ -155,7 +165,7 @@ def get_dashboard_data(empresa_id):
         },
         'charts': {
             'ventas_mensuales': {'labels': meses_labels, 'valores': meses_valores},
-            'top_productos': {'labels': top_prod_labels, 'valores': top_prod_valores},
+            'top_productos': {'labels': top_prod_labels, 'valores': top_prod_valores, 'tabla': top_prod_tabla},
             'forma_pago': {'labels': forma_pago_labels, 'valores': forma_pago_valores},
             'por_sucursal': {'labels': sucursal_labels, 'valores': sucursal_valores},
         },

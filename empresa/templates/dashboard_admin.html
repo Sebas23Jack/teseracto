@@ -135,6 +135,53 @@
     }
     .chart-container { position: relative; height: 300px; }
 
+    .top-productos-tabla { width: 100%; border-collapse: collapse; }
+    .top-productos-tabla th {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #94a3b8;
+        padding: 8px 10px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    .top-productos-tabla td {
+        padding: 10px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+    .top-productos-tabla tbody tr:last-child td { border-bottom: none; }
+    .pos-badge {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: white;
+    }
+    .pos-1 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .pos-2 { background: linear-gradient(135deg, #94a3b8, #64748b); }
+    .pos-3 { background: linear-gradient(135deg, #b45309, #92400e); }
+    .pos-4 { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .pos-5 { background: linear-gradient(135deg, #10b981, #059669); }
+    .prod-nombre { font-weight: 600; color: #1e293b; font-size: 0.9rem; }
+    .barra-porcentaje {
+        height: 8px;
+        background: #f1f5f9;
+        border-radius: 30px;
+        overflow: hidden;
+        margin-top: 5px;
+    }
+    .barra-porcentaje > span {
+        display: block;
+        height: 100%;
+        border-radius: 30px;
+        background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+    }
+    .pct-label { font-size: 0.8rem; color: #64748b; font-weight: 600; }
+
     table { width: 100%; border-collapse: collapse; }
     th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
     .badge-registrada { background: #3b82f6; color: white; padding: 4px 12px; border-radius: 30px; font-size: 0.8rem; }
@@ -256,7 +303,19 @@
     <div class="charts-grid-2">
         <div class="card-modern">
             <h3><i class="fas fa-box-open"></i> Top 5 productos más vendidos (mes)</h3>
-            <div class="chart-container"><canvas id="chartTopProductos"></canvas></div>
+            <table class="top-productos-tabla">
+                <thead>
+                    <tr>
+                        <th style="width:70px;">#</th>
+                        <th>Producto</th>
+                        <th style="width:110px; text-align:right;">Cantidad</th>
+                        <th style="width:130px;">% ventas</th>
+                    </tr>
+                </thead>
+                <tbody id="tbodyTopProductos">
+                    <tr><td colspan="4" style="text-align:center; color:#5b6e8c; padding:1.5rem;">Cargando...</td></tr>
+                </tbody>
+            </table>
         </div>
         <div class="card-modern">
             <h3><i class="fas fa-money-check-alt"></i> Ventas por tipo de pago (mes)</h3>
@@ -385,6 +444,30 @@
         });
     }
 
+    function pintarTopProductos(tabla) {
+        const tbody = document.getElementById('tbodyTopProductos');
+        tbody.innerHTML = '';
+        if (!tabla || tabla.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#5b6e8c; padding:1.5rem;">' +
+                '<i class="fas fa-info-circle"></i> No hay ventas registradas en el mes.</td></tr>';
+            return;
+        }
+        const colores = ['pos-1', 'pos-2', 'pos-3', 'pos-4', 'pos-5'];
+        tabla.forEach(p => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><span class="pos-badge ${colores[p.pos - 1] || 'pos-5'}">${p.pos}</span></td>
+                <td class="prod-nombre">${p.nombre}</td>
+                <td style="text-align:right; font-weight:700; color:#1e293b;">${p.cantidad.toLocaleString('es-EC')}</td>
+                <td>
+                    <span class="pct-label">${p.porcentaje.toLocaleString('es-EC')}%</span>
+                    <div class="barra-porcentaje"><span style="width:${Math.min(p.porcentaje, 100)}%"></span></div>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
     function pintarCharts(charts_data) {
         if (!charts_data) return;
         crearOActualizarChart('chartVentasMensuales', 'line',
@@ -394,9 +477,7 @@
         crearOActualizarChart('chartSucursal', 'bar',
             charts_data.por_sucursal.labels, charts_data.por_sucursal.valores);
 
-        crearOActualizarChart('chartTopProductos', 'bar',
-            charts_data.top_productos.labels, charts_data.top_productos.valores,
-            { backgroundColor: '#8b5cf6' });
+        pintarTopProductos(charts_data.top_productos.tabla);
 
         crearOActualizarChart('chartFormaPago', 'doughnut',
             charts_data.forma_pago.labels, charts_data.forma_pago.valores);
