@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Acceso denegado - 403</title>
+  <title>Acceso denegado</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <style>
@@ -25,7 +25,6 @@
 <body>
   <div class="card">
     <div class="icon-circle"><i class="fas fa-lock"></i></div>
-    <div class="code">ERROR 403</div>
     <h1>Acceso denegado</h1>
     <p>No tienes permisos para ver esta página. Si crees que esto es un error, contacta con el administrador del sistema.</p>
     <a class="btn" href="{% if user.is_authenticated %}{% url 'dashboard' %}{% else %}{% url 'login' %}{% endif %}">

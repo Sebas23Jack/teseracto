@@ -50,8 +50,13 @@
     .dropdown-item-nav:hover { background: #f0f4f8; color: #1a7fe8; }
     .logout-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: none; background: none; color: #dc2626; cursor: pointer; font-size: 13px; }
     .logout-btn:hover { background: #fef2f2; }
-    .main { margin-left: 260px; min-height: 100vh; transition: margin-left .3s; }
-    .content { padding: 28px; }
+    .main { margin-left: 260px; min-height: 100vh; transition: margin-left .3s; display: flex; flex-direction: column; }
+    .content { padding: 28px; flex: 1; }
+    .site-footer { margin-left: 260px; padding: 1.2rem 28px; text-align: center; font-size: 0.8rem; color: #64748b; border-top: 1px solid #e8edf4; background: #fff; }
+    .site-footer a { color: #1a7fe8; text-decoration: none; font-weight: 500; }
+    .site-footer a:hover { text-decoration: underline; }
+    @media (max-width: 768px) {
+      .site-footer { margin-left: 0; }
     .menu-toggle-btn { display: none; position: fixed; top: 16px; left: 16px; z-index: 1060; background: #1a7fe8; border: none; width: 42px; height: 42px; border-radius: 10px; color: #fff; cursor: pointer; font-size: 18px; }
     @media (max-width: 768px) {
       .menu-toggle-btn { display: block; }
@@ -162,7 +167,9 @@
     {% endblock %}
   </div>
 </main>
-
+<footer class="site-footer">
+  &copy; 2026 <a href="https://www.utc.edu.ec/" target="_blank" rel="noopener noreferrer">Universidad Tecnica de Cotopaxi</a> &mdash; Todos los derechos reservados.
+</footer>
 
 
 {% if messages %}
