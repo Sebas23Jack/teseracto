@@ -123,10 +123,14 @@
         <br>
     </div>
     <div>
-        {% if perms.ventas.add_venta %}
+        {% if perms.ventas.add_venta and not user.is_superuser %}
+        {% with admin_group=user.groups.all|join:"," %}
+        {% if "Admin" not in admin_group %}
         <a href="{% url 'venta_create' %}" class="btn-nuevo">
             <i class="fas fa-plus-circle"></i> Nueva Venta
         </a>
+        {% endif %}
+        {% endwith %}
         {% endif %}
     </div>
     <br>
