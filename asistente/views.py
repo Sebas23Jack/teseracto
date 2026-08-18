@@ -15,10 +15,17 @@ REPORTS_DIR = Path(__file__).resolve().parent / "reportes_generados"
 _SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 
+def _gradio_es_https() -> bool:
+    certfile = os.getenv("GRADIO_SSL_CERTFILE", "").strip()
+    keyfile = os.getenv("GRADIO_SSL_KEYFILE", "").strip()
+    return bool(certfile and keyfile and os.path.exists(certfile) and os.path.exists(keyfile))
+
+
 @login_required
 def asistente_view(request):
     port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
-    asistente_url = f"https://{request.get_host().split(':')[0]}:{port}"
+    scheme = "https" if (_gradio_es_https() or request.is_secure()) else "http"
+    asistente_url = f"{scheme}://{request.get_host().split(':')[0]}:{port}"
     return render(request, "asistente/asistente.html", {"asistente_url": asistente_url})
 
 
@@ -33,11 +40,12 @@ def estado_view(request):
                 break
         except OSError:
             continue
+    scheme = "https" if (_gradio_es_https() or request.is_secure()) else "http"
     return JsonResponse(
         {
             "activo": activo,
             "puerto": int(port),
-            "url": f"http://{request.get_host().split(':')[0]}:{port}",
+            "url": f"{scheme}://{request.get_host().split(':')[0]}:{port}",
         }
     )
 

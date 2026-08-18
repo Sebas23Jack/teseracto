@@ -51,9 +51,15 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
         response['Cross-Origin-Opener-Policy'] = 'same-origin'
         response['Cross-Origin-Resource-Policy'] = 'same-origin'
         port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
-        server_host = request.get_host().split(":")[0]
-        gradio_origin = f"http://{server_host}:{port}"
-        gradio_ws = f"ws://{server_host}:{port}"
+        certfile = os.getenv("GRADIO_SSL_CERTFILE", "").strip()
+        keyfile = os.getenv("GRADIO_SSL_KEYFILE", "").strip()
+        gradio_ssl = bool(certfile and keyfile and os.path.exists(certfile) and os.path.exists(keyfile))
+        if gradio_ssl or request.is_secure():
+            gradio_origin = f"https://{request.get_host().split(':')[0]}:{port}"
+            gradio_ws = f"wss://{request.get_host().split(':')[0]}:{port}"
+        else:
+            gradio_origin = f"http://{request.get_host().split(':')[0]}:{port}"
+            gradio_ws = f"ws://{request.get_host().split(':')[0]}:{port}"
         response['Content-Security-Policy'] = (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline' https://code.jquery.com https://cdn.datatables.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "

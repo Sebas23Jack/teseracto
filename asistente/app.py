@@ -28,7 +28,7 @@ def _launch_gradio() -> None:
     print(f"  URL: http://{server_name}:{server_port}")
     print("=" * 50)
     demo = build_demo()
-    demo.queue(default_concurrency_limit=2).launch(
+    launch_kwargs = dict(
         server_name=server_name,
         server_port=server_port,
         show_error=True,
@@ -37,6 +37,13 @@ def _launch_gradio() -> None:
         theme=demo.theme,
         css=demo.css,
     )
+    certfile = os.getenv("GRADIO_SSL_CERTFILE", "").strip()
+    keyfile = os.getenv("GRADIO_SSL_KEYFILE", "").strip()
+    if certfile and keyfile and os.path.exists(certfile) and os.path.exists(keyfile):
+        launch_kwargs["ssl_certfile"] = certfile
+        launch_kwargs["ssl_keyfile"] = keyfile
+        print(f"[asistente] HTTPS habilitado con certificado: {certfile}")
+    demo.queue(default_concurrency_limit=2).launch(**launch_kwargs)
 
 
 def start_server(block: bool = True) -> None:
