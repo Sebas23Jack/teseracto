@@ -387,28 +387,6 @@
                     {% endif %}
                 </div>
             </div>
-
-            <div class="col-md-6">
-                <div class="form-group">
-                    <label for="id_proforma">Proforma <small class="text-muted">(PDF, opcional)</small></label>
-                    <div class="file-input-container">
-                        {{ form.proforma }}
-                        <label for="id_proforma" class="file-input-label">
-                            <i class="fas fa-cloud-upload-alt"></i>
-                            <span>Seleccionar archivo PDF (máx 2MB)</span>
-                        </label>
-                    </div>
-                    <div id="file-preview-container" style="display:none;" class="file-preview">
-                        <i class="fas fa-file-pdf"></i>
-                        <span class="file-name" id="file-name"></span>
-                        <span class="remove-file" id="remove-file"><i class="fas fa-times-circle"></i></span>
-                    </div>
-                    <small class="help-text">Solo se permiten archivos PDF de hasta 2 MB.</small>
-                    {% if form.proforma.errors %}
-                        <div class="errorlist">{{ form.proforma.errors }}</div>
-                    {% endif %}
-                </div>
-            </div>
         </div>
 
         <div class="section-title">
@@ -687,7 +665,7 @@ $(document).ready(function() {
     fileInput.addEventListener('change', function() {
         const file = this.files[0];
         if (file) {
-            if (file.type !== 'application/pdf' || file.size / 1024 / 1024 > 2) {
+            if (file.type !== 'application/pdf' ) {
                 Swal.fire('Error', 'Solo se permiten archivos PDF de hasta 2MB.', 'error');
                 this.value = '';
                 filePreviewContainer.style.display = 'none';

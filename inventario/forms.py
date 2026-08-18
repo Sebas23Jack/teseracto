@@ -358,13 +358,13 @@ class CompraCreateForm(forms.ModelForm):
         label='Proveedor',
         empty_label='Seleccione un proveedor',
     )
+
     class Meta:
         model = Compra
-        fields = ['tipo', 'fecha_documento', 'proforma']
+        fields = ['tipo', 'fecha_documento']
         widgets = {
             'tipo': forms.Select(attrs={'class': 'form-control'}),
             'fecha_documento': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
-            'proforma': forms.FileInput(attrs={'class': 'form-control', 'accept': '.pdf'}),
         }
 
     def __init__(self, *args, **kwargs):
