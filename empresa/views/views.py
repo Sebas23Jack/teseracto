@@ -44,7 +44,7 @@ def empresa_create(request):
             return redirect('empresa_list')
     else:
         form = EmpresaForm()
-    return render(request, 'empresa_form.html', {'form': form, 'title': 'Crear Empresa', 'editing': False})
+    return render(request, 'empresa_form.html', {'form': form, 'title': 'Crear Empresa', 'editing': False, 'empresa': None})
 
 @login_required
 @permission_required('empresa.change_empresa', raise_exception=True)
@@ -87,7 +87,7 @@ def empresa_edit(request, pk):
             return redirect('empresa_list')
     else:
         form = EmpresaForm(instance=empresa)
-    return render(request, 'empresa_form.html', {'form': form, 'title': 'Editar Empresa', 'editing': True})
+    return render(request, 'empresa_form.html', {'form': form, 'title': 'Editar Empresa', 'editing': True, 'empresa': empresa})
 
 @login_required
 @permission_required('empresa.change_empresa', raise_exception=True)

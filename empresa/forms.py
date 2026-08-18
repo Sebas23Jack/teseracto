@@ -103,10 +103,10 @@ class EmpresaForm(forms.ModelForm):
     def clean_logo(self):
         logo = self.cleaned_data.get('logo')
         if logo:
-            if not logo.name.lower().endswith('.png'):
-                raise forms.ValidationError('Solo se permiten imágenes PNG.')
-            if logo.size > 2 * 1024 * 1024:
-                raise forms.ValidationError('El logo no debe superar los 2 MB.')
+            if not logo.name.lower().endswith(('.png', '.jpg', '.jpeg')):
+                raise forms.ValidationError('Solo se permiten imágenes PNG o JPG.')
+            if logo.size > 5 * 1024 * 1024:
+                raise forms.ValidationError('El logo no debe superar los 5 MB.')
         return logo
 
     def save(self, commit=True):
