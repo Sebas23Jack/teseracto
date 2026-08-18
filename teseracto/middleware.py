@@ -50,16 +50,8 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
         response['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response['Cross-Origin-Opener-Policy'] = 'same-origin'
         response['Cross-Origin-Resource-Policy'] = 'same-origin'
-        external_url = os.getenv("GRADIO_EXTERNAL_URL", "").strip()
-        if external_url:
-            gradio_origin = external_url.rstrip("/")
-            gradio_ws = gradio_origin.replace("https://", "wss://").replace("http://", "ws://")
-        else:
-            port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
-            scheme = "https" if request.is_secure() else "http"
-            server_host = request.get_host().split(":")[0]
-            gradio_origin = f"{scheme}://{server_host}:{port}"
-            gradio_ws = f"{'wss' if request.is_secure() else 'ws'}://{server_host}:{port}"
+        gradio_origin = "https://suencarguito.de/asistente/gradio"
+        gradio_ws = "wss://suencarguito.de/asistente/gradio"
         response['Content-Security-Policy'] = (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline' https://code.jquery.com https://cdn.datatables.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
