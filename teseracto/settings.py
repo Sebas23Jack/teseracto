@@ -20,6 +20,7 @@ DEBUG = os.getenv('DJANGO_DEBUG', '1') == '1'
 CSRF_TRUSTED_ORIGINS = [
     'https://suencarguito.de',
     'https://www.suencarguito.de',
+    'http://127.0.0.1:7860',
 ]
 
 ALLOWED_HOSTS = [h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]

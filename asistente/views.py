@@ -16,9 +16,14 @@ _SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 @login_required
 def asistente_view(request):
-    port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
-    host = os.getenv("GRADIO_SERVER_NAME", "127.0.0.1").strip() or "127.0.0.1"
-    asistente_url = f"http://{host}:{port}"
+    external_url = os.getenv("GRADIO_EXTERNAL_URL", "").strip()
+    if external_url:
+        asistente_url = external_url
+    else:
+        port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+        scheme = "https" if request.is_secure() else "http"
+        server_host = request.get_host().split(":")[0]
+        asistente_url = f"{scheme}://{server_host}:{port}"
     return render(request, "asistente/asistente.html", {"asistente_url": asistente_url})
 
 

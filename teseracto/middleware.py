@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.http import JsonResponse
 from datetime import timedelta
 from django.utils import timezone
+import os
 import re
 
 
@@ -49,21 +50,31 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
         response['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response['Cross-Origin-Opener-Policy'] = 'same-origin'
         response['Cross-Origin-Resource-Policy'] = 'same-origin'
+        external_url = os.getenv("GRADIO_EXTERNAL_URL", "").strip()
+        if external_url:
+            gradio_origin = external_url.rstrip("/")
+            gradio_ws = gradio_origin.replace("https://", "wss://").replace("http://", "ws://")
+        else:
+            port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+            scheme = "https" if request.is_secure() else "http"
+            server_host = request.get_host().split(":")[0]
+            gradio_origin = f"{scheme}://{server_host}:{port}"
+            gradio_ws = f"{'wss' if request.is_secure() else 'ws'}://{server_host}:{port}"
         response['Content-Security-Policy'] = (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline' https://code.jquery.com https://cdn.datatables.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; "
             "font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; "
             "img-src 'self' data: blob: https:; "
-            "connect-src 'self' http://127.0.0.1:7860 ws://127.0.0.1:7860 https:; "
-            "frame-src 'self' http://127.0.0.1:7860; "
+            f"connect-src 'self' {gradio_origin} {gradio_ws} https:; "
+            f"frame-src 'self' {gradio_origin}; "
             "frame-ancestors 'self'; "
             "object-src 'none'; "
             "base-uri 'self'; "
             "form-action 'self'"
         )
         if request.path.startswith('/asistente'):
-            response['Permissions-Policy'] = 'camera=(self "http://127.0.0.1:7860"), microphone=(self "http://127.0.0.1:7860"), geolocation=()'
+            response['Permissions-Policy'] = f'camera=(self "{gradio_origin}"), microphone=(self "{gradio_origin}"), geolocation=()'
         else:
             response['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
 
