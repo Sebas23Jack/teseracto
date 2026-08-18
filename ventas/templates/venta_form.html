@@ -1,4 +1,4 @@
-{% extends 'Plantilla.html' %}
+﻿{% extends 'Plantilla.html' %}
 {% load static %}
 
 {% block title %}Nueva Venta{% endblock %}
@@ -392,7 +392,7 @@
                 <input type="text" id="cliente-last_name" placeholder="Ej. Perez Ruiz">
             </div>
             <div class="field-group">
-                <div class="field-label"><i class="fas fa-address-card"></i> Cédula *</div>
+                <div class="field-label"><i class="fas fa-address-card"></i> Identificación *</div>
                 <input type="text" id="cliente-cedula" placeholder="10 dígitos">
             </div>
             <div class="field-group">
@@ -666,7 +666,7 @@ $(document).ready(function() {
         var apellidos = $('#cliente-last_name').val().trim();
         var cedula = $('#cliente-cedula').val().trim();
         if (!nombres || !apellidos || !cedula) {
-            Swal.fire('Aviso', 'Nombres, Apellidos y Cédula son obligatorios.', 'warning');
+            Swal.fire('Aviso', 'Nombres, Apellidos y Identificación son obligatorios.', 'warning');
             return;
         }
         var data = {
@@ -686,7 +686,7 @@ $(document).ready(function() {
                 $('#cliente-first_name, #cliente-last_name, #cliente-cedula, #cliente-telefono, #cliente-direccion').val('');
                 Swal.fire('Éxito', 'Cliente creado correctamente.', 'success');
             } else {
-                var mensaje = 'Complete los campos obligatorios (Nombres, Apellidos, Cédula).';
+                var mensaje = 'Complete los campos obligatorios (Nombres, Apellidos, Identificación).';
                 if (resp.errors) {
                     try {
                         var obj = JSON.parse(resp.errors);

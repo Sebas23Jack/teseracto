@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -65,7 +65,7 @@
 
     <table class="datos">
         <tr><td class="label">Deudor</td><td>{{ cliente.get_full_name }}</td></tr>
-        <tr><td class="label">Cédula</td><td>{{ cliente.cedula }}</td></tr>
+        <tr><td class="label">Identificación</td><td>{{ cliente.cedula }}</td></tr>
         <tr><td class="label">Dirección</td><td>{{ cliente.direccion|default:"-" }}</td></tr>
         <tr><td class="label">Teléfono</td><td>{{ cliente.telefono|default:"-" }}</td></tr>
         <tr><td class="label">Cuota No.</td><td>{{ cuota.numero_cuota }} de {{ cuota.pago.numero_cuotas }}</td></tr>

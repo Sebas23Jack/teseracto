@@ -4,7 +4,7 @@ from empresa.models import Empresa, Sucursal,Localidad
 
 class Persona(AbstractUser):
     id = models.AutoField(primary_key=True)
-    cedula = models.CharField(max_length=10, unique=True, blank=True, null=True)
+    cedula = models.CharField(max_length=13, unique=True, blank=True, null=True)
     telefono = models.CharField(max_length=10, blank=True)    
     localidad = models.ForeignKey(Localidad, on_delete=models.CASCADE, null=True, blank=True)
     direccion = models.TextField(blank=True)

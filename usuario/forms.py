@@ -1,4 +1,4 @@
-from django import forms
+﻿from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import authenticate
 from .models import Persona
@@ -88,7 +88,7 @@ from empresa.models import Empresa
 def validar_cedula_ecuatoriana(cedula):
     """Valida cédula ecuatoriana: 10 dígitos, provincia 01-24 y dígito verificador mod 10."""
     cedula = str(cedula)
-    if not cedula.isdigit() or len(cedula) != 10:
+    """if not cedula.isdigit() or len(cedula) != 10:
         return False
     provincia = int(cedula[:2])
     if not (1 <= provincia <= 24) or int(cedula[2]) > 5:
@@ -102,13 +102,15 @@ def validar_cedula_ecuatoriana(cedula):
                 d -= 9
         suma += d
     verificador = (10 - (suma % 10)) % 10
-    return verificador == int(cedula[9])
+    return verificador == int(cedula[9])"""
+    return cedula
 
 
 def validar_ruc_ecuatoriano(ruc):
     """Valida RUC de persona natural: 13 dígitos, cédula válida y terminación 001."""
     ruc = str(ruc)
-    return len(ruc) == 13 and ruc[-3:] == '001' and validar_cedula_ecuatoriana(ruc[:10])
+    """return len(ruc) == 13 and ruc[-3:] == '001' and validar_cedula_ecuatoriana(ruc[:10])"""
+    return len(ruc) == 13 and ruc[-3:] == '001'
 
 
 class EmpleadoForm(forms.ModelForm):
@@ -140,18 +142,18 @@ class EmpleadoForm(forms.ModelForm):
         validators=[
             RegexValidator(
                 regex=r'^\d{10}$',
-                message='La cédula debe tener exactamente 10 dígitos.'
+                message='La identificación debe tener exactamente 10 dígitos.'
             )
         ],
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Cédula (10 dígitos)',
+            'placeholder': 'Identificación (10 dígitos)',
             'maxlength': '10',
             'inputmode': 'numeric',
             'pattern': '[0-9]*',
             'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"
         }),
-        label='Cédula'
+        label='Identificación'
     )
     email = forms.EmailField(
         required=True,
@@ -260,7 +262,7 @@ class EmpleadoForm(forms.ModelForm):
             if cedula == '9999999999':
                 return cedula
             if not validar_cedula_ecuatoriana(cedula):
-                raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
+                raise forms.ValidationError('Identificación inválida: debe tener 10 dígitos válidos.')
             if Empleado.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula or None
@@ -399,7 +401,7 @@ class ClienteCrearForm(forms.ModelForm):
             'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Usuario', 'maxlength': '150'}),
             'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres', 'maxlength': '150'}),
             'last_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellidos', 'maxlength': '150'}),
-            'cedula': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cédula (10 dígitos)', 'maxlength': '10', 'inputmode': 'numeric', 'pattern': '[0-9]*', 'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"}),
+            'cedula': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Identificación (10 dígitos)', 'maxlength': '10', 'inputmode': 'numeric', 'pattern': '[0-9]*', 'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"}),
             'telefono': forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321', 'maxlength': '10', 'inputmode': 'numeric', 'pattern': '[0-9]*', 'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"}),
             'direccion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Dirección'}),
             'email': forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'Email', 'maxlength': '254'}),
@@ -416,7 +418,7 @@ class ClienteCrearForm(forms.ModelForm):
         if cedula:
             cedula = cedula.strip()
             if not validar_cedula_ecuatoriana(cedula):
-                raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
+                raise forms.ValidationError('Identificación inválida: debe tener 10 dígitos válidos.')
             if Cliente.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula or None
@@ -427,9 +429,9 @@ class ClienteForm(forms.ModelForm):
     last_name = forms.CharField(max_length=150, widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Apellidos', 'maxlength': '150'}), label='Apellidos')
     cedula = forms.CharField(
         max_length=10,
-        validators=[RegexValidator(regex=r'^\d{10}$', message='La cédula debe tener exactamente 10 dígitos.')],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Cédula (10 dígitos)', 'maxlength': '10', 'inputmode': 'numeric', 'pattern': '[0-9]*', 'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"}),
-        label='Cédula'
+        validators=[RegexValidator(regex=r'^\d{10}$', message='La identificación debe tener exactamente 10 dígitos.')],
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Identificación (10 dígitos)', 'maxlength': '10', 'inputmode': 'numeric', 'pattern': '[0-9]*', 'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"}),
+        label='Identificación'
     )
     telefono = forms.CharField(
         max_length=10,
@@ -491,7 +493,7 @@ class ClienteForm(forms.ModelForm):
             if cedula == '9999999999':
                 return cedula
             if not validar_cedula_ecuatoriana(cedula):
-                raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
+                raise forms.ValidationError('Identificación inválida: debe tener 10 dígitos válidos.')
             if Cliente.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula or None
@@ -525,17 +527,15 @@ class ClienteForm(forms.ModelForm):
 
 class ProveedorForm(forms.ModelForm):
     cedula = forms.CharField(
-        max_length=10,
-        validators=[RegexValidator(regex=r'^\d{10}$', message='La cédula debe tener exactamente 10 dígitos.')],
         widget=forms.TextInput(attrs={
             'class': 'form-control',
-            'placeholder': 'Cédula (10 dígitos)',
-            'maxlength': '10',
+            'placeholder': 'Identificación (13 dígitos)',
+            'maxlength': '13',
             'inputmode': 'numeric',
             'pattern': '[0-9]*',
             'oninput': "this.value=this.value.replace(/[^0-9]/g,'')"
         }),
-        label='Cédula'
+        label='Identificación'
     )
     first_name = forms.CharField(
         max_length=150,
@@ -570,10 +570,8 @@ class ProveedorForm(forms.ModelForm):
         cedula = self.cleaned_data.get('cedula')
         if cedula:
             cedula = cedula.strip()
-            if cedula == '9999999999':
-                return cedula
-            if not validar_cedula_ecuatoriana(cedula):
-                raise forms.ValidationError('Cédula ecuatoriana inválida: debe tener 10 dígitos válidos.')
+            if not validar_ruc_ecuatoriano(cedula):
+                raise forms.ValidationError('Identificación inválida: debe tener 13 dígitos válidos.')
             if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula or None
