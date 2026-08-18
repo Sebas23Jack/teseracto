@@ -42,36 +42,50 @@ const badge = document.getElementById('estado-badge');
 const errorDetalle = document.getElementById('error-detalle');
 
 let intentos = 0;
-const MAX_INTENTOS = 30;
+const MAX_INTENTOS = 60;
 
-function mostrarError() {
+function mostrarError(mensaje) {
     cargando.style.display = 'flex';
     frame.style.display = 'none';
     badge.textContent = 'SIN CONEXION';
     badge.style.background = '#f8d7da';
     badge.style.color = '#842029';
     errorDetalle.style.display = 'block';
+    errorDetalle.innerHTML = mensaje || 'No se pudo conectar con el servidor del asistente.';
 }
 
-function verificarServidor() {
-    fetch(ASISTENTE_URL, { method: 'GET', mode: 'no-cors' })
-        .then(() => {
-            cargando.style.display = 'none';
-            frame.style.display = 'block';
-            frame.src = ASISTENTE_URL;
-            badge.textContent = 'ONLINE';
-            badge.style.background = '#d4edda';
-            badge.style.color = '#155724';
+function activarFrame() {
+    cargando.style.display = 'none';
+    frame.style.display = 'block';
+    frame.src = ASISTENTE_URL;
+    badge.textContent = 'ONLINE';
+    badge.style.background = '#d4edda';
+    badge.style.color = '#155724';
+}
+
+function verificarEstadoDjango() {
+    fetch('/asistente/estado/', { method: 'GET' })
+        .then(r => r.json())
+        .then(data => {
+            if (data.activo) {
+                activarFrame();
+            } else {
+                mostrarError(
+                    'El servidor Gradio <b>no está corriendo</b> en el puerto ' + data.puerto + '.<br>' +
+                    'En el servidor ejecuta: <code>python manage.py startall</code><br>' +
+                    'o verifica con: <code>ss -tlnp | grep ' + data.puerto + '</code>'
+                );
+            }
         })
         .catch(() => {
             intentos += 1;
             if (intentos >= MAX_INTENTOS) {
-                mostrarError();
+                mostrarError('No se pudo consultar el estado del asistente.');
             } else {
-                setTimeout(verificarServidor, 1000);
+                setTimeout(verificarEstadoDjango, 1000);
             }
         });
 }
 
-verificarServidor();</script>
+verificarEstadoDjango();</script>
 {% endblock %}

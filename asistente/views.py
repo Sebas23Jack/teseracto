@@ -1,10 +1,11 @@
 import os
 import re
+import socket
 from datetime import datetime
 from pathlib import Path
 
 from django.contrib.admin.views.decorators import staff_member_required
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
@@ -16,8 +17,29 @@ _SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 @login_required
 def asistente_view(request):
-    asistente_url = "http://suencarguito.de:7860"
+    port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+    asistente_url = f"https://{request.get_host().split(':')[0]}:{port}"
     return render(request, "asistente/asistente.html", {"asistente_url": asistente_url})
+
+
+@login_required
+def estado_view(request):
+    port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+    activo = False
+    for host in ("127.0.0.1", "0.0.0.0"):
+        try:
+            with socket.create_connection((host, int(port)), timeout=2):
+                activo = True
+                break
+        except OSError:
+            continue
+    return JsonResponse(
+        {
+            "activo": activo,
+            "puerto": int(port),
+            "url": f"http://{request.get_host().split(':')[0]}:{port}",
+        }
+    )
 
 
 @login_required

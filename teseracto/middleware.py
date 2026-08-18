@@ -50,8 +50,10 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
         response['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response['Cross-Origin-Opener-Policy'] = 'same-origin'
         response['Cross-Origin-Resource-Policy'] = 'same-origin'
-        gradio_origin = "http://suencarguito.de:7860"
-        gradio_ws = "ws://suencarguito.de:7860"
+        port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+        server_host = request.get_host().split(":")[0]
+        gradio_origin = f"http://{server_host}:{port}"
+        gradio_ws = f"ws://{server_host}:{port}"
         response['Content-Security-Policy'] = (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline' https://code.jquery.com https://cdn.datatables.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "
