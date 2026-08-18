@@ -50,8 +50,8 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
         response['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response['Cross-Origin-Opener-Policy'] = 'same-origin'
         response['Cross-Origin-Resource-Policy'] = 'same-origin'
-        gradio_origin = "https://suencarguito.de/asistente/gradio"
-        gradio_ws = "wss://suencarguito.de/asistente/gradio"
+        gradio_origin = "http://suencarguito.de:7860"
+        gradio_ws = "ws://suencarguito.de:7860"
         response['Content-Security-Policy'] = (
             "default-src 'self'; "
             "script-src 'self' 'unsafe-inline' https://code.jquery.com https://cdn.datatables.net https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; "

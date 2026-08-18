@@ -16,7 +16,7 @@ _SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 @login_required
 def asistente_view(request):
-    asistente_url = "https://suencarguito.de/asistente/gradio"
+    asistente_url = "http://suencarguito.de:7860"
     return render(request, "asistente/asistente.html", {"asistente_url": asistente_url})
 
 
