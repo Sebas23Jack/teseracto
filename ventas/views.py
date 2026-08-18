@@ -203,6 +203,9 @@ def venta_detail(request, pk):
 @permission_required('ventas.add_venta', raise_exception=True)
 def venta_create(request):
     es_admin = request.user.is_superuser or request.user.groups.filter(name='Admin').exists()
+    if es_admin:
+        messages.info(request, 'Los administradores solo pueden ver las ventas, no crearlas.')
+        return redirect('venta_list')
 
     try:
         empleado = request.user.empleado
@@ -210,24 +213,14 @@ def venta_create(request):
         messages.error(request, 'Tu usuario no esta vinculado a un empleado.')
         return redirect('venta_list')
 
-    if es_admin:
-        caja = Caja.objects.filter(estado=True, estado_caja=True).first()
-        if not caja:
-            tiene_caja = Caja.objects.filter(estado=True).exists()
-            if tiene_caja:
-                messages.error(request, 'No hay cajas abiertas. Abra una caja antes de realizar una venta.')
-            else:
-                messages.error(request, 'No hay cajas asignadas. Asigne una caja primero.')
-            return redirect('venta_list')
-    else:
-        caja = Caja.objects.filter(empleado=empleado, estado=True, estado_caja=True).first()
-        if not caja:
-            tiene_caja = Caja.objects.filter(empleado=empleado, estado=True).exists()
-            if tiene_caja:
-                messages.error(request, 'No tienes una caja abierta. Abre tu caja antes de realizar una venta.')
-            else:
-                messages.error(request, 'No tienes una caja asignada. Pide al administrador que te asigne una caja.')
-            return redirect('venta_list')
+    caja = Caja.objects.filter(empleado=empleado, estado=True, estado_caja=True).first()
+    if not caja:
+        tiene_caja = Caja.objects.filter(empleado=empleado, estado=True).exists()
+        if tiene_caja:
+            messages.error(request, 'No tienes una caja abierta. Abre tu caja antes de realizar una venta.')
+        else:
+            messages.error(request, 'No tienes una caja asignada. Pide al administrador que te asigne una caja.')
+        return redirect('venta_list')
 
     sucursal = empleado.sucursal
     empresa_id = sucursal.empresa_id if sucursal else None
@@ -628,6 +621,9 @@ def venta_create(request):
 def convertir_proforma_a_venta(request, pk):
     venta = _get_venta_scoped(request, pk, estado='PROFORMA')
     es_admin = request.user.is_superuser or request.user.groups.filter(name='Admin').exists()
+    if es_admin:
+        messages.info(request, 'Los administradores solo pueden ver las ventas, no crearlas.')
+        return redirect('venta_detail', pk=pk)
 
     try:
         empleado = request.user.empleado
@@ -635,10 +631,7 @@ def convertir_proforma_a_venta(request, pk):
         messages.error(request, 'Tu usuario no esta vinculado a un empleado.')
         return redirect('venta_list')
 
-    if es_admin:
-        caja = Caja.objects.filter(estado=True, estado_caja=True).first()
-    else:
-        caja = Caja.objects.filter(empleado=empleado, estado=True, estado_caja=True).first()
+    caja = Caja.objects.filter(empleado=empleado, estado=True, estado_caja=True).first()
     if not caja:
         messages.error(request, 'No tienes una caja abierta. Abre una caja para convertir la proforma.')
         return redirect('venta_detail', pk=pk)

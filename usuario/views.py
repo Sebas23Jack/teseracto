@@ -470,8 +470,6 @@ def empleado_asignar_caja(request, pk):
 
             if caja.sucursal_codigo is None and empleado.sucursal_id:
                 caja.sucursal_codigo = empleado.sucursal_id
-            if caja.empresa_id is None and empleado.sucursal_id:
-                caja.empresa_id = empleado.sucursal.empresa_id
 
             caja.empleado = empleado
             caja.save()

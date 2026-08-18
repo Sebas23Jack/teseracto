@@ -492,8 +492,6 @@ def caja_asignar_sucursal(request, sucursal_codigo):
         if form.is_valid():
             caja = form.cleaned_data['caja']
             caja.sucursal_codigo = sucursal.id
-            if caja.empresa_id is None:
-                caja.empresa_id = sucursal.empresa_id
             caja.usuario_actualiza = request.user.id
             caja.save()
 

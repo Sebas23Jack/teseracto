@@ -1,7 +1,5 @@
 from django.db import models
 from usuario.models import Empleado
-from empresa.models import Empresa
-from django.db import models
 
 
 class InstitucionFinanciera(models.Model):
@@ -27,8 +25,6 @@ class InstitucionFinanciera(models.Model):
 class Caja(models.Model):
     
     empleado = models.ForeignKey(Empleado,on_delete=models.SET_NULL, null=True, blank=True)
-
-    empresa = models.ForeignKey(Empresa, on_delete=models.SET_NULL, null=True, blank=True, related_name='cajas')
 
     nombre = models.CharField(max_length=100)
     

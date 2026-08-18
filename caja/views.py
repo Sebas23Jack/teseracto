@@ -9,7 +9,6 @@ from .forms import (
     ArqueoForm, CierreForm
 )
 from auditoria.models import Auditoria
-from teseracto.scope import get_empresa_id
 
 
 def _get_caja_scoped(request, pk):
@@ -48,7 +47,6 @@ def caja_create(request):
         form = CajaCreateForm(request.POST)
         if form.is_valid():
             caja = form.save(commit=False)
-            caja.empresa_id = get_empresa_id(request.user)
             caja.efectivo = 0
             caja.transferencia = 0
             caja.cheque = 0
