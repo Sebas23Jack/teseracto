@@ -22,6 +22,15 @@ class BodegaForm(forms.ModelForm):
         model = Bodega
         fields = ['nombre', 'tipo']
 
+    # CREADA X
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if nombre:
+            nombre = nombre.strip().upper() 
+            if Bodega.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Este nombre de Bodega ya existe.')
+        return nombre
+
 
 from django import forms
 from django.core.validators import ValidationError
@@ -42,12 +51,17 @@ class CategoriaForm(forms.ModelForm):
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Electrónicos'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la categoría'}),
         }
-
+    # CREADA X
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
-        if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
-            raise ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+        if nombre:
+            nombre = nombre.strip().upper()
+            if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
+                raise ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+            if Categoria.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta Categoría ya existe.')
         return nombre
+
 
 class SubCategoriaForm(forms.ModelForm):
     class Meta:
@@ -61,8 +75,12 @@ class SubCategoriaForm(forms.ModelForm):
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
-        if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
-            raise ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+        if nombre:
+            nombre = nombre.strip().upper()
+            if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
+                raise ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+            if Categoria.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta Subcategoría ya existe.')
         return nombre
 
 
@@ -78,8 +96,12 @@ class MarcaForm(forms.ModelForm):
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         import re
-        if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
-            raise forms.ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+        if nombre:
+            nombre = nombre.strip().upper()
+            if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
+                raise forms.ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+            if Marca.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta Marca ya existe.')
         return nombre
 
 class UnidadMedidaForm(forms.ModelForm):
@@ -94,8 +116,12 @@ class UnidadMedidaForm(forms.ModelForm):
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         import re
-        if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
-            raise forms.ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+        if nombre:
+            nombre = nombre.strip().upper()
+            if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
+                raise forms.ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+            if UnidadMedida.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta Unidad de Medida ya existe.')
         return nombre
 
 def _detectar_errores_ortografia(texto):
