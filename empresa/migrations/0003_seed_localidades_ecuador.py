@@ -1,16 +1,19 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Seed de localidades del Ecuador (provincias, cantones, parroquias).
 
 Datos basados en el Clasificador Geografico Estadistico del INEC (2025):
 https://www.ecuadorencifras.gob.ec/ - Division politico-administrativa.
 
 Idempotente: usa get_or_create y no toca los datos existentes del usuario.
+Los datos canonicos viven en empresa.data.localidades (fuente unica).
 """
 
 from django.db import migrations
 
+from empresa.data.localidades import DATOS_ECUADOR
+
 DATOS_ECUADOR = [
- {
+{
   "nombre": "Azuay",
   "cantones": [
    {
@@ -2288,7 +2291,6 @@ DATOS_ECUADOR = [
   ]
  }
 ]
-
 _CREADOS = []
 
 
@@ -2334,5 +2336,3 @@ class Migration(migrations.Migration):
     operations = [
         migrations.RunPython(seed_localidades, revert_localidades),
     ]
-
-

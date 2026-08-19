@@ -337,6 +337,13 @@
           if (!respuesta.ok) {
             throw { amigable: false };
           }
+          if (!respuesta.redirected) {
+            return respuesta.text().then(function(html) {
+              document.open();
+              document.write(html);
+              document.close();
+            });
+          }
           window.location.href = respuesta.url || '/empresa/';
         }).catch(function(error) {
           if (error && error.amigable) {

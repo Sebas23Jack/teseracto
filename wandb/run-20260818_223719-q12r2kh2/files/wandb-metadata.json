@@ -1,0 +1,31 @@
+{
+  "os": "Windows-11-10.0.26200-SP0",
+  "python": "CPython 3.14.3",
+  "startedAt": "2026-08-19T03:37:19.502396Z",
+  "args": [
+    "runserver"
+  ],
+  "program": "C:\\Users\\Usuario\\Desktop\\Tesis_Sistema\\teseracto\\manage.py",
+  "codePath": "manage.py",
+  "codePathLocal": "manage.py",
+  "git": {
+    "remote": "https://github.com/Sebas23Jack/teseracto.git",
+    "commit": "c99d1ec193ad6196bcdcfd8131b914a701fbdea5"
+  },
+  "email": "jhonnatanporras23@gmail.com",
+  "root": "C:\\Users\\Usuario\\Desktop\\Tesis_Sistema\\teseracto",
+  "host": "DESKTOP-TQ6JBU5",
+  "executable": "C:\\Users\\Usuario\\Desktop\\Tesis_Sistema\\venv\\Scripts\\python.exe",
+  "cpu_count": 10,
+  "cpu_count_logical": 12,
+  "disk": {
+    "/": {
+      "total": "1023068336128",
+      "used": "627825676288"
+    }
+  },
+  "memory": {
+    "total": "16849256448"
+  },
+  "writerId": "0bdcsey8b3s2lf5xc1nsuz4lrote2v6h"
+}

@@ -52,14 +52,10 @@ class Command(BaseCommand):
         os.environ["GRADIO_SERVER_NAME"] = "0.0.0.0"
         os.environ["GRADIO_SERVER_PORT"] = "7860"
         os.environ["DJANGO_DEBUG"] = "1"
-
-        cert, key = _detectar_certificado()
-        if cert and key:
-            os.environ["GRADIO_SSL_CERTFILE"] = cert
-            os.environ["GRADIO_SSL_KEYFILE"] = key
-            self.stdout.write(self.style.SUCCESS(f"   SSL encontrado: {cert}"))
-        else:
-            self.stdout.write(self.style.WARNING("   Sin certificado SSL local (se usara HTTP)"))
+        # El TLS lo termina nginx (puerto 7860) -> Gradio corre en HTTP local.
+        os.environ.pop("GRADIO_SSL_CERTFILE", None)
+        os.environ.pop("GRADIO_SSL_KEYFILE", None)
+        self.stdout.write(self.style.SUCCESS("   TLS del asistente: nginx (puerto 7860)"))
 
         # 2. Firewall
         self.stdout.write(self.style.NOTICE("1/5 Abriendo puertos..."))
@@ -101,9 +97,8 @@ class Command(BaseCommand):
         self.stdout.write("")
         self.stdout.write(self.style.SUCCESS("=" * 50))
         self.stdout.write(self.style.SUCCESS(f"  TESERACTO - {host}"))
-        self.stdout.write(self.style.SUCCESS(f"  Django:    http://{host}:8000"))
-        scheme = "https" if cert and key else "http"
-        self.stdout.write(self.style.SUCCESS(f"  Asistente: {scheme}://{host}:7860"))
+        self.stdout.write(self.style.SUCCESS(f"  Django:    https://{host} (via nginx)"))
+        self.stdout.write(self.style.SUCCESS(f"  Asistente: https://{host}:7860 (via nginx)"))
         self.stdout.write(self.style.SUCCESS("=" * 50))
         self.stdout.write("")
 

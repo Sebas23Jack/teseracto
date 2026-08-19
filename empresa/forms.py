@@ -16,6 +16,7 @@ class EmpresaForm(forms.ModelForm):
     ruc = forms.CharField(
         required=False,
         max_length=13,
+        label='RUC',
         validators=[
             RegexValidator(
                 regex=r'^\d+$',
@@ -27,6 +28,7 @@ class EmpresaForm(forms.ModelForm):
     telefono = forms.CharField(
         required=False,
         max_length=10,
+        label='Teléfono',
         validators=[
             RegexValidator(
                 regex=r'^\d+$',
@@ -37,6 +39,7 @@ class EmpresaForm(forms.ModelForm):
     )
     email = forms.EmailField(
         required=False,
+        label='Correo electrónico',
         widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@empresa.com'})
     )
     
@@ -62,11 +65,12 @@ class EmpresaForm(forms.ModelForm):
     direccion = forms.CharField(
         max_length=200,
         required=False,
+        label='Dirección',
         widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control', 'placeholder': 'Dirección completa'})
     )
     logo = forms.ImageField(
         required=False,
-        widget=forms.FileInput(attrs={'class': 'form-control-file', 'accept': 'image/png'})
+        widget=forms.FileInput(attrs={'class': 'form-control-file', 'accept': 'image/png,image/jpeg'})
     )
 
     class Meta:
