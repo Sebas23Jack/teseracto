@@ -128,8 +128,8 @@ class ProductoForm(forms.ModelForm):
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'modelo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Modelo (opcional)'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción del producto'}),
-            'stock_minimo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
-            'stock_maximo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
+            'stock_minimo': forms.NumberInput(attrs={'class': 'form-control', 'step': '1', 'min': '0', 'inputmode': 'numeric', 'data-solo-numeros': 'true'}),
+            'stock_maximo': forms.NumberInput(attrs={'class': 'form-control', 'step': '1', 'min': '0', 'inputmode': 'numeric', 'data-solo-numeros': 'true'}),
             'tipo': forms.Select(attrs={'class': 'form-control'}),
         }
 
