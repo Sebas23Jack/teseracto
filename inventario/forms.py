@@ -4,6 +4,7 @@ import re
 from django import forms
 from django.core.validators import RegexValidator, MinLengthValidator
 from .models import Bodega
+from teseracto.ortografia import validar_ortografia
 
 class BodegaForm(forms.ModelForm):
     nombre = forms.CharField(
@@ -54,6 +55,13 @@ class CategoriaForm(forms.ModelForm):
             raise ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
         return nombre
 
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
+
 class SubCategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
@@ -75,6 +83,13 @@ class SubCategoriaForm(forms.ModelForm):
             raise ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
         return nombre
 
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
+
 
 class MarcaForm(forms.ModelForm):
     class Meta:
@@ -95,6 +110,13 @@ class MarcaForm(forms.ModelForm):
         if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
             raise forms.ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
         return nombre
+
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise forms.ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
 
 class UnidadMedidaForm(forms.ModelForm):
     class Meta:
@@ -181,10 +203,10 @@ class ProductoForm(forms.ModelForm):
                 })
         descripcion = cleaned_data.get('descripcion', '')
         if descripcion:
-            errores = _detectar_errores_ortografia(descripcion)
+            errores = validar_ortografia(descripcion, 'descripción')
             if errores:
                 raise forms.ValidationError({
-                    'descripcion': 'Posible error de ortografía: ' + ', '.join(errores)
+                    'descripcion': 'La descripción parece tener faltas ortográficas: ' + '; '.join(errores)
                 })
         return cleaned_data
 
@@ -450,6 +472,13 @@ class PagarCompraForm(forms.Form):
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Descripción (opcional)'}),
         label='Descripción'
     )
+
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise forms.ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
 
 
 class RecibirCompraForm(forms.Form):
