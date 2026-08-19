@@ -423,5 +423,11 @@ $(document).on('input', 'input[inputmode="numeric"], input[data-solo-numeros]', 
 });
 </script>
 {% block extra_js %}{% endblock %}
+<script>
+document.querySelectorAll('input[type="text"], input:not([type]), textarea').forEach(function (el) {
+    el.setAttribute('spellcheck', 'true');
+    el.setAttribute('lang', 'es');
+});
+</script>
 </body>
 </html>

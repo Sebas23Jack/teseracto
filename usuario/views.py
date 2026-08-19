@@ -26,14 +26,14 @@ def login_view(request):
             nombre = user.get_full_name() or user.username
             
             if user.password_changed is None:
-                messages.warning(request, 'Es tu primera vez que inicias sesion. Por favor, cambia tu contrasena.')
+                messages.warning(request, 'Es tu primera vez que inicias sesión. Por favor, cambia tu contraseña.')
                 return redirect('cambiar_clave')
             
             from datetime import timedelta
             from django.utils import timezone
             dias_desde_cambio = (timezone.now() - user.password_changed).days
             if dias_desde_cambio >= 60:
-                messages.warning(request, 'Han pasado mas de 2 meses desde tu ultimo cambio de contrasena. Por favor, actualizala.')
+                messages.warning(request, 'Han pasado más de 2 meses desde tu último cambio de contraseña. Por favor, actualízala.')
                 return redirect('cambiar_clave')
             
             try:
@@ -57,7 +57,7 @@ def login_view(request):
                 messages.success(request, f'Bienvenido {nombre}!')
                 return redirect('dashboard_admin')
         else:
-            messages.error(request, 'Usuario/email o contrasena incorrectos.')
+            messages.error(request, 'Usuario/email o contraseña incorrectos.')
     else:
         form = LoginForm()
     
@@ -524,7 +524,7 @@ def cambiar_clave(request):
             user.password_changed = timezone.now()
             user.save(update_fields=['password_changed'])
             update_session_auth_hash(request, user)
-            messages.success(request, 'Contrasena actualizada correctamente.')
+            messages.success(request, 'Contraseña actualizada correctamente.')
             return redirect('dashboard')
         else:
             messages.error(request, 'Por favor, corrige los errores indicados.')
