@@ -1043,7 +1043,7 @@ def compra_create(request):
         form = CompraCreateForm(request.POST, request.FILES, user=request.user)
         if form.is_valid():
             proveedor = form.cleaned_data['proveedor_id']
-            tipo = form.cleaned_data['tipo']
+            tipo = 'COMPRA'
             fecha_documento = form.cleaned_data['fecha_documento']
             proforma = form.cleaned_data.get('proforma')
 

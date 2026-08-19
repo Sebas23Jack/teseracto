@@ -361,7 +361,7 @@
     }
 
     if (stockMin > stockMax) {
-      Swal.fire('Error', 'El stock minimo (' + stockMin + ') no puede ser mayor al stock maximo (' + stockMax + ').', 'error');
+      Swal.fire('Error', 'El stock mínimo (' + stockMin + ') no puede ser mayor al stock máximo (' + stockMax + ').', 'error');
       return;
     }
 
@@ -431,11 +431,11 @@
     var max = parseFloat(stockMaxInput.value) || 0;
     if (max > 0 && min > max) {
       stockWarning.querySelector('span').textContent =
-        'Stock minimo (' + min + ') no puede ser mayor al stock maximo (' + max + ')';
+'Stock mínimo (' + min + ') no puede ser mayor al stock máximo (' + max + ')';
       stockWarning.classList.add('show');
       stockWarning.style.color = '#dc2626';
-    } else if (max > 0 && min === max) {
-      stockWarning.querySelector('span').textContent = 'Minimo y maximo son iguales';
+    } else if (min === max && max > 0) {
+      stockWarning.querySelector('span').textContent = 'Mínimo y máximo son iguales';
       stockWarning.classList.add('show');
       stockWarning.style.color = '#b45309';
     } else {

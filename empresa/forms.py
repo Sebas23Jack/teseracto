@@ -11,7 +11,8 @@ class EmpresaForm(forms.ModelForm):
                 message='El nombre solo puede contener letras y espacios.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la empresa'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la empresa'}),
+        label='Nombre'
     )
     ruc = forms.CharField(
         required=False,
@@ -70,12 +71,24 @@ class EmpresaForm(forms.ModelForm):
     )
     logo = forms.ImageField(
         required=False,
+        label='Logo',
         widget=forms.FileInput(attrs={'class': 'form-control-file', 'accept': 'image/png,image/jpeg'})
     )
 
     class Meta:
         model = Empresa
         fields = ['nombre', 'ruc', 'telefono', 'email', 'provincia', 'canton', 'parroquia', 'direccion', 'logo']
+        labels = {
+            'nombre': 'Nombre',
+            'ruc': 'RUC',
+            'telefono': 'Teléfono',
+            'email': 'Correo electrónico',
+            'provincia': 'Provincia',
+            'canton': 'Cantón',
+            'parroquia': 'Parroquia',
+            'direccion': 'Dirección',
+            'logo': 'Logo',
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -142,7 +155,8 @@ class SucursalForm(forms.ModelForm):
                 message='El nombre solo puede contener letras, números y espacios.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Sucursal Norte'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Sucursal Norte'}),
+        label='Nombre'
     )
     provincia = forms.ModelChoiceField(
         queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
@@ -170,16 +184,26 @@ class SucursalForm(forms.ModelForm):
                 message='El teléfono solo puede contener dígitos.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'}),
+        label='Teléfono'
     )
     direccion = forms.CharField(
         required=False,
+        label='Dirección',
         widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control', 'placeholder': 'Dirección completa'})
     )
 
     class Meta:
         model = Sucursal
         fields = ['nombre', 'provincia', 'canton', 'parroquia', 'direccion', 'telefono']
+        labels = {
+            'nombre': 'Nombre',
+            'provincia': 'Provincia',
+            'canton': 'Cantón',
+            'parroquia': 'Parroquia',
+            'direccion': 'Dirección',
+            'telefono': 'Teléfono',
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -226,6 +250,11 @@ class ConfiguracionForm(forms.ModelForm):
     class Meta:
         model = Configuracion
         fields = ['id_auxiliar', 'nombre', 'descripcion']
+        labels = {
+            'id_auxiliar': 'ID auxiliar',
+            'nombre': 'Nombre',
+            'descripcion': 'Descripción',
+        }
         widgets = {
             'id_auxiliar': forms.NumberInput(attrs={'class': 'form-control'}),
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Configuración de facturación'}),

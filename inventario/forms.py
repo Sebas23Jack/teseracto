@@ -9,7 +9,8 @@ class BodegaForm(forms.ModelForm):
     nombre = forms.CharField(
         max_length=75,
         validators=[RegexValidator(r'^[a-zA-Z0-9\s]+$', 'Solo letras, números y espacios')],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Bodega Principal'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Bodega Principal'}),
+        label='Nombre'
     )
     tipo = forms.ChoiceField(
         choices=Bodega.TIPOS,
@@ -38,6 +39,10 @@ class CategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
         fields = ['nombre', 'descripcion']
+        labels = {
+            'nombre': 'Nombre',
+            'descripcion': 'Descripción',
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Electrónicos'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la categoría'}),
@@ -53,6 +58,11 @@ class SubCategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
         fields = ['categoria_padre', 'nombre', 'descripcion']
+        labels = {
+            'categoria_padre': 'Categoría padre',
+            'nombre': 'Nombre',
+            'descripcion': 'Descripción',
+        }
         widgets = {
             'categoria_padre': forms.Select(attrs={'class': 'form-control'}),
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Electrónicos'}),
@@ -70,6 +80,10 @@ class MarcaForm(forms.ModelForm):
     class Meta:
         model = Marca
         fields = ['nombre', 'descripcion']
+        labels = {
+            'nombre': 'Nombre',
+            'descripcion': 'Descripción',
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Samsung'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la marca'}),
@@ -86,6 +100,10 @@ class UnidadMedidaForm(forms.ModelForm):
     class Meta:
         model = UnidadMedida
         fields = ['nombre', 'abreviatura']
+        labels = {
+            'nombre': 'Nombre',
+            'abreviatura': 'Abreviatura',
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Kilogramo'}),
             'abreviatura': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: kg'}),
@@ -153,20 +171,20 @@ class ProductoForm(forms.ModelForm):
         min_val = cleaned_data.get('stock_minimo')
         max_val = cleaned_data.get('stock_maximo')
         if min_val is not None and max_val is not None and min_val > max_val:
-            raise forms.ValidationError('El stock minimo no puede ser mayor que el stock maximo.')
+            raise forms.ValidationError('El stock mínimo no puede ser mayor que el stock máximo.')
         nombre = cleaned_data.get('nombre', '')
         if nombre:
             errores = _detectar_errores_ortografia(nombre)
             if errores:
                 raise forms.ValidationError({
-                    'nombre': 'Posible error de ortografia: ' + ', '.join(errores)
+                    'nombre': 'Posible error de ortografía: ' + ', '.join(errores)
                 })
         descripcion = cleaned_data.get('descripcion', '')
         if descripcion:
             errores = _detectar_errores_ortografia(descripcion)
             if errores:
                 raise forms.ValidationError({
-                    'descripcion': 'Posible error de ortografia: ' + ', '.join(errores)
+                    'descripcion': 'Posible error de ortografía: ' + ', '.join(errores)
                 })
         return cleaned_data
 
@@ -186,6 +204,15 @@ class ProductoPreciosForm(forms.ModelForm):
             'porcentaje_distribuidor', 'precio_venta_distribuidor',
             'porcentaje_promocion', 'precio_venta_promocion'
         ]
+        labels = {
+            'precio_compra': 'Precio de compra',
+            'porcentaje_cliente': 'Porcentaje para cliente',
+            'precio_venta_cliente': 'Precio de venta cliente',
+            'porcentaje_distribuidor': 'Porcentaje para distribuidor',
+            'precio_venta_distribuidor': 'Precio de venta distribuidor',
+            'porcentaje_promocion': 'Porcentaje para promoción',
+            'precio_venta_promocion': 'Precio de venta promoción',
+        }
         widgets = {
             'precio_compra': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
             'porcentaje_cliente': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
@@ -250,6 +277,11 @@ class BodegaProductoForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-control'}),
         label='Producto',
         required=True
+    )
+    stock = forms.IntegerField(
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '1', 'min': '0'}),
+        label='Stock',
+        required=False
     )
     aplicar_incremento = forms.BooleanField(
         required=False,
@@ -361,9 +393,11 @@ class CompraCreateForm(forms.ModelForm):
 
     class Meta:
         model = Compra
-        fields = ['tipo', 'fecha_documento']
+        fields = ['fecha_documento']
+        labels = {
+            'fecha_documento': 'Fecha del documento',
+        }
         widgets = {
-            'tipo': forms.Select(attrs={'class': 'form-control'}),
             'fecha_documento': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
         }
 
