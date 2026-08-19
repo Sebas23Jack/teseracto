@@ -11,7 +11,10 @@ class EmpresaForm(forms.ModelForm):
                 message='El nombre solo puede contener letras y espacios.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre de la empresa'})
+        widget=forms.TextInput(attrs={
+            'class': 'form-control', 
+            'placeholder': 'Nombre de la empresa'
+            })
     )
     ruc = forms.CharField(
         required=False,
@@ -33,7 +36,8 @@ class EmpresaForm(forms.ModelForm):
                 message='El teléfono solo puede contener dígitos.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0999999999'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0999999999'}),
+        label='Teléfono' # CREADA X
     )
     email = forms.EmailField(
         required=False,
@@ -62,11 +66,15 @@ class EmpresaForm(forms.ModelForm):
     direccion = forms.CharField(
         max_length=200,
         required=False,
-        widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control', 'placeholder': 'Dirección completa'})
+        widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control', 'placeholder': 'Dirección completa'}),
+        label='Dirección' # CREADA X
     )
     logo = forms.ImageField(
         required=False,
-        widget=forms.FileInput(attrs={'class': 'form-control-file', 'accept': 'image/png'})
+        widget=forms.FileInput(attrs={
+            'class': 'form-control-file', 
+            'accept': 'image/png, image/jpeg, image/jpg' # EDIT X
+            })
     )
 
     class Meta:
@@ -87,6 +95,15 @@ class EmpresaForm(forms.ModelForm):
                     self.fields['provincia'].initial = loc.padre.padre.pk
             else:
                 self.fields['provincia'].initial = loc.pk
+
+    # CREADA X
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if nombre:
+            nombre = nombre.strip().upper() 
+            if Empresa.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Este nombre de Empresa ya existe.')
+        return nombre
 
     def clean_ruc(self):
         ruc = self.cleaned_data.get('ruc')
@@ -138,7 +155,10 @@ class SucursalForm(forms.ModelForm):
                 message='El nombre solo puede contener letras, números y espacios.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Sucursal Norte'})
+        widget=forms.TextInput(attrs={
+            'class': 'form-control', 
+            'placeholder': 'Ej: Sucursal Norte'
+            })
     )
     provincia = forms.ModelChoiceField(
         queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
@@ -166,11 +186,13 @@ class SucursalForm(forms.ModelForm):
                 message='El teléfono solo puede contener dígitos.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0987654321'}),
+        label='Teléfono' # CREADA X
     )
     direccion = forms.CharField(
         required=False,
-        widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control', 'placeholder': 'Dirección completa'})
+        widget=forms.Textarea(attrs={'rows': 3, 'class': 'form-control', 'placeholder': 'Dirección completa'}),
+        label='Dirección' # CREADA X
     )
 
     class Meta:
@@ -191,6 +213,15 @@ class SucursalForm(forms.ModelForm):
                     self.fields['provincia'].initial = loc.padre.padre.pk
             else:
                 self.fields['provincia'].initial = loc.pk
+
+    # CREADA X
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if nombre:
+            nombre = nombre.strip().upper() 
+            if Sucursal.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Este nombre de Sucursal ya existe.')
+        return nombre
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
@@ -224,10 +255,21 @@ class ConfiguracionForm(forms.ModelForm):
         fields = ['id_auxiliar', 'nombre', 'descripcion']
         widgets = {
             'id_auxiliar': forms.NumberInput(attrs={'class': 'form-control'}),
-            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Configuración de facturación'}),
+            'nombre': forms.TextInput(attrs={
+                'class': 'form-control', 
+                'placeholder': 'Ej: Configuración de facturación'
+                }),
             'descripcion': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: CFG_FACTURA'}),
             'estado': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+    # CREADA X
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if nombre:
+            nombre = nombre.strip().upper() 
+            if Configuracion.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta configuración ya existe.')
+        return nombre
 
 
 from caja.models import Caja

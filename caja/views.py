@@ -52,6 +52,7 @@ def caja_create(request):
         form = CajaCreateForm(request.POST)
         if form.is_valid():
             caja = form.save(commit=False)
+            caja.nombre = caja.nombre.strip().upper() #Creada X
             caja.efectivo = 0
             caja.transferencia = 0
             caja.cheque = 0
@@ -96,6 +97,7 @@ def caja_edit(request, pk):
         if form.is_valid():
             with transaction.atomic():
                 caja = form.save(commit=False)
+                caja.nombre = caja.nombre.strip().upper() #Creada X
                 caja.usuario_actualiza = request.user.id
                 caja.save()
 

@@ -6,19 +6,40 @@ class CajaCreateForm(forms.ModelForm):
         model = Caja
         fields = ['nombre']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el nombre de la caja'}),
+            'nombre': forms.TextInput(attrs={
+                'class': 'form-control', 
+                'placeholder': 'Ingrese el nombre de la caja',
+                }),
         }
+
+    # CREADA X
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if nombre and Caja.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Este nombre de Caja ya existe.')
+        return nombre
 
 class CajaEditForm(forms.ModelForm):
     class Meta:
         model = Caja
         fields = ['nombre', 'efectivo', 'transferencia', 'cheque']
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
+            'nombre': forms.TextInput(attrs={
+                'class': 'form-control'
+                }),
             'efectivo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
             'transferencia': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
             'cheque': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
         }
+
+    # CREADA X
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if nombre:
+            nombre = nombre.strip().upper() 
+            if Caja.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Este nombre de Caja ya existe.')
+        return nombre
 
     def save(self, commit=True):
         instance = super().save(commit=False)
