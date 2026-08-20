@@ -52,6 +52,9 @@ def validar_ortografia(texto, contexto=''):
     for m in herramienta.check(texto):
         if m.rule_id in ('UPPERCASE_SENTENCE_START', 'WHITESPACE_RULE'):
             continue
+        token = texto[m.offset:m.offset + m.error_length]
+        if token and not any(c.islower() for c in token):
+            continue
         sugerencia = ', '.join(m.replacements[:3]) if m.replacements else ''
         msj = m.message
         if contexto:
