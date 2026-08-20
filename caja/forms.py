@@ -23,13 +23,20 @@ class CajaEditForm(forms.ModelForm):
     class Meta:
         model = Caja
         fields = ['nombre', 'efectivo', 'transferencia', 'cheque']
+        # JS que permite números (48-57) o un único punto (46) si no está ya en el texto
+        restrict_input = {  # CREADA X
+            'onkeypress': (
+                "return (event.charCode >= 48 && event.charCode <= 57) || "
+                "(event.charCode == 46 && !this.value.includes('.'));"
+            )
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={
                 'class': 'form-control'
                 }),
-            'efectivo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'transferencia': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'cheque': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'efectivo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', **restrict_input}), # EDIT X
+            'transferencia': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', **restrict_input}), # EDIT X
+            'cheque': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', **restrict_input}), # EDIT X
         }
 
     # CREADA X

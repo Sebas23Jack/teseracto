@@ -26,7 +26,7 @@ def login_view(request):
             nombre = user.get_full_name() or user.username
             
             if user.password_changed is None:
-                messages.warning(request, 'Es tu primera vez que inicias sesión. Por favor, cambia tu contraseña.')
+                messages.warning(request, 'Es la primera vez que inicia sesión. Por favor, cambia tu contraseña.')
                 return redirect('cambiar_clave')
             
             from datetime import timedelta
@@ -120,6 +120,8 @@ def empleado_create(request):
             empleado = form.save(commit=False)
             username = f"{empleado.first_name.lower()}.{empleado.last_name.lower()}"
             empleado.username = username
+            empleado.first_name = empleado.first_name.strip().upper() # CREADA X
+            empleado.last_name = empleado.last_name.strip().upper() # CREADA X
             
             raw_password = generar_password()
             empleado.set_password(raw_password)
@@ -198,6 +200,10 @@ def empleado_edit(request, pk):
         form = EmpleadoForm(request.POST, instance=empleado)
         if form.is_valid():
             empleado = form.save(commit=False)
+            empleado.first_name = empleado.first_name.strip().upper() # CREADA X
+            empleado.last_name = empleado.last_name.strip().upper() # CREADA X
+            username = f"{empleado.first_name.lower()}.{empleado.last_name.lower()}" # CREADA X
+            empleado.username = username # CREADA X
             empleado.usuario_actualiza = request.user.id
             empleado.save()
             
@@ -307,8 +313,8 @@ def grupo_create(request):
     if request.method == 'POST':
         form = GrupoForm(request.POST)
         if form.is_valid():
-            grupo = form.save()
-            
+            grupo.name = grupo.name.strip().upper() # CREADA X
+            grupo = form.save()          
             Auditoria.objects.create(
                 tabla_afectada='auth_group',
                 operacion='CREATE',
@@ -350,6 +356,7 @@ def grupo_edit(request, pk):
     if request.method == 'POST':
         form = GrupoForm(request.POST, instance=grupo)
         if form.is_valid():
+            grupo.name = grupo.name.strip().upper() # CREADA X
             grupo = form.save()
             
             new_data = {
@@ -542,8 +549,8 @@ def editar_perfil(request):
     except Exception:
         pass
     if request.method == 'POST':
-        first_name = request.POST.get('first_name', '').strip()
-        last_name = request.POST.get('last_name', '').strip()
+        first_name = request.POST.get('first_name', '').strip().upper()
+        last_name = request.POST.get('last_name', '').strip().upper()
         email = request.POST.get('email', '').strip()
         telefono = request.POST.get('telefono', '').strip()
         direccion = request.POST.get('direccion', '').strip()
@@ -613,6 +620,8 @@ def cliente_create(request):
         form = ClienteForm(request.POST)
         if form.is_valid():
             cliente = form.save(commit=False)
+            cliente.first_name = cliente.first_name.strip().lower() # CREADA X
+            cliente.last_name = cliente.last_name.strip().upper() # CREADA X
             raw_username = form.cleaned_data.get('cedula') or form.cleaned_data.get('email', '')
             if not raw_username or Cliente.objects.filter(username=raw_username).exclude(pk=cliente.pk).exists():
                 raw_username = f'cli_{generar_password()[:12]}'
@@ -643,6 +652,8 @@ def cliente_edit(request, pk):
         form = ClienteForm(request.POST, instance=cliente)
         if form.is_valid():
             cliente = form.save(commit=False)
+            cliente.first_name = cliente.first_name.strip().upper() # CREADA X
+            cliente.last_name = cliente.last_name.strip().upper() # CREADA X
             cliente.usuario_actualiza = request.user.id
             cliente.save()
             Auditoria.objects.create(
@@ -699,6 +710,7 @@ def proveedor_create(request):
         form = ProveedorForm(request.POST)
         if form.is_valid():
             proveedor = form.save(commit=False)
+            proveedor.first_name = proveedor.first_name.strip().upper() # CREADA X
             proveedor.username = form.cleaned_data.get('cedula') or f'prov_{generar_password()[:8]}'
             raw_password = generar_password()
             proveedor.set_password(raw_password)
@@ -733,6 +745,7 @@ def proveedor_edit(request, pk):
         form = ProveedorForm(request.POST, instance=proveedor)
         if form.is_valid():
             proveedor = form.save(commit=False)
+            proveedor.first_name = proveedor.first_name.strip().upper() # CREADA X
             proveedor.usuario_actualiza = request.user.id
             proveedor.save()
             Auditoria.objects.create(

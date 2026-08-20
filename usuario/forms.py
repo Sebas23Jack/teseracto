@@ -7,6 +7,7 @@ from .models import Empleado, Sucursal
 from empresa.models import Localidad
 import random
 import string
+import re # CREADA X
 
 
 class LoginForm(AuthenticationForm):
@@ -255,6 +256,20 @@ class EmpleadoForm(forms.ModelForm):
             else:
                 self.fields['provincia'].initial = loc.pk
 
+    # CREADA X
+    def clean_first_name(self):
+        first_name = self.cleaned_data.get('first_name')
+        if first_name:
+            first_name = first_name.strip().upper() 
+        return first_name
+
+    # CREADA X
+    def clean_last_name(self):
+        last_name = self.cleaned_data.get('last_name')
+        if last_name:
+            last_name = last_name.strip().upper() 
+        return last_name
+
     def clean_cedula(self):
         cedula = self.cleaned_data.get('cedula')
         if cedula:
@@ -263,19 +278,21 @@ class EmpleadoForm(forms.ModelForm):
                 return cedula
             if not validar_cedula_ecuatoriana(cedula):
                 raise forms.ValidationError('Identificación inválida: debe tener 10 dígitos válidos.')
-            if Empleado.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
+            if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists(): # EDIT X
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula or None
 
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
-        if telefono and len(telefono) != 10:
+        if telefono and Persona.objects.filter(telefono=telefono).exclude(pk=self.instance.pk).exists(): # CREADA X
+            raise forms.ValidationError('Este número de teléfono ya está registrado.')
+        if len(telefono) != 10:
             raise forms.ValidationError('El teléfono debe tener exactamente 10 dígitos.')
         return telefono
 
     def clean_email(self):
         email = self.cleaned_data.get('email')
-        if email and Empleado.objects.filter(email=email).exclude(pk=self.instance.pk).exists():
+        if email and Persona.objects.filter(email=email).exclude(pk=self.instance.pk).exists(): # EDIT X
             raise forms.ValidationError('Este correo electrónico ya está registrado.')
         return email
 
@@ -337,6 +354,20 @@ class GrupoForm(forms.ModelForm):
         if self.instance and self.instance.pk:
             perm_ids = list(self.instance.permissions.values_list('id', flat=True))
             self.fields['permissions_selected'].initial = ','.join(map(str, perm_ids))
+
+    # CREADA X
+    def clean_name(self):
+        name = self.cleaned_data.get('name')
+        if name:
+            name = name.strip().upper()
+            # ^[A-ZÁÉÍÓÚÑ ]+$ permite solo esos caracteres desde el inicio al fin
+            if not re.match(r'^[A-ZÁÉÍÓÚÑ ]+$', name):
+                raise forms.ValidationError(
+                    'No se permiten caracteres especiales ni números'
+                )
+            if Group.objects.filter(name=name).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Este Grupo ya está registrado.')
+        return name
 
     def save(self, commit=True):
         instance = super().save(commit=False)
@@ -419,7 +450,7 @@ class ClienteCrearForm(forms.ModelForm):
             cedula = cedula.strip()
             if not validar_cedula_ecuatoriana(cedula):
                 raise forms.ValidationError('Identificación inválida: debe tener 10 dígitos válidos.')
-            if Cliente.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
+            if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists(): # EDIT X
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula or None
 
@@ -443,9 +474,39 @@ class ClienteForm(forms.ModelForm):
     email = forms.EmailField(required=False, widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@ejemplo.com', 'maxlength': '254'}), label='Correo electrónico')
     direccion = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Dirección completa'}), label='Dirección')
     tipo_cliente = forms.ChoiceField(choices=Cliente.TIPO_CLIENTE_CHOICES, widget=forms.Select(attrs={'class': 'form-control'}), label='Tipo de cliente')
-    limite_credito = forms.DecimalField(max_digits=12, decimal_places=2, required=False, widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '0.00'}), label='Límite de crédito')
+    limite_credito = forms.DecimalField(
+        max_digits=12, decimal_places=2, required=False,
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control', 
+            'placeholder': '0.00',
+            'step': '0.01', # CREADA X
+            'min': '0', # CREADA X
+            # JavaScript: Permite números enteros y evalúa que no se repita el punto decimal
+            'onkeypress': ( # CREADA X
+                "if(/[0-9]/.test(event.key)) return true; "
+                "if(event.key === '.' && !this.value.includes('.')) return true; "
+                "return event.key === 'Backspace' || event.key === 'Delete' || "
+                "event.key === 'ArrowLeft' || event.key === 'ArrowRight';"
+            )
+            }), 
+            label='Límite de crédito'
+    )
     acepta_credito = forms.BooleanField(required=False, widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}), label='Acepta crédito')
-    dias_credito = forms.IntegerField(required=False, widget=forms.NumberInput(attrs={'class': 'form-control', 'placeholder': '0'}), label='Días de crédito')
+    dias_credito = forms.IntegerField(
+        required=False, 
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control', 
+            'placeholder': '0',
+            'min': '0',
+            # JavaScript: Solo permite presionar números del 0 al 9
+            'onkeypress': ( # CREADA X
+                "return /[0-9]/.test(event.key) || "
+                "event.key === 'Backspace' || event.key === 'Delete' || "
+                "event.key === 'ArrowLeft' || event.key === 'ArrowRight';"
+            )
+            }), 
+            label='Días de crédito'
+    )
     observacion = forms.CharField(required=False, widget=forms.Textarea(attrs={'rows': 2, 'class': 'form-control', 'placeholder': 'Observaciones'}), label='Observaciones')
 
     provincia = forms.ModelChoiceField(
@@ -486,6 +547,20 @@ class ClienteForm(forms.ModelForm):
             else:
                 self.fields['provincia'].initial = loc.pk
 
+    # CREADA X
+    def clean_first_name(self):
+        first_name = self.cleaned_data.get('first_name')
+        if first_name:
+            first_name = first_name.strip().upper() 
+        return first_name
+
+    # CREADA X
+    def clean_last_name(self):
+        last_name = self.cleaned_data.get('last_name')
+        if last_name:
+            last_name = last_name.strip().upper()
+        return last_name
+
     def clean_cedula(self):
         cedula = self.cleaned_data.get('cedula')
         if cedula:
@@ -494,9 +569,25 @@ class ClienteForm(forms.ModelForm):
                 return cedula
             if not validar_cedula_ecuatoriana(cedula):
                 raise forms.ValidationError('Identificación inválida: debe tener 10 dígitos válidos.')
-            if Cliente.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
+            if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula or None
+
+    # CREADA X
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and Persona.objects.filter(telefono=telefono).exclude(pk=self.instance.pk).exists(): # CREADA X
+            raise forms.ValidationError('Este número de teléfono ya está registrado.')
+        if len(telefono) != 10:
+            raise forms.ValidationError('El teléfono debe tener exactamente 10 dígitos.')
+        return telefono
+
+    # CREADA X
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+        if email and Persona.objects.filter(email=email).exclude(pk=self.instance.pk).exists(): # EDIT X
+            raise forms.ValidationError('Este correo electrónico ya está registrado.')
+        return email
 
     def clean_limite_credito(self):
         val = self.cleaned_data.get('limite_credito')
@@ -566,12 +657,26 @@ class ProveedorForm(forms.ModelForm):
         model = Proveedor
         fields = ['first_name', 'cedula', 'telefono', 'email']
 
+    # CREADA X
+    def clean_first_name(self):
+        first_name = self.cleaned_data.get('first_name')
+        if first_name:
+            first_name = first_name.strip().upper()
+            # ^[A-ZÁÉÍÓÚÑ ]+$ permite solo esos caracteres desde el inicio al fin
+            if not re.match(r'^[A-ZÁÉÍÓÚÑ ]+$', first_name):
+                raise forms.ValidationError(
+                    'No se permiten caracteres especiales ni números'
+                )
+            if Persona.objects.filter(first_name=first_name).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Este Proveedor ya está registrado.')
+        return first_name
+
     def clean_cedula(self):
         cedula = self.cleaned_data.get('cedula')
         if cedula:
             cedula = cedula.strip()
             if not validar_ruc_ecuatoriano(cedula):
                 raise forms.ValidationError('Identificación inválida: debe tener 13 dígitos válidos.')
-            if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
-                raise forms.ValidationError('Esta cédula ya está registrada.')
+            if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists(): # EDIT X
+                raise forms.ValidationError('Esta identifiación ya está registrada.')
         return cedula or None

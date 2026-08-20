@@ -225,9 +225,9 @@
     var body = document.getElementById('modalBody');
     
     var forms = {
-      categoria: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Electrónicos"></div><div class="modal-form-group"><label>Descripción</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripción (opcional)"></textarea></div>',
+      categoria: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Electrónicos"></div><div class="modal-form-group"><label>Descripción</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripción (opcional)" style="resize: none"></textarea></div>', /*EDIT X*/
       unidad: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Kilogramo"></div><div class="modal-form-group"><label>Abreviatura *</label><input type="text" id="modal-abreviatura" class="form-control" placeholder="Ej: kg" maxlength="10"></div>',
-      marca: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Samsung"></div><div class="modal-form-group"><label>Descripción</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripción (opcional)"></textarea></div>'
+      marca: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Samsung"></div><div class="modal-form-group"><label>Descripción</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripción (opcional)" style="resize: none"></textarea></div>' /*EDIT X*/
     };
     
     var titles = {
@@ -325,7 +325,7 @@
     var typos = detectarErroresOrtografia(nombre);
     if (typos.length > 0) {
       Swal.fire({
-        title: 'Posible error de ortografia',
+        title: 'Posible error de ortografía',
         html: 'Se detectaron posibles errores en el nombre:<br><strong>' + typos.join(', ') + '</strong><br><br>Verifique antes de guardar.',
         icon: 'warning',
         showCancelButton: true,
@@ -344,7 +344,7 @@
       var typosDesc = detectarErroresOrtografia(descripcion);
       if (typosDesc.length > 0) {
         Swal.fire({
-          title: 'Posible error de ortografia',
+          title: 'Posible error de ortografía',
           html: 'Se detectaron posibles errores en la descripcion:<br><strong>' + typosDesc.join(', ') + '</strong><br><br>Verifique antes de guardar.',
           icon: 'warning',
           showCancelButton: true,
@@ -361,7 +361,7 @@
     }
 
     if (stockMin > stockMax) {
-      Swal.fire('Error', 'El stock minimo (' + stockMin + ') no puede ser mayor al stock maximo (' + stockMax + ').', 'error');
+      Swal.fire('Error', 'El stock mínimo (' + stockMin + ') no puede ser mayor al stock maximo (' + stockMax + ').', 'error');
       return;
     }
 
@@ -410,7 +410,7 @@
       var patron = /([A-Z])\1([A-Z])\2/g;
       var match;
       while ((match = patron.exec(palabra)) !== null) {
-        errores.push(' Patron repetido "' + match[1].toLowerCase() + match[1].toLowerCase() + match[2].toLowerCase() + match[2].toLowerCase() + '" en "' + palabras[i] + '"');
+        errores.push(' Patrón repetido "' + match[1].toLowerCase() + match[1].toLowerCase() + match[2].toLowerCase() + match[2].toLowerCase() + '" en "' + palabras[i] + '"');
       }
     }
 
@@ -431,11 +431,11 @@
     var max = parseFloat(stockMaxInput.value) || 0;
     if (max > 0 && min > max) {
       stockWarning.querySelector('span').textContent =
-        'Stock minimo (' + min + ') no puede ser mayor al stock maximo (' + max + ')';
+        'Stock mínimo (' + min + ') no puede ser mayor al stock máximo (' + max + ')';
       stockWarning.classList.add('show');
       stockWarning.style.color = '#dc2626';
     } else if (max > 0 && min === max) {
-      stockWarning.querySelector('span').textContent = 'Minimo y maximo son iguales';
+      stockWarning.querySelector('span').textContent = 'Mínimo y máximo son iguales';
       stockWarning.classList.add('show');
       stockWarning.style.color = '#b45309';
     } else {

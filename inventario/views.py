@@ -613,6 +613,7 @@ def producto_create(request):
             producto = form.save(commit=False)
             producto.codigo = producto.generar_codigo()
             producto.nombre = producto.nombre.strip().upper() # CREADA X
+            producto.modelo = producto.modelo.strip().upper() # CREADA X
             producto.usuario_crea = request.user.id
             producto.usuario_actualiza = request.user.id
             try:
