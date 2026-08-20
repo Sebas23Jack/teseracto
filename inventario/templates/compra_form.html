@@ -570,6 +570,12 @@ $(document).ready(function() {
         var productoNombre = selected.nombre;
         var precio = parseFloat(selected.precio_compra) || 0;
         var cantidad = parseInt($('#cantidad-producto').val()) || 1;
+        $(document).on('keydown', '#cantidad-producto', function (e) {
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key.length === 1 && !/[0-9]/.test(e.key)) {
+                e.preventDefault();
+            }
+        });
         if (cantidad < 1) {
             Swal.fire('Error', 'La cantidad debe ser mayor a 0.', 'warning');
             return;

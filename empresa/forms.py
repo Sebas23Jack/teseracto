@@ -31,7 +31,6 @@ class EmpresaForm(forms.ModelForm):
     telefono = forms.CharField(
         required=False,
         max_length=10,
-        label='Teléfono',
         validators=[
             RegexValidator(
                 regex=r'^\d+$',
