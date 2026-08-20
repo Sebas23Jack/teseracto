@@ -13,6 +13,11 @@ class VentaForm(forms.ModelForm):
     class Meta:
         model = Venta
         fields = ['tipo_venta', 'metodo_pago', 'observacion']
+        labels = {
+            'tipo_venta': 'Tipo de venta',
+            'metodo_pago': 'Método de pago',
+            'observacion': 'Observaciones',
+        }
         widgets = {
             'tipo_venta': forms.Select(attrs={'class': 'form-control', 'id': 'id_tipo_venta'}),
             'metodo_pago': forms.Select(attrs={'class': 'form-control', 'id': 'id_metodo_pago'}),

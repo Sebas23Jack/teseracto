@@ -4,12 +4,14 @@ import re
 from django import forms
 from django.core.validators import RegexValidator, MinLengthValidator
 from .models import Bodega
+from teseracto.ortografia import validar_ortografia
 
 class BodegaForm(forms.ModelForm):
     nombre = forms.CharField(
         max_length=75,
         validators=[RegexValidator(r'^[a-zA-Z0-9\s]+$', 'Solo letras, números y espacios')],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Bodega Principal'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Bodega Principal'}),
+        label='Nombre'
     )
     tipo = forms.ChoiceField(
         choices=Bodega.TIPOS,
@@ -47,6 +49,10 @@ class CategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
         fields = ['nombre', 'descripcion']
+        labels = {
+            'nombre': 'Nombre',
+            'descripcion': 'Descripción',
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Electrónicos'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la categoría'}),
@@ -62,11 +68,22 @@ class CategoriaForm(forms.ModelForm):
                 raise forms.ValidationError('Esta Categoría ya existe.')
         return nombre
 
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
 
 class SubCategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
         fields = ['categoria_padre', 'nombre', 'descripcion']
+        labels = {
+            'categoria_padre': 'Categoría padre',
+            'nombre': 'Nombre',
+            'descripcion': 'Descripción',
+        }
         widgets = {
             'categoria_padre': forms.Select(attrs={'class': 'form-control'}),
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Electrónicos'}),
@@ -83,11 +100,22 @@ class SubCategoriaForm(forms.ModelForm):
                 raise forms.ValidationError('Esta Subcategoría ya existe.')
         return nombre
 
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
+
 
 class MarcaForm(forms.ModelForm):
     class Meta:
         model = Marca
         fields = ['nombre', 'descripcion']
+        labels = {
+            'nombre': 'Nombre',
+            'descripcion': 'Descripción',
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Samsung'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la marca'}),
@@ -104,10 +132,21 @@ class MarcaForm(forms.ModelForm):
                 raise forms.ValidationError('Esta Marca ya existe.')
         return nombre
 
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise forms.ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
+
 class UnidadMedidaForm(forms.ModelForm):
     class Meta:
         model = UnidadMedida
         fields = ['nombre', 'abreviatura']
+        labels = {
+            'nombre': 'Nombre',
+            'abreviatura': 'Abreviatura',
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Kilogramo'}),
             'abreviatura': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: kg'}),
@@ -154,8 +193,8 @@ class ProductoForm(forms.ModelForm):
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'modelo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Modelo (opcional)'}),
             'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción del producto'}),
-            'stock_minimo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
-            'stock_maximo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
+            'stock_minimo': forms.NumberInput(attrs={'class': 'form-control', 'step': '1', 'min': '0', 'inputmode': 'numeric', 'data-solo-numeros': 'true'}),
+            'stock_maximo': forms.NumberInput(attrs={'class': 'form-control', 'step': '1', 'min': '0', 'inputmode': 'numeric', 'data-solo-numeros': 'true'}),
             'tipo': forms.Select(attrs={'class': 'form-control'}),
         }
 
@@ -179,20 +218,20 @@ class ProductoForm(forms.ModelForm):
         min_val = cleaned_data.get('stock_minimo')
         max_val = cleaned_data.get('stock_maximo')
         if min_val is not None and max_val is not None and min_val > max_val:
-            raise forms.ValidationError('El stock minimo no puede ser mayor que el stock maximo.')
+            raise forms.ValidationError('El stock mínimo no puede ser mayor que el stock máximo.')
         nombre = cleaned_data.get('nombre', '')
         if nombre:
             errores = _detectar_errores_ortografia(nombre)
             if errores:
                 raise forms.ValidationError({
-                    'nombre': 'Posible error de ortografia: ' + ', '.join(errores)
+                    'nombre': 'Posible error de ortografía: ' + ', '.join(errores)
                 })
         descripcion = cleaned_data.get('descripcion', '')
         if descripcion:
-            errores = _detectar_errores_ortografia(descripcion)
+            errores = validar_ortografia(descripcion, 'descripción')
             if errores:
                 raise forms.ValidationError({
-                    'descripcion': 'Posible error de ortografia: ' + ', '.join(errores)
+                    'descripcion': 'La descripción parece tener faltas ortográficas: ' + '; '.join(errores)
                 })
         return cleaned_data
 
@@ -212,6 +251,15 @@ class ProductoPreciosForm(forms.ModelForm):
             'porcentaje_distribuidor', 'precio_venta_distribuidor',
             'porcentaje_promocion', 'precio_venta_promocion'
         ]
+        labels = {
+            'precio_compra': 'Precio de compra',
+            'porcentaje_cliente': 'Porcentaje para cliente',
+            'precio_venta_cliente': 'Precio de venta cliente',
+            'porcentaje_distribuidor': 'Porcentaje para distribuidor',
+            'precio_venta_distribuidor': 'Precio de venta distribuidor',
+            'porcentaje_promocion': 'Porcentaje para promoción',
+            'precio_venta_promocion': 'Precio de venta promoción',
+        }
         widgets = {
             'precio_compra': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
             'porcentaje_cliente': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
@@ -276,6 +324,11 @@ class BodegaProductoForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-control'}),
         label='Producto',
         required=True
+    )
+    stock = forms.IntegerField(
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '1', 'min': '0'}),
+        label='Stock',
+        required=False
     )
     aplicar_incremento = forms.BooleanField(
         required=False,
@@ -384,12 +437,19 @@ class CompraCreateForm(forms.ModelForm):
         label='Proveedor',
         empty_label='Seleccione un proveedor',
     )
+    proforma = forms.ImageField(
+        required=False,
+        widget=forms.ClearableFileInput(attrs={'id': 'id_proforma'}),
+        label='Proforma (opcional)'
+    )
 
     class Meta:
         model = Compra
-        fields = ['tipo', 'fecha_documento']
+        fields = ['fecha_documento']
+        labels = {
+            'fecha_documento': 'Fecha del documento',
+        }
         widgets = {
-            'tipo': forms.Select(attrs={'class': 'form-control'}),
             'fecha_documento': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
         }
 
@@ -442,6 +502,13 @@ class PagarCompraForm(forms.Form):
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Descripción (opcional)'}),
         label='Descripción'
     )
+
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise forms.ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
 
 
 class RecibirCompraForm(forms.Form):

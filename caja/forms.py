@@ -5,6 +5,7 @@ class CajaCreateForm(forms.ModelForm):
     class Meta:
         model = Caja
         fields = ['nombre']
+        labels = {'nombre': 'Nombre'}
         widgets = {
             'nombre': forms.TextInput(attrs={
                 'class': 'form-control', 
@@ -23,6 +24,12 @@ class CajaEditForm(forms.ModelForm):
     class Meta:
         model = Caja
         fields = ['nombre', 'efectivo', 'transferencia', 'cheque']
+        labels = {
+            'nombre': 'Nombre',
+            'efectivo': 'Efectivo',
+            'transferencia': 'Transferencia',
+            'cheque': 'Cheque',
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={
                 'class': 'form-control'

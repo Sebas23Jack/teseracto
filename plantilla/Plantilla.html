@@ -411,7 +411,11 @@ $(document).ready(function() {
         e.preventDefault();
     }
 });
-document.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("contextmenu", e => {
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.tagName === "LI")) return;
+    e.preventDefault(); // bloquear menú contextual salvo en campos editables (corrector ortográfico)
+});
 
 document.addEventListener("keydown", e => {
     if (e.key === "F12") e.preventDefault();

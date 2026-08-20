@@ -115,7 +115,7 @@
 {% block content %}
 <div class="form-card">
   <div class="form-title">
-    <i class="fas fa-trademark" style="color:#1a7fe8;"></i> {% if form.instance.pk %}Editar{% else %}Nueva{% endif %} Marca
+    {% if form.instance.pk %}Editar{% else %}Nueva{% endif %} Marca
   </div>
   <div class="form-subtitle">Complete los datos de la marca.</div>
   <form method="post">

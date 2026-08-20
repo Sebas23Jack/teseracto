@@ -217,7 +217,7 @@
 
     <div class="dash-header">
         <div>
-            <h1><i class="fas fa-chart-line"></i> Dashboard del Negocio</h1>
+            <h1><i class="fas fa-chart-line"></i> Panel de Control</h1>
             <p>KPIs, ventas y desempeño en tiempo real</p>
         </div>
 
@@ -248,7 +248,7 @@
         </div>
         <div class="kpi-card">
             <div class="kpi-icon bg-purple"><i class="fas fa-receipt"></i></div>
-            <div class="kpi-label"># Ventas del mes</div>
+            <div class="kpi-label">Número de ventas</div>
             <div class="kpi-value" id="kpiNumVentas">0</div>
         </div>
         <div class="kpi-card">
@@ -306,14 +306,13 @@
             <table class="top-productos-tabla">
                 <thead>
                     <tr>
-                        <th style="width:70px;">#</th>
+                        <th style="width:50px;">#</th>
                         <th>Producto</th>
-                        <th style="width:110px; text-align:right;">Cantidad</th>
-                        <th style="width:130px;">% ventas</th>
+                        <th style="width:130px; text-align:right;">Ventas</th>
                     </tr>
                 </thead>
                 <tbody id="tbodyTopProductos">
-                    <tr><td colspan="4" style="text-align:center; color:#5b6e8c; padding:1.5rem;">Cargando...</td></tr>
+                    <tr><td colspan="3" style="text-align:center; color:#5b6e8c; padding:1.5rem;">Cargando...</td></tr>
                 </tbody>
             </table>
         </div>
@@ -448,21 +447,16 @@
         const tbody = document.getElementById('tbodyTopProductos');
         tbody.innerHTML = '';
         if (!tabla || tabla.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#5b6e8c; padding:1.5rem;">' +
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center; color:#5b6e8c; padding:1.5rem;">' +
                 '<i class="fas fa-info-circle"></i> No hay ventas registradas en el mes.</td></tr>';
             return;
         }
-        const colores = ['pos-1', 'pos-2', 'pos-3', 'pos-4', 'pos-5'];
         tabla.forEach(p => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td><span class="pos-badge ${colores[p.pos - 1] || 'pos-5'}">${p.pos}</span></td>
+                <td style="font-weight:700; color:#1e293b;">${p.pos}</td>
                 <td class="prod-nombre">${p.nombre}</td>
                 <td style="text-align:right; font-weight:700; color:#1e293b;">${p.cantidad.toLocaleString('es-EC')}</td>
-                <td>
-                    <span class="pct-label">${p.porcentaje.toLocaleString('es-EC')}%</span>
-                    <div class="barra-porcentaje"><span style="width:${Math.min(p.porcentaje, 100)}%"></span></div>
-                </td>
             `;
             tbody.appendChild(tr);
         });

@@ -21,31 +21,74 @@ def _gradio_es_https() -> bool:
     return bool(certfile and keyfile and os.path.exists(certfile) and os.path.exists(keyfile))
 
 
+def _puerto_local() -> int:
+    raw = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+    try:
+        return int(raw)
+    except ValueError:
+        return 7860
+
+
+def _puerto_publico() -> int:
+    raw = os.getenv("GRADIO_PUBLIC_PORT", "").strip()
+    if not raw:
+        return _puerto_local()
+    try:
+        return int(raw)
+    except ValueError:
+        return _puerto_local()
+
+
+def _ruta_publica() -> str:
+    raw = os.getenv("GRADIO_ROOT_PATH", "").strip().strip("/")
+    if raw:
+        return f"/{raw}/"
+    return ""
+
+
+def _esquema_publico(request) -> str:
+    if _gradio_es_https() or request.is_secure():
+        return "https"
+    host = request.get_host().split(":")[0].lower()
+    if host in ("suencarguito.de", "www.suencarguito.de"):
+        return "https"
+    return "http"
+
+
 @login_required
 def asistente_view(request):
-    port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
-    scheme = "https" if (_gradio_es_https() or request.is_secure()) else "http"
-    asistente_url = f"{scheme}://{request.get_host().split(':')[0]}:{port}"
+    scheme = _esquema_publico(request)
+    host = request.get_host().split(":")[0]
+    ruta = _ruta_publica()
+    if ruta:
+        asistente_url = f"{scheme}://{host}{ruta}"
+    else:
+        asistente_url = f"{scheme}://{host}:{_puerto_publico()}"
     return render(request, "asistente/asistente.html", {"asistente_url": asistente_url})
 
 
 @login_required
 def estado_view(request):
-    port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+    port = _puerto_local()
     activo = False
     for host in ("127.0.0.1", "0.0.0.0"):
         try:
-            with socket.create_connection((host, int(port)), timeout=2):
+            with socket.create_connection((host, port), timeout=2):
                 activo = True
                 break
         except OSError:
             continue
-    scheme = "https" if (_gradio_es_https() or request.is_secure()) else "http"
+    scheme = _esquema_publico(request)
+    ruta = _ruta_publica()
+    if ruta:
+        url = f"{scheme}://{request.get_host().split(':')[0]}{ruta}"
+    else:
+        url = f"{scheme}://{request.get_host().split(':')[0]}:{_puerto_publico()}"
     return JsonResponse(
         {
             "activo": activo,
-            "puerto": int(port),
-            "url": f"{scheme}://{request.get_host().split(':')[0]}:{port}",
+            "puerto": port,
+            "url": url,
         }
     )
 

@@ -50,7 +50,7 @@ class SecurityHeadersMiddleware(MiddlewareMixin):
         response['Referrer-Policy'] = 'strict-origin-when-cross-origin'
         response['Cross-Origin-Opener-Policy'] = 'same-origin'
         response['Cross-Origin-Resource-Policy'] = 'same-origin'
-        port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+        port = os.getenv("GRADIO_PUBLIC_PORT", "").strip() or os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
         certfile = os.getenv("GRADIO_SSL_CERTFILE", "").strip()
         keyfile = os.getenv("GRADIO_SSL_KEYFILE", "").strip()
         gradio_ssl = bool(certfile and keyfile and os.path.exists(certfile) and os.path.exists(keyfile))
