@@ -412,6 +412,11 @@ class CompraCreateForm(forms.ModelForm):
         label='Proveedor',
         empty_label='Seleccione un proveedor',
     )
+    proforma = forms.ImageField(
+        required=False,
+        widget=forms.ClearableFileInput(attrs={'id': 'id_proforma'}),
+        label='Proforma (opcional)'
+    )
 
     class Meta:
         model = Compra
