@@ -368,18 +368,6 @@
 
             <div class="col-md-6">
                 <div class="form-group">
-                    <label for="id_tipo">Tipo *</label>
-                    {{ form.tipo }}
-                    {% if form.tipo.errors %}
-                        <div class="errorlist">{{ form.tipo.errors }}</div>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-
-        <div class="row">
-            <div class="col-md-6">
-                <div class="form-group">
                     <label for="id_fecha_documento">Fecha del documento *</label>
                     {{ form.fecha_documento }}
                     {% if form.fecha_documento.errors %}
@@ -437,6 +425,33 @@
         </div>
 
         <input type="hidden" name="productos_data" id="productosData">
+
+        <div class="section-title">
+            <i class="fas fa-paperclip"></i> Adjunto
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="id_proforma">Proforma (opcional)</label>
+                    <div class="file-input-container">
+                        {{ form.proforma }}
+                        <div class="file-input-label">
+                            <i class="fas fa-file-pdf"></i>
+                            Haga clic para adjuntar el documento en PDF
+                        </div>
+                    </div>
+                    <div class="file-preview" id="file-preview-container" style="display:none;">
+                        <i class="fas fa-file-pdf"></i>
+                        <span class="file-name" id="file-name"></span>
+                        <span class="remove-file" id="remove-file">&times;</span>
+                    </div>
+                    {% if form.proforma.errors %}
+                        <div class="errorlist">{{ form.proforma.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary" id="btnGuardar">

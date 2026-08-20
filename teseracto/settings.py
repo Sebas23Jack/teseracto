@@ -28,6 +28,8 @@ CSRF_TRUSTED_ORIGINS = [
 
 ALLOWED_HOSTS = ['suencarguito.de', 'www.suencarguito.de', '142.132.230.207', 'localhost', '127.0.0.1']
 
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
 X_FRAME_OPTIONS = 'SAMEORIGIN'
 
 

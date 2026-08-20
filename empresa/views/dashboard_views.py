@@ -44,7 +44,7 @@ def get_dashboard_data(empresa_id):
 
     ventas_qs = Venta.objects.filter(caja_id__in=cajas_ids).exclude(estado='ANULADA')
     compras_qs = Compra.objects.filter(proveedor_id__in=proveedores_ids).exclude(estado_compra='ANULADA')
-    productos_qs = Producto.objects.filter(empresa_id=empresa_id)
+    productos_qs = Producto.objects.filter(Q(empresa_id=empresa_id) | Q(empresa_id__isnull=True))
 
     ventas_mes = ventas_qs.filter(fecha__date__gte=inicio_mes)
     ventas_hoy = ventas_qs.filter(fecha__date=hoy)
@@ -178,14 +178,14 @@ def get_dashboard_data(empresa_id):
 def dashboard_view(request):
     """Renderiza la página completa del dashboard (primera carga)."""
     empresas = Empresa.objects.filter(estado=True).order_by('nombre')
-    empresa_id = request.GET.get('empresa_id') or (empresas.first().id if empresas.exists() else None)
+    empresa_id = request.GET.get('empresa_id') or (empresas.order_by('id').first().id if empresas.exists() else None)
 
     data = get_dashboard_data(empresa_id) if empresa_id else {
         'kpis': {}, 'charts': {}, 'tabla_ventas': []
     }
 
     context = {
-        'title': 'Dashboard del Negocio',
+        'title': 'Panel de Control',
         'empresas': empresas,
         'empresa_seleccionada_id': int(empresa_id) if empresa_id else None,
         'data': data,

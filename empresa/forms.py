@@ -19,6 +19,7 @@ class EmpresaForm(forms.ModelForm):
     ruc = forms.CharField(
         required=False,
         max_length=13,
+        label='RUC',
         validators=[
             RegexValidator(
                 regex=r'^\d+$',
@@ -30,6 +31,7 @@ class EmpresaForm(forms.ModelForm):
     telefono = forms.CharField(
         required=False,
         max_length=10,
+        label='Teléfono',
         validators=[
             RegexValidator(
                 regex=r'^\d+$',
@@ -41,6 +43,7 @@ class EmpresaForm(forms.ModelForm):
     )
     email = forms.EmailField(
         required=False,
+        label='Correo electrónico',
         widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@empresa.com'})
     )
     
@@ -80,6 +83,17 @@ class EmpresaForm(forms.ModelForm):
     class Meta:
         model = Empresa
         fields = ['nombre', 'ruc', 'telefono', 'email', 'provincia', 'canton', 'parroquia', 'direccion', 'logo']
+        labels = {
+            'nombre': 'Nombre',
+            'ruc': 'RUC',
+            'telefono': 'Teléfono',
+            'email': 'Correo electrónico',
+            'provincia': 'Provincia',
+            'canton': 'Cantón',
+            'parroquia': 'Parroquia',
+            'direccion': 'Dirección',
+            'logo': 'Logo',
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -198,6 +212,14 @@ class SucursalForm(forms.ModelForm):
     class Meta:
         model = Sucursal
         fields = ['nombre', 'provincia', 'canton', 'parroquia', 'direccion', 'telefono']
+        labels = {
+            'nombre': 'Nombre',
+            'provincia': 'Provincia',
+            'canton': 'Cantón',
+            'parroquia': 'Parroquia',
+            'direccion': 'Dirección',
+            'telefono': 'Teléfono',
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -253,6 +275,11 @@ class ConfiguracionForm(forms.ModelForm):
     class Meta:
         model = Configuracion
         fields = ['id_auxiliar', 'nombre', 'descripcion']
+        labels = {
+            'id_auxiliar': 'ID auxiliar',
+            'nombre': 'Nombre',
+            'descripcion': 'Descripción',
+        }
         widgets = {
             'id_auxiliar': forms.NumberInput(attrs={'class': 'form-control'}),
             'nombre': forms.TextInput(attrs={

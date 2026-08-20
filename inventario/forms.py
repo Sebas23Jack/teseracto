@@ -4,12 +4,14 @@ import re
 from django import forms
 from django.core.validators import RegexValidator, MinLengthValidator
 from .models import Bodega
+from teseracto.ortografia import validar_ortografia
 
 class BodegaForm(forms.ModelForm):
     nombre = forms.CharField(
         max_length=75,
         validators=[RegexValidator(r'^[a-zA-Z0-9\s]+$', 'Solo letras, números y espacios')],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Bodega Principal'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Bodega Principal'}),
+        label='Nombre'
     )
     tipo = forms.ChoiceField(
         choices=Bodega.TIPOS,
@@ -47,6 +49,10 @@ class CategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
         fields = ['nombre', 'descripcion']
+        labels = {
+            'nombre': 'Nombre',
+            'descripcion': 'Descripción',
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Electrónicos'}),
             'descripcion': forms.Textarea(attrs={
@@ -67,6 +73,12 @@ class CategoriaForm(forms.ModelForm):
                 raise forms.ValidationError('Esta Categoría ya existe.')
         return nombre
 
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
 
 class SubCategoriaForm(forms.ModelForm):
     class Meta:
@@ -99,11 +111,22 @@ class SubCategoriaForm(forms.ModelForm):
                 raise forms.ValidationError('Esta Subcategoría ya existe.')
         return nombre
 
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
+
 
 class MarcaForm(forms.ModelForm):
     class Meta:
         model = Marca
         fields = ['nombre', 'descripcion']
+        labels = {
+            'nombre': 'Nombre',
+            'descripcion': 'Descripción',
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Samsung'}),
             'descripcion': forms.Textarea(attrs={
@@ -125,10 +148,21 @@ class MarcaForm(forms.ModelForm):
                 raise forms.ValidationError('Esta Marca ya existe.')
         return nombre
 
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise forms.ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
+
 class UnidadMedidaForm(forms.ModelForm):
     class Meta:
         model = UnidadMedida
         fields = ['nombre', 'abreviatura']
+        labels = {
+            'nombre': 'Nombre',
+            'abreviatura': 'Abreviatura',
+        }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Kilogramo'}),
             'abreviatura': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: kg'}),
@@ -221,14 +255,14 @@ class ProductoForm(forms.ModelForm):
             errores = _detectar_errores_ortografia(nombre)
             if errores:
                 raise forms.ValidationError({
-                    'nombre': 'Posible error de ortografia: ' + ', '.join(errores)
+                    'nombre': 'Posible error de ortografía: ' + ', '.join(errores)
                 })
         descripcion = cleaned_data.get('descripcion', '')
         if descripcion:
-            errores = _detectar_errores_ortografia(descripcion)
+            errores = validar_ortografia(descripcion, 'descripción')
             if errores:
                 raise forms.ValidationError({
-                    'descripcion': 'Posible error de ortografia: ' + ', '.join(errores)
+                    'descripcion': 'La descripción parece tener faltas ortográficas: ' + '; '.join(errores)
                 })
         return cleaned_data
 
@@ -319,6 +353,11 @@ class BodegaProductoForm(forms.ModelForm):
         widget=forms.Select(attrs={'class': 'form-control'}),
         label='Producto',
         required=True
+    )
+    stock = forms.IntegerField(
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'step': '1', 'min': '0'}),
+        label='Stock',
+        required=False
     )
     aplicar_incremento = forms.BooleanField(
         required=False,
@@ -427,12 +466,19 @@ class CompraCreateForm(forms.ModelForm):
         label='Proveedor',
         empty_label='Seleccione un proveedor',
     )
+    proforma = forms.ImageField(
+        required=False,
+        widget=forms.ClearableFileInput(attrs={'id': 'id_proforma'}),
+        label='Proforma (opcional)'
+    )
 
     class Meta:
         model = Compra
-        fields = ['tipo', 'fecha_documento']
+        fields = ['fecha_documento']
+        labels = {
+            'fecha_documento': 'Fecha del documento',
+        }
         widgets = {
-            'tipo': forms.Select(attrs={'class': 'form-control'}),
             'fecha_documento': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
         }
 
@@ -485,6 +531,13 @@ class PagarCompraForm(forms.Form):
         widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Descripción (opcional)'}),
         label='Descripción'
     )
+
+    def clean_descripcion(self):
+        descripcion = self.cleaned_data.get('descripcion')
+        errores = validar_ortografia(descripcion, 'descripción')
+        if errores:
+            raise forms.ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
+        return descripcion
 
 
 class RecibirCompraForm(forms.Form):

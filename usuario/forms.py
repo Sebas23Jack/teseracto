@@ -428,6 +428,15 @@ class ClienteCrearForm(forms.ModelForm):
     class Meta:
         model = Cliente
         fields = ['username', 'first_name', 'last_name', 'cedula', 'telefono', 'direccion', 'email']
+        labels = {
+            'username': 'Usuario',
+            'first_name': 'Nombres',
+            'last_name': 'Apellidos',
+            'cedula': 'Identificación',
+            'telefono': 'Teléfono',
+            'direccion': 'Dirección',
+            'email': 'Correo electrónico',
+        }
         widgets = {
             'username': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Usuario', 'maxlength': '150'}),
             'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombres', 'maxlength': '150'}),
