@@ -7,25 +7,47 @@ class CajaCreateForm(forms.ModelForm):
         fields = ['nombre']
         labels = {'nombre': 'Nombre'}
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ingrese el nombre de la caja'}),
+            'nombre': forms.TextInput(attrs={
+                'class': 'form-control', 
+                'placeholder': 'Ingrese el nombre de la caja',
+                }),
         }
+
+    # CREADA X
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if nombre and Caja.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Este nombre de Caja ya existe.')
+        return nombre
 
 class CajaEditForm(forms.ModelForm):
     class Meta:
         model = Caja
         fields = ['nombre', 'efectivo', 'transferencia', 'cheque']
-        labels = {
-            'nombre': 'Nombre',
-            'efectivo': 'Efectivo',
-            'transferencia': 'Transferencia',
-            'cheque': 'Cheque',
+        # JS que permite números (48-57) o un único punto (46) si no está ya en el texto
+        restrict_input = {  # CREADA X
+            'onkeypress': (
+                "return (event.charCode >= 48 && event.charCode <= 57) || "
+                "(event.charCode == 46 && !this.value.includes('.'));"
+            )
         }
         widgets = {
-            'nombre': forms.TextInput(attrs={'class': 'form-control'}),
-            'efectivo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'transferencia': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
-            'cheque': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01'}),
+            'nombre': forms.TextInput(attrs={
+                'class': 'form-control'
+                }),
+            'efectivo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', **restrict_input}), # EDIT X
+            'transferencia': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', **restrict_input}), # EDIT X
+            'cheque': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', **restrict_input}), # EDIT X
         }
+
+    # CREADA X
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if nombre:
+            nombre = nombre.strip().upper() 
+            if Caja.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Este nombre de Caja ya existe.')
+        return nombre
 
     def save(self, commit=True):
         instance = super().save(commit=False)

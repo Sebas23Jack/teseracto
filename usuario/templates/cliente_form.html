@@ -33,7 +33,7 @@
       <div class="form-group">
         {{ field.label_tag }}
         {% if field.name == 'acepta_credito' %}
-          <div style="display:flex;align-items:center;gap:8px;">{{ field }} <span style="font-size:0.85rem;color:#475569;">Activar credito para este cliente</span></div>
+          <div style="display:flex;align-items:center;gap:8px;">{{ field }} <span style="font-size:0.85rem;color:#475569;">Activar crédito para este cliente</span></div>
         {% elif field.name == 'provincia' or field.name == 'canton' or field.name == 'parroquia' %}
           <select name="{{ field.name }}" id="{{ field.id_for_label }}" class="form-control"
                   {% if field.name == 'canton' %}data-padre="id_provincia"{% endif %}

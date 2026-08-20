@@ -24,6 +24,15 @@ class BodegaForm(forms.ModelForm):
         model = Bodega
         fields = ['nombre', 'tipo']
 
+    # CREADA X
+    def clean_nombre(self):
+        nombre = self.cleaned_data.get('nombre')
+        if nombre:
+            nombre = nombre.strip().upper() 
+            if Bodega.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Este nombre de Bodega ya existe.')
+        return nombre
+
 
 from django import forms
 from django.core.validators import ValidationError
@@ -46,13 +55,22 @@ class CategoriaForm(forms.ModelForm):
         }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Electrónicos'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la categoría'}),
+            'descripcion': forms.Textarea(attrs={
+                'class': 'form-control', 
+                'rows': 3, 
+                'placeholder': 'Descripción de la categoría',
+                'style': 'resize: none;' # CREADA X
+                }),
         }
-
+    # CREADA X
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
-        if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
-            raise ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+        if nombre:
+            nombre = nombre.strip().upper()
+            if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
+                raise ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+            if Categoria.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta Categoría ya existe.')
         return nombre
 
     def clean_descripcion(self):
@@ -66,7 +84,8 @@ class SubCategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
         fields = ['categoria_padre', 'nombre', 'descripcion']
-        labels = {
+        # Diccionario para agregar o cambiar el texto de las etiquetas
+        labels = {  # CREADA X
             'categoria_padre': 'Categoría padre',
             'nombre': 'Nombre',
             'descripcion': 'Descripción',
@@ -74,13 +93,22 @@ class SubCategoriaForm(forms.ModelForm):
         widgets = {
             'categoria_padre': forms.Select(attrs={'class': 'form-control'}),
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Electrónicos'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la categoría'}),
+            'descripcion': forms.Textarea(attrs={
+                'class': 'form-control', 
+                'rows': 3, 
+                'placeholder': 'Descripción de la categoría',
+                'style': 'resize: none;' # CREADA X
+                }),
         }
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
-        if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
-            raise ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+        if nombre:
+            nombre = nombre.strip().upper()
+            if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
+                raise ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+            if Categoria.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta Subcategoría ya existe.')
         return nombre
 
     def clean_descripcion(self):
@@ -101,14 +129,23 @@ class MarcaForm(forms.ModelForm):
         }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Samsung'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción de la marca'}),
+            'descripcion': forms.Textarea(attrs={
+                'class': 'form-control', 
+                'rows': 3, 
+                'placeholder': 'Descripción de la marca',
+                'style': 'resize: none;' # CREADA X
+                }),
         }
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         import re
-        if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
-            raise forms.ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+        if nombre:
+            nombre = nombre.strip().upper()
+            if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
+                raise forms.ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+            if Marca.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta Marca ya existe.')
         return nombre
 
     def clean_descripcion(self):
@@ -134,8 +171,12 @@ class UnidadMedidaForm(forms.ModelForm):
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
         import re
-        if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
-            raise forms.ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+        if nombre:
+            nombre = nombre.strip().upper()
+            if not re.match(r'^[a-zA-ZáéíóúÁÉÍÓÚñÑ0-9\s]+$', nombre):
+                raise forms.ValidationError('El nombre solo puede contener letras, números y espacios (sin signos especiales como #, $, %, etc.).')
+            if UnidadMedida.objects.filter(nombre=nombre).exclude(pk=self.instance.pk).exists():
+                raise forms.ValidationError('Esta Unidad de Medida ya existe.')
         return nombre
 
 def _detectar_errores_ortografia(texto):
@@ -161,15 +202,30 @@ class ProductoForm(forms.ModelForm):
             'descripcion', 'stock_minimo', 'stock_maximo',
             'tipo'
         ]
+        # Diccionario para agregar o cambiar el texto de las etiquetas
+        labels = {  # CREADA X
+            'categoria': 'Categoría', 'unidad_medida' : 'Unidad medida', 'marca': 'Marca', 'nombre': 'Nombre',
+            'modelo': 'Modelo', 'descripcion': 'Descripción', 'stock_minimo': 'Stock mínimo',
+            'stock_maximo': 'Stock máximo', 'tipo': 'Tipo'
+        }
+        # Validación para stock (SOLO números enteros del 0 al 9)
+        restrict_integer = {    # CREADA X
+            'onkeypress': "return event.charCode >= 48 && event.charCode <= 57;"
+        }
         widgets = {
             'categoria': forms.Select(attrs={'class': 'form-control'}),
             'unidad_medida': forms.Select(attrs={'class': 'form-control'}),
             'marca': forms.Select(attrs={'class': 'form-control'}),
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'modelo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Modelo (opcional)'}),
-            'descripcion': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descripción del producto'}),
-            'stock_minimo': forms.NumberInput(attrs={'class': 'form-control', 'step': '1', 'min': '0', 'inputmode': 'numeric', 'data-solo-numeros': 'true'}),
-            'stock_maximo': forms.NumberInput(attrs={'class': 'form-control', 'step': '1', 'min': '0', 'inputmode': 'numeric', 'data-solo-numeros': 'true'}),
+            'descripcion': forms.Textarea(attrs={
+                'class': 'form-control', 
+                'rows': 3, 
+                'placeholder': 'Descripción del producto',
+                'style': 'resize: none;' # CREADA X
+            }),
+            'stock_minimo': forms.NumberInput(attrs={'class': 'form-control','step': '0.01', 'min': '0', **restrict_integer}), # EDIT X
+            'stock_maximo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', **restrict_integer}), # EDIT X
             'tipo': forms.Select(attrs={'class': 'form-control'}),
         }
 
@@ -226,23 +282,21 @@ class ProductoPreciosForm(forms.ModelForm):
             'porcentaje_distribuidor', 'precio_venta_distribuidor',
             'porcentaje_promocion', 'precio_venta_promocion'
         ]
-        labels = {
-            'precio_compra': 'Precio de compra',
-            'porcentaje_cliente': 'Porcentaje para cliente',
-            'precio_venta_cliente': 'Precio de venta cliente',
-            'porcentaje_distribuidor': 'Porcentaje para distribuidor',
-            'precio_venta_distribuidor': 'Precio de venta distribuidor',
-            'porcentaje_promocion': 'Porcentaje para promoción',
-            'precio_venta_promocion': 'Precio de venta promoción',
+        # JS que permite números (48-57) o un único punto (46) si no está ya en el texto
+        restrict_input = {  # CREADA X
+            'onkeypress': (
+                "return (event.charCode >= 48 && event.charCode <= 57) || "
+                "(event.charCode == 46 && !this.value.includes('.'));"
+            )
         }
         widgets = {
-            'precio_compra': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
-            'porcentaje_cliente': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
-            'precio_venta_cliente': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
-            'porcentaje_distribuidor': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
-            'precio_venta_distribuidor': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
-            'porcentaje_promocion': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
-            'precio_venta_promocion': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
+            'precio_compra': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', **restrict_input}), # EDIT X
+            'porcentaje_cliente': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', **restrict_input}), # EDIT X
+            'precio_venta_cliente': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', **restrict_input}), # EDIT X
+            'porcentaje_distribuidor': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', **restrict_input}), # EDIT X
+            'precio_venta_distribuidor': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', **restrict_input}), # EDIT X
+            'porcentaje_promocion': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', **restrict_input}), # EDIT X
+            'precio_venta_promocion': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', **restrict_input}), # EDIT X
         }
 
     def clean_precio_compra(self):

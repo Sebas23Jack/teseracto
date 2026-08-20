@@ -219,7 +219,7 @@ def venta_create(request):
         if tiene_caja:
             messages.error(request, 'No tienes una caja abierta. Abre tu caja antes de realizar una venta.')
         else:
-            messages.error(request, 'No tienes una caja asignada. Pide al administrador que te asigne una caja.')
+            messages.error(request, 'No tienes una caja asignada. Solicita al administrador que te asigne una caja.')
         return redirect('venta_list')
 
     sucursal = empleado.sucursal
@@ -257,7 +257,7 @@ def venta_create(request):
             try:
                 productos = json.loads(productos_json)
             except json.JSONDecodeError:
-                messages.error(request, 'Datos de productos invalidos.')
+                messages.error(request, 'Datos de productos inválidos.')
                 return render(request, 'venta_form.html', {
                     'form': form, 'caja': caja, 'publico_general': publico_general,
                     'config': config, 'es_proforma': es_proforma,
@@ -303,7 +303,7 @@ def venta_create(request):
                 if es_proforma:
                     if tipo_venta == 'CREDITO':
                         if cliente == publico_general:
-                            messages.error(request, 'Las proformas a credito requieren un cliente real.')
+                            messages.error(request, 'Las proformas a crédito requieren un cliente real.')
                             return render(request, 'venta_form.html', form_ctx)
 
                     venta = Venta(
@@ -386,16 +386,16 @@ def venta_create(request):
 
                 if tipo_venta == 'CREDITO':
                     if total < 100:
-                        messages.error(request, 'Las ventas a credito requieren un monto minimo de $100.')
+                        messages.error(request, 'Las ventas a crédito requieren un monto mínimo de $100.')
                         return render(request, 'venta_form.html', form_ctx)
                     if cliente == publico_general:
-                        messages.error(request, 'No se puede realizar una venta a credito con el cliente "Publico General".')
+                        messages.error(request, 'No se puede realizar una venta a crédito con el cliente "Público General".')
                         return render(request, 'venta_form.html', form_ctx)
                     if not cliente.acepta_credito:
-                        messages.error(request, f'{cliente.get_full_name()} no acepta ventas a credito.')
+                        messages.error(request, f'{cliente.get_full_name()} no acepta ventas a crédito.')
                         return render(request, 'venta_form.html', form_ctx)
                     if not cliente.estado_credito:
-                        messages.error(request, f'{cliente.get_full_name()} esta bloqueado para compras a credito.')
+                        messages.error(request, f'{cliente.get_full_name()} esta bloqueado para compras a crédito.')
                         return render(request, 'venta_form.html', form_ctx)
                     saldo_actual = Pago.objects.filter(
                         venta__cliente=cliente, estado__in=['PENDIENTE', 'PAGANDO', 'VENCIDO']
@@ -403,7 +403,7 @@ def venta_create(request):
                     saldo_actual += total
                     if cliente.limite_credito > 0 and saldo_actual > cliente.limite_credito:
                         disponible = cliente.limite_credito - (saldo_actual - total)
-                        messages.error(request, f'{cliente.get_full_name()} excede su limite de credito (${cliente.limite_credito}). Disponible: ${disponible}.')
+                        messages.error(request, f'{cliente.get_full_name()} excede su límite de crédito (${cliente.limite_credito}). Disponible: ${disponible}.')
                         return render(request, 'venta_form.html', form_ctx)
 
                 if tipo_venta == 'CONTADO' and monto_pagado < total:
@@ -587,7 +587,7 @@ def venta_create(request):
                         )
                         CajaMovimiento.objects.create(
                             caja=caja,
-                            motivo=f'Entrada credito venta {venta.numero_comprobante}',
+                            motivo=f'Entrada crédito venta {venta.numero_comprobante}',
                             monto=entrada, tipo='VENTA', forma_pago=metodo_pago,
                             saldo_anterior_efectivo=caja.efectivo,
                             saldo_anterior_transferencia=caja.transferencia,
@@ -671,16 +671,16 @@ def convertir_proforma_a_venta(request, pk):
 
         if tipo_venta == 'CREDITO':
             if total < 100:
-                messages.error(request, 'Las ventas a credito requieren un monto minimo de $100.')
+                messages.error(request, 'Las ventas a crédito requieren un monto mínimo de $100.')
                 return redirect('venta_detail', pk=pk)
             if cliente == publico_general:
-                messages.error(request, 'No se puede realizar una venta a credito con "Publico General".')
+                messages.error(request, 'No se puede realizar una venta a crédito con "Público General".')
                 return redirect('venta_detail', pk=pk)
             if not cliente.acepta_credito:
-                messages.error(request, f'{cliente.get_full_name()} no acepta ventas a credito.')
+                messages.error(request, f'{cliente.get_full_name()} no acepta ventas a crédito.')
                 return redirect('venta_detail', pk=pk)
             if not cliente.estado_credito:
-                messages.error(request, f'{cliente.get_full_name()} esta bloqueado para compras a credito.')
+                messages.error(request, f'{cliente.get_full_name()} esta bloqueado para compras a crédito.')
                 return redirect('venta_detail', pk=pk)
             saldo_actual = Pago.objects.filter(
                 venta__cliente=cliente, estado__in=['PENDIENTE', 'PAGANDO', 'VENCIDO']
@@ -688,7 +688,7 @@ def convertir_proforma_a_venta(request, pk):
             saldo_actual += total
             if cliente.limite_credito > 0 and saldo_actual > cliente.limite_credito:
                 disponible = cliente.limite_credito - (saldo_actual - total)
-                messages.error(request, f'{cliente.get_full_name()} excede su limite de credito (${cliente.limite_credito}). Disponible: ${disponible}.')
+                messages.error(request, f'{cliente.get_full_name()} excede su límite de crédito (${cliente.limite_credito}). Disponible: ${disponible}.')
                 return redirect('venta_detail', pk=pk)
 
         if tipo_venta == 'CONTADO' and monto_pagado < total:
@@ -832,7 +832,7 @@ def convertir_proforma_a_venta(request, pk):
                     )
                     CajaMovimiento.objects.create(
                         caja=caja,
-                        motivo=f'Entrada credito venta {venta.numero_comprobante}',
+                        motivo=f'Entrada crédito venta {venta.numero_comprobante}',
                         monto=entrada, tipo='VENTA', forma_pago=metodo_pago,
                         saldo_anterior_efectivo=caja.efectivo,
                         saldo_anterior_transferencia=caja.transferencia,
@@ -971,7 +971,7 @@ def api_buscar_producto(request):
 @login_required
 def api_registrar_pago_cuota(request):
     if request.method != 'POST':
-        return JsonResponse({'error': 'Metodo no permitido'}, status=405)
+        return JsonResponse({'error': 'Método no permitido'}, status=405)
 
     cuota_id = request.POST.get('cuota_id')
     monto_str = request.POST.get('monto_pagado', '0')
@@ -983,7 +983,7 @@ def api_registrar_pago_cuota(request):
     try:
         monto_pagado = Decimal(monto_str)
     except Exception:
-        return JsonResponse({'error': 'Monto invalido'}, status=400)
+        return JsonResponse({'error': 'Monto inválido'}, status=400)
 
     if monto_pagado <= 0:
         return JsonResponse({'error': 'El monto debe ser mayor a 0'}, status=400)
@@ -1073,7 +1073,7 @@ def api_registrar_pago_cuota(request):
     if not todas_pagadas:
         mensaje += f' Restante: ${restante - monto_pagado:.2f}'
     else:
-        mensaje = 'Todas las cuotas han sido pagadas. Credito cancelado. Factura generada.'
+        mensaje = 'Todas las cuotas han sido pagadas. Crédito cancelado. Factura generada.'
 
     return JsonResponse({'success': True, 'mensaje': mensaje})
 

@@ -88,6 +88,7 @@ def bodega_create(request):
         form = BodegaForm(request.POST)
         if form.is_valid():
             bodega = form.save(commit=False)
+            bodega.nombre = bodega.nombre.strip().upper() # CREADA X
             bodega.sucursal_id = sucursal_id
             bodega.usuario_crea = request.user.id
             bodega.usuario_actualiza = request.user.id
@@ -139,6 +140,7 @@ def bodega_edit(request, pk):
         form = BodegaForm(request.POST, instance=bodega)
         if form.is_valid():
             bodega = form.save(commit=False)
+            bodega.nombre = bodega.nombre.strip().upper() # CREADA X
             bodega.sucursal_id = bodega.sucursal_id or sucursal_id
             bodega.usuario_actualiza = request.user.id
             bodega.save()
@@ -216,6 +218,7 @@ def categoria_create(request):
         form = CategoriaForm(request.POST)
         if form.is_valid():
             categoria = form.save(commit=False)
+            categoria.nombre = categoria.nombre.strip().upper() # CREADA X
             categoria.usuario_crea = request.user.id
             categoria.usuario_actualiza = request.user.id
             categoria.save()
@@ -248,6 +251,7 @@ def categoria_edit(request, pk):
         form = CategoriaForm(request.POST, instance=categoria)
         if form.is_valid():
             categoria = form.save(commit=False)
+            categoria.nombre = categoria.nombre.strip().upper() # CREADA X
             categoria.usuario_actualiza = request.user.id
             categoria.save()
             
@@ -309,6 +313,7 @@ def subcategoria_create(request):
         form = SubCategoriaForm(request.POST)
         if form.is_valid():
             categoria = form.save(commit=False)
+            categoria.nombre = categoria.nombre.strip().upper() # CREADA X
             categoria.usuario_crea = request.user.id
             categoria.usuario_actualiza = request.user.id
             categoria.save()
@@ -342,6 +347,7 @@ def subcategoria_edit(request, pk):
         form = SubCategoriaForm(request.POST, instance=categoria)
         if form.is_valid():
             categoria = form.save(commit=False)
+            categoria.nombre = categoria.nombre.strip().upper() # CREADA X
             categoria.usuario_actualiza = request.user.id
             categoria.save()
             
@@ -388,6 +394,7 @@ def marca_create(request):
         form = MarcaForm(request.POST)
         if form.is_valid():
             marca = form.save(commit=False)
+            marca.nombre = marca.nombre.strip().upper() # CREADA X
             marca.usuario_crea = request.user.id
             marca.usuario_actualiza = request.user.id
             marca.save()
@@ -417,6 +424,7 @@ def marca_edit(request, pk):
         form = MarcaForm(request.POST, instance=marca)
         if form.is_valid():
             marca = form.save(commit=False)
+            marca.nombre = marca.nombre.strip().upper() # CREADA X
             marca.usuario_actualiza = request.user.id
             marca.save()
 
@@ -476,6 +484,7 @@ def unidadmedida_create(request):
         form = UnidadMedidaForm(request.POST)
         if form.is_valid():
             unidad = form.save(commit=False)
+            unidad.nombre = unidad.nombre.strip().upper() # CREADA X
             unidad.usuario_crea = request.user.id
             unidad.usuario_actualiza = request.user.id
             unidad.save()
@@ -505,6 +514,7 @@ def unidadmedida_edit(request, pk):
         form = UnidadMedidaForm(request.POST, instance=unidad)
         if form.is_valid():
             unidad = form.save(commit=False)
+            unidad.nombre = unidad.nombre.strip().upper() # CREADA X
             unidad.usuario_actualiza = request.user.id
             unidad.save()
 
@@ -602,6 +612,8 @@ def producto_create(request):
         if form.is_valid():
             producto = form.save(commit=False)
             producto.codigo = producto.generar_codigo()
+            producto.nombre = producto.nombre.strip().upper() # CREADA X
+            producto.modelo = producto.modelo.strip().upper() # CREADA X
             producto.usuario_crea = request.user.id
             producto.usuario_actualiza = request.user.id
             try:
@@ -671,6 +683,7 @@ def producto_edit(request, pk):
         form = ProductoForm(request.POST, instance=producto)
         if form.is_valid():
             producto = form.save(commit=False)
+            producto.nombre = producto.nombre.strip().upper() # CREADA X
             producto.usuario_actualiza = request.user.id
             producto.save()
 

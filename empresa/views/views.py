@@ -21,6 +21,7 @@ def empresa_create(request):
         form = EmpresaForm(request.POST, request.FILES)
         if form.is_valid():
             empresa = form.save(commit=False)
+            empresa.nombre = empresa.nombre.strip().upper() # CREADA X
             empresa.usuario_crea = request.user.id
             empresa.usuario_actualiza = request.user.id
             empresa.save()
@@ -63,6 +64,7 @@ def empresa_edit(request, pk):
         form = EmpresaForm(request.POST, request.FILES, instance=empresa)
         if form.is_valid():
             empresa = form.save(commit=False)
+            empresa.nombre = empresa.nombre.strip().upper() # CREADA X
             empresa.usuario_actualiza = request.user.id
             empresa.save()
             new_data = {
@@ -131,6 +133,7 @@ def sucursal_create(request, empresa_pk):
         if form.is_valid():
             sucursal = form.save(commit=False)
             sucursal.empresa = empresa
+            sucursal.nombre = sucursal.nombre.strip().upper() # CREADA X
             sucursal.usuario_crea = request.user.id
             sucursal.usuario_actualiza = request.user.id
             sucursal.save()
@@ -183,6 +186,7 @@ def sucursal_edit(request, empresa_pk, pk):
         form = SucursalForm(request.POST, instance=sucursal)
         if form.is_valid():
             sucursal = form.save(commit=False)
+            sucursal.nombre = sucursal.nombre.strip().upper() # CREADA X
             sucursal.usuario_actualiza = request.user.id
             sucursal.save()
 
@@ -254,6 +258,7 @@ def configuracion_create(request):
         form = ConfiguracionForm(request.POST)
         if form.is_valid():
             config = form.save(commit=False)
+            config.nombre = config.nombre.strip().upper() # CREADA X
             config.usuario_crea = request.user.id
             config.usuario_actualiza = request.user.id
             config.save()
@@ -280,6 +285,7 @@ def configuracion_edit(request, pk):
         form = ConfiguracionForm(request.POST, instance=config)
         if form.is_valid():
             config = form.save(commit=False)
+            config.nombre = config.nombre.strip().upper() # CREADA X
             config.usuario_actualiza = request.user.id
             config.save()
             new_data = {'nombre': config.nombre, 'descripcion': config.descripcion, 'estado': config.estado}

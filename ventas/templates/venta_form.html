@@ -216,7 +216,7 @@
 
             <div class="buscador-row">
                 <select id="select-producto" style="flex:1;">
-                    <option value="">Buscar producto por nombre o codigo...</option>
+                    <option value="">Buscar producto por nombre o código...</option>
                 </select>
                 <button type="button" class="btn-agregar" id="btnAgregarProducto">
                     <i class="fas fa-plus"></i> Agregar
@@ -236,7 +236,7 @@
                 <thead>
                     <tr>
                         <th>#</th>
-                        <th>Codigo</th>
+                        <th>Código</th>
                         <th>Producto</th>
                         <th class="num">Stock</th>
                         <th class="num">Cant.</th>
@@ -464,7 +464,7 @@ $(document).ready(function() {
                 return { results: data.map(function(item) { return { id: item.id, text: item.texto }; }) };
             }
         },
-        placeholder: 'Buscar cliente por nombre o cedula...',
+        placeholder: 'Buscar cliente por nombre o cédula...',
         minimumInputLength: 2,
         language: {
             inputTooShort: function() { return 'Escriba al menos 2 caracteres'; },
@@ -496,7 +496,7 @@ $(document).ready(function() {
                 }) };
             }
         },
-        placeholder: 'Buscar producto por nombre o codigo...',
+        placeholder: 'Buscar producto por nombre o código...',
         minimumInputLength: 2,
         language: {
             inputTooShort: function() { return 'Escriba al menos 2 caracteres'; },
@@ -575,7 +575,7 @@ $(document).ready(function() {
     window.eliminarProducto = function(id) {
         Swal.fire({
             title: 'Eliminar producto?',
-            text: 'El producto sera removido de la lista.',
+            text: 'El producto será removido de la lista.',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#e0264d',
@@ -784,7 +784,7 @@ $(document).ready(function() {
         if (tipoVenta === 'CREDITO' && (!clienteId || clienteId === '{{ publico_general.id }}')) {
             Swal.fire({
                 title: 'Cliente requerido',
-                text: 'Las ventas a credito requieren un cliente real (no Publico General). Seleccione o registre un cliente.',
+                text: 'Las ventas a crédito requieren un cliente real (no Público General). Seleccione o registre un cliente.',
                 icon: 'warning',
                 confirmButtonText: 'Entendido'
             });
@@ -794,7 +794,7 @@ $(document).ready(function() {
         if (!clienteId && !esProforma) {
             Swal.fire({
                 title: 'Aviso',
-                text: 'No ha seleccionado un cliente. Se usara "Publico General".',
+                text: 'No ha seleccionado un cliente. Se usará "Público General".',
                 icon: 'info',
                 confirmButtonText: 'Continuar'
             }).then(confirmarVenta);
