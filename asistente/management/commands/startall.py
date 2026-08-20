@@ -50,7 +50,8 @@ class Command(BaseCommand):
         host = "suencarguito.de"
         os.environ["DJANGO_ALLOWED_HOSTS"] = f"{host},www.{host},localhost,127.0.0.1"
         os.environ["GRADIO_SERVER_NAME"] = "0.0.0.0"
-        os.environ["GRADIO_SERVER_PORT"] = "7860"
+        if not os.getenv("GRADIO_SERVER_PORT"):
+            os.environ["GRADIO_SERVER_PORT"] = "7861"
         os.environ["DJANGO_DEBUG"] = "1"
         # El TLS lo termina nginx (puerto 7860) -> Gradio corre en HTTP local.
         os.environ.pop("GRADIO_SSL_CERTFILE", None)
