@@ -21,9 +21,27 @@ def _gradio_es_https() -> bool:
     return bool(certfile and keyfile and os.path.exists(certfile) and os.path.exists(keyfile))
 
 
+def _puerto_local() -> int:
+    raw = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+    try:
+        return int(raw)
+    except ValueError:
+        return 7860
+
+
+def _puerto_publico() -> int:
+    raw = os.getenv("GRADIO_PUBLIC_PORT", "").strip()
+    if not raw:
+        return _puerto_local()
+    try:
+        return int(raw)
+    except ValueError:
+        return _puerto_local()
+
+
 @login_required
 def asistente_view(request):
-    port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+    port = _puerto_publico()
     scheme = "https" if (_gradio_es_https() or request.is_secure()) else "http"
     asistente_url = f"{scheme}://{request.get_host().split(':')[0]}:{port}"
     return render(request, "asistente/asistente.html", {"asistente_url": asistente_url})
@@ -31,11 +49,11 @@ def asistente_view(request):
 
 @login_required
 def estado_view(request):
-    port = os.getenv("GRADIO_SERVER_PORT", "7860").strip() or "7860"
+    port = _puerto_local()
     activo = False
     for host in ("127.0.0.1", "0.0.0.0"):
         try:
-            with socket.create_connection((host, int(port)), timeout=2):
+            with socket.create_connection((host, port), timeout=2):
                 activo = True
                 break
         except OSError:
@@ -44,8 +62,8 @@ def estado_view(request):
     return JsonResponse(
         {
             "activo": activo,
-            "puerto": int(port),
-            "url": f"{scheme}://{request.get_host().split(':')[0]}:{port}",
+            "puerto": port,
+            "url": f"{scheme}://{request.get_host().split(':')[0]}:{_puerto_publico()}",
         }
     )
 
