@@ -39,11 +39,31 @@ def _puerto_publico() -> int:
         return _puerto_local()
 
 
+def _ruta_publica() -> str:
+    raw = os.getenv("GRADIO_ROOT_PATH", "").strip().strip("/")
+    if raw:
+        return f"/{raw}/"
+    return ""
+
+
+def _esquema_publico(request) -> str:
+    if _gradio_es_https() or request.is_secure():
+        return "https"
+    host = request.get_host().split(":")[0].lower()
+    if host in ("suencarguito.de", "www.suencarguito.de"):
+        return "https"
+    return "http"
+
+
 @login_required
 def asistente_view(request):
-    port = _puerto_publico()
-    scheme = "https" if (_gradio_es_https() or request.is_secure()) else "http"
-    asistente_url = f"{scheme}://{request.get_host().split(':')[0]}:{port}"
+    scheme = _esquema_publico(request)
+    host = request.get_host().split(":")[0]
+    ruta = _ruta_publica()
+    if ruta:
+        asistente_url = f"{scheme}://{host}{ruta}"
+    else:
+        asistente_url = f"{scheme}://{host}:{_puerto_publico()}"
     return render(request, "asistente/asistente.html", {"asistente_url": asistente_url})
 
 
@@ -58,12 +78,17 @@ def estado_view(request):
                 break
         except OSError:
             continue
-    scheme = "https" if (_gradio_es_https() or request.is_secure()) else "http"
+    scheme = _esquema_publico(request)
+    ruta = _ruta_publica()
+    if ruta:
+        url = f"{scheme}://{request.get_host().split(':')[0]}{ruta}"
+    else:
+        url = f"{scheme}://{request.get_host().split(':')[0]}:{_puerto_publico()}"
     return JsonResponse(
         {
             "activo": activo,
             "puerto": port,
-            "url": f"{scheme}://{request.get_host().split(':')[0]}:{_puerto_publico()}",
+            "url": url,
         }
     )
 

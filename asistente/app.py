@@ -37,6 +37,10 @@ def _launch_gradio() -> None:
         theme=demo.theme,
         css=demo.css,
     )
+    root_path = os.getenv("GRADIO_ROOT_PATH", "").strip()
+    if root_path:
+        launch_kwargs["root_path"] = "/" + root_path.strip("/")
+        print(f"[asistente] Detras de proxy en la ruta: {launch_kwargs['root_path']}")
     certfile = os.getenv("GRADIO_SSL_CERTFILE", "").strip()
     keyfile = os.getenv("GRADIO_SSL_KEYFILE", "").strip()
     if certfile and keyfile and os.path.exists(certfile) and os.path.exists(keyfile):
