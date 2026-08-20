@@ -59,7 +59,7 @@
         <p>Yo, <strong>{{ cliente.get_full_name }}</strong>, portador(a) de la cédula de ciudadanía No. <strong>{{ cliente.cedula }}</strong>, por medio del presente <strong>PAGARÉ A LA ORDEN</strong>, prometo pagar incondicionalmente a la orden de <strong>{{ empresa.nombre|default:"EL VENDEDOR" }}</strong>, o a quien legalmente corresponda, la cantidad indicada en la línea superior.</p>
         <p>Este valor corresponde al pago de la cuota No. <strong>{{ cuota.numero_cuota }}</strong> del crédito derivado de la compraventa realizada con fecha {{ cuota.pago.venta.fecha|date:"d/m/Y" }}, conforme al contrato de compraventa a crédito celebrado entre las partes.</p>
         <p>El pago deberá realizarse en la ciudad de {{ empresa.localidad.nombre|default:"Quito" }}, provincia de Pichincha, Ecuador, de conformidad con la legislación ecuatoriana aplicable.</p>
-        <p><strong>Cláusula de Aceleración:</strong> En caso de falta de pago de una o mas cuotas, el tenedor legítimo de este pagaré podrá dar por vencido el plazo y exigir el pago total e inmediato del saldo adeudado, mas los intereses de mora legales.</p>
+        <p><strong>Cláusula de Aceleración:</strong> En caso de falta de pago de una o mas cuotas, el tenedor legítimo de este pagaré podrá dar por vencido el plazo y exigir el pago total e inmediato del saldo adeudado, más los intereses de mora legales.</p>
         <p>El suscriptor declara aceptar expresamente las obligaciones contenidas en el presente pagaré y reconoce la deuda representada por este documento.</p>
     </div>
 
