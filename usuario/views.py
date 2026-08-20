@@ -620,7 +620,7 @@ def cliente_create(request):
         form = ClienteForm(request.POST)
         if form.is_valid():
             cliente = form.save(commit=False)
-            cliente.first_name = cliente.first_name.strip().lower() # CREADA X
+            cliente.first_name = cliente.first_name.strip().upper() # CREADA X
             cliente.last_name = cliente.last_name.strip().upper() # CREADA X
             raw_username = form.cleaned_data.get('cedula') or form.cleaned_data.get('email', '')
             if not raw_username or Cliente.objects.filter(username=raw_username).exclude(pk=cliente.pk).exists():

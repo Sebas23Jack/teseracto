@@ -87,13 +87,55 @@ from empresa.models import Empresa
 
 
 def validar_cedula_ecuatoriana(cedula):
-    """Valida cédula ecuatoriana: 10 dígitos, provincia 01-24 y dígito verificador mod 10."""
+    """Valida cédula ecuatoriana: 10 dígitos, provincia válida y dígito verificador mod 10."""
     cedula = str(cedula)
-    """if not cedula.isdigit() or len(cedula) != 10:
+    # 1. Verificar longitud y que sean solo dígitos
+    if not cedula.isdigit() or len(cedula) != 10:
         return False
+    # Excepciones manuales: Bloquear números repetidos o secuencias falsas conocidas
+    excepciones_invalidas = {
+        "1616161616", "9999999999", "0000000000", 
+        "1111111111", "2222222222", "3333333333", 
+        "4444444444", "5555555555", "6666666666", 
+        "7777777777", "8888888888"
+    }
+    if cedula in excepciones_invalidas:
+        return False
+    # 2. Validar código de provincia (01 a 24, o 30 para exterior)
     provincia = int(cedula[:2])
-    if not (1 <= provincia <= 24) or int(cedula[2]) > 5:
+    if not ((1 <= provincia <= 24) or provincia == 30):
+        return False   
+    # 3. Validar tercer dígito (menor a 6 para personas naturales)
+    if int(cedula[2]) > 5:
         return False
+    # 4. Algoritmo Módulo 10
+    suma = 0
+    for i in range(9):
+        d = int(cedula[i])
+        if i % 2 == 0:  # Posiciones impares (1°, 3°, 5°, etc.)
+            d *= 2
+            if d > 9:
+                d -= 9
+        suma += d 
+    verificador = (10 - (suma % 10)) % 10
+    return verificador == int(cedula[9])
+
+def validar_ruc_persona_natural(ruc):
+    """Valida un RUC de persona natural en Ecuador (13 dígitos: Cédula válida + sufijo)."""
+    ruc = str(ruc)
+    # 1. Verificar longitud exacta de 13 dígitos numéricos
+    if not ruc.isdigit() or len(ruc) != 13:
+        return False
+    # 2. Extraer los primeros 10 dígitos (que equivalen a la cédula)
+    cedula = ruc[:10]
+    # 3. Validar código de provincia en la cédula (01 a 24, o 30 para el exterior)
+    provincia = int(cedula[:2])
+    if not ((1 <= provincia <= 24) or provincia == 30):
+        return False  
+    # 4. Validar el tercer dígito (menor a 6 para personas naturales)
+    if int(cedula[2]) > 5:
+        return False   
+    # 5. Aplicar el algoritmo Módulo 10 a los primeros 10 dígitos
     suma = 0
     for i in range(9):
         d = int(cedula[i])
@@ -101,18 +143,16 @@ def validar_cedula_ecuatoriana(cedula):
             d *= 2
             if d > 9:
                 d -= 9
-        suma += d
+        suma += d    
     verificador = (10 - (suma % 10)) % 10
-    return verificador == int(cedula[9])"""
-    return cedula
-
-
-def validar_ruc_ecuatoriano(ruc):
-    """Valida RUC de persona natural: 13 dígitos, cédula válida y terminación 001."""
-    ruc = str(ruc)
-    """return len(ruc) == 13 and ruc[-3:] == '001' and validar_cedula_ecuatoriana(ruc[:10])"""
-    return len(ruc) == 13 and ruc[-3:] == '001'
-
+    # Comprobar que el décimo dígito coincida con el verificador de la cédula
+    if verificador != int(cedula[9]):
+        return False   
+    # 6. Validar los últimos 3 dígitos del RUC (sucursal)
+    sufijo = int(ruc[10:])
+    if sufijo <= 0: # No pueden ser '000'
+        return False    
+    return True
 
 class EmpleadoForm(forms.ModelForm):
     first_name = forms.CharField(
@@ -277,7 +317,7 @@ class EmpleadoForm(forms.ModelForm):
             if cedula == '9999999999':
                 return cedula
             if not validar_cedula_ecuatoriana(cedula):
-                raise forms.ValidationError('Identificación inválida: debe tener 10 dígitos válidos.')
+                raise forms.ValidationError('Identificación inválida.')
             if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists(): # EDIT X
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula or None
@@ -457,8 +497,8 @@ class ClienteCrearForm(forms.ModelForm):
         cedula = self.cleaned_data.get('cedula')
         if cedula:
             cedula = cedula.strip()
-            if not validar_cedula_ecuatoriana(cedula):
-                raise forms.ValidationError('Identificación inválida: debe tener 10 dígitos válidos.')
+            if not validar_cedula_ecuatoriana(cedula) or cedula=='1616161616':
+                raise forms.ValidationError('Identificación inválida.')
             if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists(): # EDIT X
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula or None
@@ -577,7 +617,7 @@ class ClienteForm(forms.ModelForm):
             if cedula == '9999999999':
                 return cedula
             if not validar_cedula_ecuatoriana(cedula):
-                raise forms.ValidationError('Identificación inválida: debe tener 10 dígitos válidos.')
+                raise forms.ValidationError('Identificación inválida')
             if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists():
                 raise forms.ValidationError('Esta cédula ya está registrada.')
         return cedula or None
@@ -684,8 +724,10 @@ class ProveedorForm(forms.ModelForm):
         cedula = self.cleaned_data.get('cedula')
         if cedula:
             cedula = cedula.strip()
-            if not validar_ruc_ecuatoriano(cedula):
-                raise forms.ValidationError('Identificación inválida: debe tener 13 dígitos válidos.')
-            if Persona.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists(): # EDIT X
+            if len(cedula) != 13:
+                raise forms.ValidationError('La identificación debe tener 13 dígitos.')
+            if not validar_ruc_persona_natural(cedula):
+                raise forms.ValidationError('Identificación inválida.')
+            if Proveedor.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists(): # EDIT X
                 raise forms.ValidationError('Esta identifiación ya está registrada.')
         return cedula or None

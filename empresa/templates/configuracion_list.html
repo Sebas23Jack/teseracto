@@ -142,7 +142,6 @@
                 <tr>
                     <th>Nombre</th>
                     <th>Descripción</th>
-                    <th>ID Auxiliar</th>
                     <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
@@ -152,7 +151,6 @@
                 <tr>
                     <td>{{ cfg.nombre }}</td>
                     <td>{{ cfg.descripcion }}</td>
-                    <td>{{ cfg.id_auxiliar|default:"—" }}</td>
                     <td>{% if cfg.estado %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
                     <td>
                         <a href="{% url 'configuracion_edit' cfg.id %}" class="btn-accion btn-editar" title="Editar">

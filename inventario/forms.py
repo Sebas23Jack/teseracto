@@ -475,9 +475,6 @@ class CompraCreateForm(forms.ModelForm):
     class Meta:
         model = Compra
         fields = ['fecha_documento']
-        labels = {
-            'fecha_documento': 'Fecha del documento',
-        }
         widgets = {
             'fecha_documento': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
         }

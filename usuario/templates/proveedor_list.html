@@ -47,7 +47,6 @@
                     <th>Identificación</th>
                     <th>Teléfono</th>
                     <th>Email</th>
-                    <th>Condiciones pago</th>
                     <th>Empresa</th>
                     <th>Estado</th>
                     <th>Acciones</th>
@@ -60,7 +59,6 @@
                     <td>{{ p.ruc|default:p.cedula|default:"—" }}</td>
                     <td>{{ p.telefono|default:"—" }}</td>
                     <td>{{ p.email|default:"—" }}</td>
-                    <td>{{ p.condiciones_pago|default:"—" }}</td>
                     <td>{{ p.empresa.nombre|default:"—" }}</td>
                     <td>
                         {% if p.estado %}
