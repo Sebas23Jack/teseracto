@@ -8,6 +8,7 @@ from empresa.models import Localidad
 import random
 import string
 import re # CREADA X
+from django.utils import timezone
 
 
 class LoginForm(AuthenticationForm):
@@ -271,6 +272,9 @@ class EmpleadoForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+
+        if not self.instance.pk and not self.is_bound:
+            self.fields['fecha_ingreso'].initial = timezone.localdate()
         
         if self.instance.pk and self.instance.sucursal:
             empresa = self.instance.sucursal.empresa

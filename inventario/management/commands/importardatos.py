@@ -308,7 +308,6 @@ class Command(BaseCommand):
                     nombre_limpio = re.sub(r'[\ufffd"]', "", nombre).strip() or "SIN CATEGORIA"
                     cat = Categoria.objects.create(
                         nombre=nombre_limpio,
-                        descripcion=s(r["categoria_ubicacion"]),
                         estado=True,
                         usuario_crea=1,
                     )
@@ -372,6 +371,7 @@ class Command(BaseCommand):
                 unidad = UnidadMedida.objects.create(
                     nombre=nombre,
                     abreviatura=abr,
+                    empresa_id=1,
                     estado=True,
                     usuario_crea=1,
                 )
@@ -461,7 +461,7 @@ class Command(BaseCommand):
             unidades.setdefault(
                 "UNIDAD",
                 UnidadMedida.objects.get_or_create(
-                    nombre="UNIDAD", defaults={"abreviatura": "UND", "usuario_crea": 1}
+                    nombre="UNIDAD", defaults={"abreviatura": "UND", "empresa_id": 1, "usuario_crea": 1}
                 )[0].pk,
             )
             categorias = list(Categoria.objects.all().order_by("id"))

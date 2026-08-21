@@ -45,23 +45,48 @@ from empresa.models import Sucursal, Empresa
 from usuario.models import Proveedor, Cliente
 from caja.models import Caja
 
+def _campo_empresa(form, user):
+    """Configura el campo empresa_id: combo para superusuarios, oculto con la
+    empresa del empleado para el resto."""
+    empresas = Empresa.objects.filter(estado=True).order_by('id')
+    form.fields['empresa_id'] = forms.TypedChoiceField(
+        coerce=int,
+        required=False,
+        label='Empresa',
+        choices=[(e.id, e.nombre) for e in empresas],
+        widget=forms.Select(attrs={'class': 'form-control'}),
+    )
+    es_super = user is not None and getattr(user, 'is_superuser', False)
+    if es_super:
+        if not form.initial.get('empresa_id') and empresas.exists():
+            form.fields['empresa_id'].initial = empresas.first().id
+    else:
+        form.fields['empresa_id'].widget = forms.HiddenInput()
+        if user is not None:
+            try:
+                empleado = getattr(user, 'empleado', None)
+                if empleado and empleado.sucursal and empleado.sucursal.empresa_id:
+                    form.fields['empresa_id'].initial = empleado.sucursal.empresa_id
+            except Exception:
+                pass
+
 class CategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
-        fields = ['nombre', 'descripcion']
+        fields = ['nombre', 'empresa_id']
         labels = {
             'nombre': 'Nombre',
-            'descripcion': 'Descripción',
+            'empresa_id': 'Empresa',
         }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Electrónicos'}),
-            'descripcion': forms.Textarea(attrs={
-                'class': 'form-control', 
-                'rows': 3, 
-                'placeholder': 'Descripción de la categoría',
-                'style': 'resize: none;' # CREADA X
-                }),
         }
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        _campo_empresa(self, self.user)
+
     # CREADA X
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
@@ -73,33 +98,25 @@ class CategoriaForm(forms.ModelForm):
                 raise forms.ValidationError('Esta Categoría ya existe.')
         return nombre
 
-    def clean_descripcion(self):
-        descripcion = self.cleaned_data.get('descripcion')
-        errores = validar_ortografia(descripcion, 'descripción')
-        if errores:
-            raise ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
-        return descripcion
-
 class SubCategoriaForm(forms.ModelForm):
     class Meta:
         model = Categoria
-        fields = ['categoria_padre', 'nombre', 'descripcion']
+        fields = ['categoria_padre', 'nombre', 'empresa_id']
         # Diccionario para agregar o cambiar el texto de las etiquetas
         labels = {  # CREADA X
             'categoria_padre': 'Categoría padre',
             'nombre': 'Nombre',
-            'descripcion': 'Descripción',
+            'empresa_id': 'Empresa',
         }
         widgets = {
             'categoria_padre': forms.Select(attrs={'class': 'form-control'}),
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Electrónicos'}),
-            'descripcion': forms.Textarea(attrs={
-                'class': 'form-control', 
-                'rows': 3, 
-                'placeholder': 'Descripción de la categoría',
-                'style': 'resize: none;' # CREADA X
-                }),
         }
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        _campo_empresa(self, self.user)
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
@@ -111,31 +128,23 @@ class SubCategoriaForm(forms.ModelForm):
                 raise forms.ValidationError('Esta Subcategoría ya existe.')
         return nombre
 
-    def clean_descripcion(self):
-        descripcion = self.cleaned_data.get('descripcion')
-        errores = validar_ortografia(descripcion, 'descripción')
-        if errores:
-            raise ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
-        return descripcion
-
 
 class MarcaForm(forms.ModelForm):
     class Meta:
         model = Marca
-        fields = ['nombre', 'descripcion']
+        fields = ['nombre', 'empresa_id']
         labels = {
             'nombre': 'Nombre',
-            'descripcion': 'Descripción',
+            'empresa_id': 'Empresa',
         }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Samsung'}),
-            'descripcion': forms.Textarea(attrs={
-                'class': 'form-control', 
-                'rows': 3, 
-                'placeholder': 'Descripción de la marca',
-                'style': 'resize: none;' # CREADA X
-                }),
         }
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        _campo_empresa(self, self.user)
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
@@ -148,25 +157,24 @@ class MarcaForm(forms.ModelForm):
                 raise forms.ValidationError('Esta Marca ya existe.')
         return nombre
 
-    def clean_descripcion(self):
-        descripcion = self.cleaned_data.get('descripcion')
-        errores = validar_ortografia(descripcion, 'descripción')
-        if errores:
-            raise forms.ValidationError('La descripción parece tener faltas ortográficas: ' + '; '.join(errores))
-        return descripcion
-
 class UnidadMedidaForm(forms.ModelForm):
     class Meta:
         model = UnidadMedida
-        fields = ['nombre', 'abreviatura']
+        fields = ['nombre', 'abreviatura', 'empresa_id']
         labels = {
             'nombre': 'Nombre',
             'abreviatura': 'Abreviatura',
+            'empresa_id': 'Empresa',
         }
         widgets = {
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: Kilogramo'}),
             'abreviatura': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ej: kg'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
+        super().__init__(*args, **kwargs)
+        _campo_empresa(self, self.user)
 
     def clean_nombre(self):
         nombre = self.cleaned_data.get('nombre')
@@ -466,17 +474,27 @@ class CompraCreateForm(forms.ModelForm):
         label='Proveedor',
         empty_label='Seleccione un proveedor',
     )
-    proforma = forms.ImageField(
+    proforma = forms.FileField(
         required=False,
         widget=forms.ClearableFileInput(attrs={'id': 'id_proforma'}),
         label='Proforma (opcional)'
     )
 
+    def clean_proforma(self):
+        archivo = self.cleaned_data.get('proforma')
+        if archivo:
+            es_pdf = (archivo.name or '').lower().endswith('.pdf') and archivo.content_type == 'application/pdf'
+            if not es_pdf:
+                raise forms.ValidationError('Solo se permiten archivos PDF.')
+            if archivo.size > 20 * 1024 * 1024:
+                raise forms.ValidationError('El PDF no puede superar los 20MB.')
+        return archivo
+
     class Meta:
         model = Compra
         fields = ['fecha_documento']
         widgets = {
-            'fecha_documento': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}),
+            'fecha_documento': forms.DateInput(attrs={'type': 'date', 'class': 'form-control'}, format='%Y-%m-%d'),
         }
 
     def __init__(self, *args, **kwargs):
@@ -497,6 +515,8 @@ class CompraCreateForm(forms.ModelForm):
             else:
                 self.fields['proveedor_id'].queryset = Proveedor.objects.filter(estado=True)
         self.fields['fecha_documento'].widget.attrs['min'] = timezone.localdate().isoformat()
+        if not self.instance.pk and not self.is_bound:
+            self.fields['fecha_documento'].initial = timezone.localdate()
 
 
 class AutorizarCompraForm(forms.Form):

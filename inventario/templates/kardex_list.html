@@ -41,7 +41,11 @@
         <br>
     </div>
     <div class="filtros">
-        <form method="get" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <form method="get" id="formFiltros" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <label title="obligatorio" style="font-weight: 600;">Fecha desde *</label>
+            <input type="date" name="desde" id="filtro-desde" value="{{ desde }}" required>
+            <label style="font-weight: 600;">Fecha hasta *</label>
+            <input type="date" name="hasta" id="filtro-hasta" value="{{ hasta }}" required>
             <select name="tipo" id="filtro-tipo">
                 <option value="">Todos los movimientos</option>
                 <option value="E" {% if tipo == 'E' %}selected{% endif %}>Entradas</option>
@@ -61,6 +65,18 @@
             </a>
         </form>
     </div>
+    {% if error %}
+    <div class="card-modern" style="border: 1px solid #fecaca; background: #fef2f2; text-align: center; padding: 1.2rem;">
+        <p style="color: #b91c1c; font-weight: 600; margin: 0;"><i class="fas fa-exclamation-triangle"></i> {{ error }}</p>
+    </div>
+    {% elif not filtrado %}
+    <div class="card-modern" style="text-align: center; padding: 2rem;">
+        <p style="color: #64748b; font-size: 1rem; margin: 0;">
+            <i class="fas fa-calendar-alt"></i> Primero seleccione la fecha desde y fecha hasta para ver los movimientos.
+        </p>
+    </div>
+    {% else %}
+    {% if kardex %}
     <div class="card-modern">
         <table id="tablaKardex" class="display responsive" style="width:100%">
             <thead>
@@ -107,20 +123,40 @@
                         {% endif %}
                     </td>
                 </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="12">No hay movimientos registrados.</td>
-                </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    {% else %}
+    <div class="card-modern" style="text-align: center; padding: 2rem;">
+        <p style="color: #64748b; font-size: 1rem; margin: 0;">
+            <i class="fas fa-search"></i> No hay movimientos en el rango seleccionado.
+        </p>
+    </div>
+    {% endif %}
+    {% endif %}
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
+$('#formFiltros').on('submit', function(e) {
+    var desde = $('#filtro-desde').val();
+    var hasta = $('#filtro-hasta').val();
+    if (!desde || !hasta) {
+        e.preventDefault();
+        Swal.fire('Aviso', 'Debe seleccionar la fecha desde y la fecha hasta (obligatorias).', 'warning');
+        return;
+    }
+    if (desde > hasta) {
+        e.preventDefault();
+        Swal.fire('Aviso', 'La fecha desde no puede ser mayor que la fecha hasta.', 'warning');
+        return;
+    }
+});
+
 $(document).ready(function() {
+    if ($('#tablaKardex').length === 0) return;
     if ($.fn.DataTable.isDataTable('#tablaKardex')) {
         $('#tablaKardex').DataTable().destroy();
     }

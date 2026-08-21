@@ -691,7 +691,13 @@ $(document).ready(function() {
         const file = this.files[0];
         if (file) {
             if (file.type !== 'application/pdf' ) {
-                Swal.fire('Error', 'Solo se permiten archivos PDF de hasta 2MB.', 'error');
+                Swal.fire('Error', 'Solo se permiten archivos PDF.', 'error');
+                this.value = '';
+                filePreviewContainer.style.display = 'none';
+                return;
+            }
+            if (file.size > 20 * 1024 * 1024) {
+                Swal.fire('Error', 'El PDF no puede superar los 20MB.', 'error');
                 this.value = '';
                 filePreviewContainer.style.display = 'none';
                 return;

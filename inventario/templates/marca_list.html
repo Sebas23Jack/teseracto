@@ -71,7 +71,6 @@
             <thead>
                 <tr>
                     <th>Nombre</th>
-                    <th>Descripción</th>
                     <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
@@ -80,7 +79,6 @@
                 {% for m in marcas %}
                 <tr>
                     <td>{{ m.nombre }}</td>
-                    <td>{{ m.descripcion|default:"—" }}</td>
                     <td>{% if m.estado %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
                     <td>
                         {% if perms.inventario.change_marca %}

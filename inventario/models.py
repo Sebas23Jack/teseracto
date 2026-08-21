@@ -39,7 +39,7 @@ class Categoria(models.Model):
         related_name='subcategorias'
     )
     nombre = models.CharField(max_length=100, verbose_name='Nombre')
-    descripcion = models.TextField(blank=True, null=True, verbose_name='Descripción')
+    empresa_id = models.IntegerField(null=True, blank=True, verbose_name='Empresa')
     estado = models.BooleanField(default=True)
     usuario_crea = models.IntegerField()
     usuario_actualiza = models.IntegerField(null=True, blank=True)
@@ -57,14 +57,13 @@ class Categoria(models.Model):
 
     def save(self, *args, **kwargs):
         self.nombre = (self.nombre or '').upper()
-        self.descripcion = (self.descripcion or '').upper()
         super().save(*args, **kwargs)
 
 
 class Marca(models.Model):
     id = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=100, verbose_name='Nombre')
-    descripcion = models.TextField(blank=True, null=True, verbose_name='Descripción')
+    empresa_id = models.IntegerField(null=True, blank=True, verbose_name='Empresa')
     estado = models.BooleanField(default=True)
     usuario_crea = models.IntegerField()
     usuario_actualiza = models.IntegerField(null=True, blank=True)
@@ -82,7 +81,6 @@ class Marca(models.Model):
 
     def save(self, *args, **kwargs):
         self.nombre = (self.nombre or '').upper()
-        self.descripcion = (self.descripcion or '').upper()
         super().save(*args, **kwargs)
 
 
@@ -90,6 +88,7 @@ class UnidadMedida(models.Model):
     id = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=50, unique=True)
     abreviatura = models.CharField(max_length=10, unique=True)
+    empresa_id = models.IntegerField(null=True, blank=True, verbose_name='Empresa')
     estado = models.BooleanField(default=True)
     usuario_crea = models.IntegerField()
     usuario_actualiza = models.IntegerField(null=True, blank=True)
@@ -236,7 +235,7 @@ class Compra(models.Model):
         verbose_name='Tipo de compra'
     )
     fecha_contable = models.DateTimeField()
-    proforma = models.ImageField(upload_to='compras/', blank=True, null=True, verbose_name='Compra')
+    proforma = models.FileField(upload_to='compras/', blank=True, null=True, verbose_name='Proforma')
     fecha_documento = models.DateTimeField()
     estado = models.BooleanField(default=True)
     fecha_crea = models.DateTimeField(auto_now_add=True)

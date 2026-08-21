@@ -126,6 +126,9 @@
     {% csrf_token %}
     
     {% for field in form %}
+      {% if field.field.widget.input_type == 'hidden' %}
+        {{ field }}
+      {% else %}
       <div class="form-group">
         {{ field.label_tag }}
         {{ field }}
@@ -140,6 +143,7 @@
           <small class="help-text">{{ field.help_text }}</small>
         {% endif %}
       </div>
+      {% endif %}
     {% endfor %}
     
     <div class="form-actions">

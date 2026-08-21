@@ -204,6 +204,29 @@ def bodega_toggle_estado(request, pk):
 from .models import Categoria
 from .forms import CategoriaForm, SubCategoriaForm
 
+
+def _empresa_actual_usuario(request):
+    """Empresa del empleado logueado (None si no tiene)."""
+    try:
+        empleado = getattr(request.user, 'empleado', None)
+        if empleado and empleado.sucursal:
+            return empleado.sucursal.empresa_id
+    except Exception:
+        pass
+    return None
+
+
+def _empresa_del_form(form, request):
+    """Empresa elegida en el form; si viene vacía usa la del empleado logueado
+    o la primera empresa si el usuario es superusuario."""
+    empresa_id = form.cleaned_data.get('empresa_id') or None
+    if not empresa_id:
+        empresa_id = _empresa_actual_usuario(request)
+    if not empresa_id and getattr(request.user, 'is_superuser', False):
+        primera = Empresa.objects.filter(estado=True).order_by('id').first()
+        empresa_id = primera.id if primera else None
+    return empresa_id
+
 @login_required
 @permission_required('inventario.view_categoria', raise_exception=True)
 @login_required
@@ -215,10 +238,11 @@ def categoria_list(request):
 @permission_required('inventario.add_categoria', raise_exception=True)
 def categoria_create(request):
     if request.method == 'POST':
-        form = CategoriaForm(request.POST)
+        form = CategoriaForm(request.POST, user=request.user)
         if form.is_valid():
             categoria = form.save(commit=False)
             categoria.nombre = categoria.nombre.strip().upper() # CREADA X
+            categoria.empresa_id = _empresa_del_form(form, request)
             categoria.usuario_crea = request.user.id
             categoria.usuario_actualiza = request.user.id
             categoria.save()
@@ -226,14 +250,14 @@ def categoria_create(request):
                 tabla_afectada='categoria',
                 operacion='CREATE',
                 registro_id=categoria.id,
-                datos_nuevos={'nombre': categoria.nombre, 'categoria_padre': categoria.categoria_padre_id},
+                datos_nuevos={'nombre': categoria.nombre, 'categoria_padre': categoria.categoria_padre_id, 'empresa_id': categoria.empresa_id},
                 usuario_crea=request.user.id,
                 descripcion=f'Creación de categoría "{categoria.nombre}" por {request.user.username}'
             )
             messages.success(request, f' Categoría "{categoria.nombre}" creada correctamente.')
             return redirect('categoria_list')
     else:
-        form = CategoriaForm()
+        form = CategoriaForm(user=request.user)
     return render(request, 'categoria_form.html', {'form': form, 'title': 'Crear Categoría'})
 
 @login_required
@@ -243,21 +267,22 @@ def categoria_edit(request, pk):
     
     old_data = {
         'nombre': categoria.nombre,
-        'descripcion': categoria.descripcion,
+        'empresa_id': categoria.empresa_id,
         'estado': categoria.estado,
     }
     
     if request.method == 'POST':
-        form = CategoriaForm(request.POST, instance=categoria)
+        form = CategoriaForm(request.POST, instance=categoria, user=request.user)
         if form.is_valid():
             categoria = form.save(commit=False)
             categoria.nombre = categoria.nombre.strip().upper() # CREADA X
+            categoria.empresa_id = _empresa_del_form(form, request)
             categoria.usuario_actualiza = request.user.id
             categoria.save()
             
             new_data = {
                 'nombre': categoria.nombre,
-                'descripcion': categoria.descripcion,
+                'empresa_id': categoria.empresa_id,
                 'estado': categoria.estado,
             }
             
@@ -274,7 +299,7 @@ def categoria_edit(request, pk):
             messages.success(request, f' Categoría "{categoria.nombre}" actualizada correctamente.')
             return redirect('categoria_list')
     else:
-        form = CategoriaForm(instance=categoria)
+        form = CategoriaForm(instance=categoria, user=request.user)
     
     return render(request, 'categoria_form.html', {
         'form': form,
@@ -310,10 +335,11 @@ def categoria_toggle_estado(request, pk):
 @permission_required('inventario.add_categoria', raise_exception=True)
 def subcategoria_create(request):
     if request.method == 'POST':
-        form = SubCategoriaForm(request.POST)
+        form = SubCategoriaForm(request.POST, user=request.user)
         if form.is_valid():
             categoria = form.save(commit=False)
             categoria.nombre = categoria.nombre.strip().upper() # CREADA X
+            categoria.empresa_id = _empresa_del_form(form, request)
             categoria.usuario_crea = request.user.id
             categoria.usuario_actualiza = request.user.id
             categoria.save()
@@ -321,14 +347,14 @@ def subcategoria_create(request):
                 tabla_afectada='categoria',
                 operacion='CREATE',
                 registro_id=categoria.id,
-                datos_nuevos={'nombre': categoria.nombre, 'categoria_padre': categoria.categoria_padre_id},
+                datos_nuevos={'nombre': categoria.nombre, 'categoria_padre': categoria.categoria_padre_id, 'empresa_id': categoria.empresa_id},
                 usuario_crea=request.user.id,
                 descripcion=f'Creación de subcategoría "{categoria.nombre}" por {request.user.username}'
             )
             messages.success(request, f' Subcategoría "{categoria.nombre}" creada correctamente.')
             return redirect('categoria_list')
     else:
-        form = SubCategoriaForm()
+        form = SubCategoriaForm(user=request.user)
     return render(request, 'categoria_form.html', {'form': form, 'title': 'Crear Subcategoría'})
 
 @login_required
@@ -339,22 +365,23 @@ def subcategoria_edit(request, pk):
     old_data = {
         'nombre': categoria.nombre,
         'categoria_padre_id': categoria.categoria_padre_id,
-        'descripcion': categoria.descripcion,
+        'empresa_id': categoria.empresa_id,
         'estado': categoria.estado,
     }
     
     if request.method == 'POST':
-        form = SubCategoriaForm(request.POST, instance=categoria)
+        form = SubCategoriaForm(request.POST, instance=categoria, user=request.user)
         if form.is_valid():
             categoria = form.save(commit=False)
             categoria.nombre = categoria.nombre.strip().upper() # CREADA X
+            categoria.empresa_id = _empresa_del_form(form, request)
             categoria.usuario_actualiza = request.user.id
             categoria.save()
             
             new_data = {
                 'nombre': categoria.nombre,
                 'categoria_padre_id': categoria.categoria_padre_id,
-                'descripcion': categoria.descripcion,
+                'empresa_id': categoria.empresa_id,
                 'estado': categoria.estado,
             }
             
@@ -371,7 +398,7 @@ def subcategoria_edit(request, pk):
             messages.success(request, f' Subcategoría "{categoria.nombre}" actualizada correctamente.')
             return redirect('categoria_list')
     else:
-        form = SubCategoriaForm(instance=categoria)
+        form = SubCategoriaForm(instance=categoria, user=request.user)
     
     return render(request, 'categoria_form.html', {
         'form': form,
@@ -391,10 +418,11 @@ def marca_list(request):
 @permission_required('inventario.add_marca', raise_exception=True)
 def marca_create(request):
     if request.method == 'POST':
-        form = MarcaForm(request.POST)
+        form = MarcaForm(request.POST, user=request.user)
         if form.is_valid():
             marca = form.save(commit=False)
             marca.nombre = marca.nombre.strip().upper() # CREADA X
+            marca.empresa_id = _empresa_del_form(form, request)
             marca.usuario_crea = request.user.id
             marca.usuario_actualiza = request.user.id
             marca.save()
@@ -403,7 +431,7 @@ def marca_create(request):
                 tabla_afectada='marca',
                 operacion='CREATE',
                 registro_id=marca.id,
-                datos_nuevos={'nombre': marca.nombre},
+                datos_nuevos={'nombre': marca.nombre, 'empresa_id': marca.empresa_id},
                 usuario_crea=request.user.id,
                 descripcion=f'Creación de marca "{marca.nombre}" por {request.user.username}'
             )
@@ -411,24 +439,25 @@ def marca_create(request):
             messages.success(request, f' Marca "{marca.nombre}" creada correctamente.')
             return redirect('marca_list')
     else:
-        form = MarcaForm()
+        form = MarcaForm(user=request.user)
     return render(request, 'marca_form.html', {'form': form, 'title': 'Crear Marca'})
 
 @login_required
 @permission_required('inventario.change_marca', raise_exception=True)
 def marca_edit(request, pk):
     marca = get_object_or_404(Marca, pk=pk)
-    old_data = {'nombre': marca.nombre} 
+    old_data = {'nombre': marca.nombre, 'empresa_id': marca.empresa_id} 
 
     if request.method == 'POST':
-        form = MarcaForm(request.POST, instance=marca)
+        form = MarcaForm(request.POST, instance=marca, user=request.user)
         if form.is_valid():
             marca = form.save(commit=False)
             marca.nombre = marca.nombre.strip().upper() # CREADA X
+            marca.empresa_id = _empresa_del_form(form, request)
             marca.usuario_actualiza = request.user.id
             marca.save()
 
-            new_data = {'nombre': marca.nombre}
+            new_data = {'nombre': marca.nombre, 'empresa_id': marca.empresa_id}
             Auditoria.objects.create(
                 tabla_afectada='marca',
                 operacion='UPDATE',
@@ -442,7 +471,7 @@ def marca_edit(request, pk):
             messages.success(request, f' Marca "{marca.nombre}" actualizada correctamente.')
             return redirect('marca_list')
     else:
-        form = MarcaForm(instance=marca)
+        form = MarcaForm(instance=marca, user=request.user)
     return render(request, 'marca_form.html', {'form': form, 'title': 'Editar Marca'})
 
 @login_required
@@ -481,10 +510,11 @@ def unidadmedida_list(request):
 @permission_required('inventario.add_unidadmedida', raise_exception=True)
 def unidadmedida_create(request):
     if request.method == 'POST':
-        form = UnidadMedidaForm(request.POST)
+        form = UnidadMedidaForm(request.POST, user=request.user)
         if form.is_valid():
             unidad = form.save(commit=False)
             unidad.nombre = unidad.nombre.strip().upper() # CREADA X
+            unidad.empresa_id = _empresa_del_form(form, request)
             unidad.usuario_crea = request.user.id
             unidad.usuario_actualiza = request.user.id
             unidad.save()
@@ -493,7 +523,7 @@ def unidadmedida_create(request):
                 tabla_afectada='unidad_medida',
                 operacion='CREATE',
                 registro_id=unidad.id,
-                datos_nuevos={'nombre': unidad.nombre, 'abreviatura': unidad.abreviatura},
+                datos_nuevos={'nombre': unidad.nombre, 'abreviatura': unidad.abreviatura, 'empresa_id': unidad.empresa_id},
                 usuario_crea=request.user.id,
                 descripcion=f'Creación de unidad "{unidad.nombre}" por {request.user.username}'
             )
@@ -501,24 +531,25 @@ def unidadmedida_create(request):
             messages.success(request, f' Unidad "{unidad.nombre}" creada correctamente.')
             return redirect('unidadmedida_list')
     else:
-        form = UnidadMedidaForm()
+        form = UnidadMedidaForm(user=request.user)
     return render(request, 'unidadmedida_form.html', {'form': form, 'title': 'Crear Unidad de Medida'})
 
 @login_required
 @permission_required('inventario.change_unidadmedida', raise_exception=True)
 def unidadmedida_edit(request, pk):
     unidad = get_object_or_404(UnidadMedida, pk=pk)
-    old_data = {'nombre': unidad.nombre, 'abreviatura': unidad.abreviatura}
+    old_data = {'nombre': unidad.nombre, 'abreviatura': unidad.abreviatura, 'empresa_id': unidad.empresa_id}
 
     if request.method == 'POST':
-        form = UnidadMedidaForm(request.POST, instance=unidad)
+        form = UnidadMedidaForm(request.POST, instance=unidad, user=request.user)
         if form.is_valid():
             unidad = form.save(commit=False)
             unidad.nombre = unidad.nombre.strip().upper() # CREADA X
+            unidad.empresa_id = _empresa_del_form(form, request)
             unidad.usuario_actualiza = request.user.id
             unidad.save()
 
-            new_data = {'nombre': unidad.nombre, 'abreviatura': unidad.abreviatura}
+            new_data = {'nombre': unidad.nombre, 'abreviatura': unidad.abreviatura, 'empresa_id': unidad.empresa_id}
             Auditoria.objects.create(
                 tabla_afectada='unidad_medida',
                 operacion='UPDATE',
@@ -532,7 +563,7 @@ def unidadmedida_edit(request, pk):
             messages.success(request, f' Unidad "{unidad.nombre}" actualizada correctamente.')
             return redirect('unidadmedida_list')
     else:
-        form = UnidadMedidaForm(instance=unidad)
+        form = UnidadMedidaForm(instance=unidad, user=request.user)
     return render(request, 'unidadmedida_form.html', {'form': form, 'title': 'Editar Unidad de Medida'})
 
 @login_required
@@ -924,19 +955,39 @@ from empresa.models import ConfiguracionEmpresa, Empresa
 from auditoria.models import Auditoria
 from inventario.models import Producto, Bodega, BodegaProducto, Kardex
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 
 @login_required
 @permission_required('inventario.view_kardex', raise_exception=True)
 def kardex_list(request):
+    desde = request.GET.get('desde', '')
+    hasta = request.GET.get('hasta', '')
     tipo = request.GET.get('tipo', '')
     bodega_id = request.GET.get('bodega', '')
 
-    registros = Kardex.objects.all().order_by('-fecha_crea')
+    error = None
+    validado = False
+    if request.GET:
+        f_desde = parse_date(desde)
+        f_hasta = parse_date(hasta)
+        if f_desde is None or f_hasta is None:
+            error = 'Debe seleccionar la fecha desde y la fecha hasta (obligatorias).'
+        elif f_desde > f_hasta:
+            error = 'La fecha desde no puede ser mayor que la fecha hasta.'
+        else:
+            validado = True
 
-    if tipo in ('E', 'S'):
-        registros = registros.filter(tipo_movimiento=tipo)
-    if bodega_id.isdigit():
-        registros = registros.filter(bodega_codigo=bodega_id)
+    registros = Kardex.objects.none()
+    if validado:
+        registros = Kardex.objects.filter(
+            fecha_crea__date__gte=f_desde,
+            fecha_crea__date__lte=f_hasta,
+        ).order_by('-fecha_crea')
+
+        if tipo in ('E', 'S'):
+            registros = registros.filter(tipo_movimiento=tipo)
+        if bodega_id.isdigit():
+            registros = registros.filter(bodega_codigo=bodega_id)
 
     nombres_producto = {p.id: f"{p.codigo} - {p.nombre}" for p in Producto.objects.all()}
     nombres_bodega = {b.id: b.nombre for b in Bodega.objects.all()}
@@ -964,6 +1015,10 @@ def kardex_list(request):
         'tipo': tipo,
         'bodega_id': bodega_id,
         'bodegas': Bodega.objects.all().order_by('nombre'),
+        'desde': desde,
+        'hasta': hasta,
+        'filtrado': validado,
+        'error': error,
     })
 
 def _obtener_impuestos_por_empresa(empresa_id):

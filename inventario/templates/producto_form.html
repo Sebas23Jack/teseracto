@@ -4,6 +4,7 @@
 {% block title %}{{ title }}{% endblock %}
 
 {% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
     .form-card {
         background: #ffffff;
@@ -145,6 +146,13 @@
     .btn-modal-save:hover { background: #0e6ad1; }
     .btn-modal-cancel { background: #f1f5f9; color: #334155; border: none; padding: 0.6rem 1.3rem; border-radius: 10px; font-weight: 600; cursor: pointer; }
     .btn-modal-cancel:hover { background: #e2e8f0; }
+    .select2-container .select2-selection--single { height: 42px; border-radius: 10px; border-color: #dbe3ec !important; }
+    .select2-container--default .select2-selection--single .select2-selection__rendered { line-height: 40px; font-size: 0.9rem; color: #1e293b; }
+    .select2-container--default .select2-selection--single .select2-selection__arrow { height: 40px; }
+    .select2-container--default.select2-container--focus .select2-selection--single,
+    .select2-container--default .select2-selection--single:focus { border-color: #1a7fe8 !important; box-shadow: 0 0 0 3px rgba(26,127,232,0.12); outline: none; }
+    .select2-dropdown { border-radius: 10px; border-color: #dbe3ec; }
+    .select2-results__option--highlighted[aria-selected] { background-color: #1a7fe8 !important; }
 </style>
 {% endblock %}
 
@@ -225,9 +233,9 @@
     var body = document.getElementById('modalBody');
     
     var forms = {
-      categoria: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Electrónicos"></div><div class="modal-form-group"><label>Descripción</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripción (opcional)" style="resize: none"></textarea></div>', /*EDIT X*/
+      categoria: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Electrónicos"></div>', /*EDIT X*/
       unidad: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Kilogramo"></div><div class="modal-form-group"><label>Abreviatura *</label><input type="text" id="modal-abreviatura" class="form-control" placeholder="Ej: kg" maxlength="10"></div>',
-      marca: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Samsung"></div><div class="modal-form-group"><label>Descripción</label><textarea id="modal-descripcion" class="form-control" rows="2" placeholder="Descripción (opcional)" style="resize: none"></textarea></div>' /*EDIT X*/
+      marca: '<div class="modal-form-group"><label>Nombre *</label><input type="text" id="modal-nombre" class="form-control" placeholder="Ej: Samsung"></div>' /*EDIT X*/
     };
     
     var titles = {
@@ -262,10 +270,6 @@
     data.append('csrfmiddlewaretoken', csrfToken);
     data.append('nombre', nombre);
     
-    if (tipo === 'categoria' || tipo === 'marca') {
-      var desc = document.getElementById('modal-descripcion');
-      if (desc) data.append('descripcion', desc.value);
-    }
     if (tipo === 'unidad') {
       var abrev = document.getElementById('modal-abreviatura');
       if (abrev) data.append('abreviatura', abrev.value.trim());
@@ -302,7 +306,6 @@
     e.preventDefault();
 
     var nombre = document.getElementById('id_nombre').value.trim();
-    var descripcion = (document.getElementById('id_descripcion') || {}).value || '';
     var stockMin = parseFloat(document.getElementById('id_stock_minimo').value) || 0;
     var stockMax = parseFloat(document.getElementById('id_stock_maximo').value) || 0;
 
@@ -338,26 +341,6 @@
         continuarSubmit();
       });
       return;
-    }
-
-    if (descripcion.length > 0) {
-      var typosDesc = detectarErroresOrtografia(descripcion);
-      if (typosDesc.length > 0) {
-        Swal.fire({
-          title: 'Posible error de ortografía',
-          html: 'Se detectaron posibles errores en la descripcion:<br><strong>' + typosDesc.join(', ') + '</strong><br><br>Verifique antes de guardar.',
-          icon: 'warning',
-          showCancelButton: true,
-          confirmButtonColor: '#1a7fe8',
-          cancelButtonColor: '#d33',
-          confirmButtonText: 'Continuar de todas formas',
-          cancelButtonText: 'Corregir'
-        }).then(function(result) {
-          if (!result.isConfirmed) return;
-          continuarSubmit();
-        });
-        return;
-      }
     }
 
     if (stockMin > stockMax) {
@@ -469,5 +452,24 @@
     }
   }
   if (nombreInput) nombreInput.addEventListener('input', validarNombre);
+</script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script>
+  $(function() {
+    function initBuscador(selector, placeholder) {
+      if ($(selector).length === 0) return;
+      $(selector).select2({
+        placeholder: placeholder,
+        width: '100%',
+        language: {
+          noResults: function() { return 'Sin resultados'; },
+          searching: function() { return 'Buscando...'; }
+        }
+      });
+    }
+    initBuscador('#id_categoria', 'Buscar categoría...');
+    initBuscador('#id_marca', 'Buscar marca...');
+    initBuscador('#id_unidad_medida', 'Buscar unidad de medida...');
+  });
 </script>
 {% endblock %}
