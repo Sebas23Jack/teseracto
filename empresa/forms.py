@@ -2,6 +2,35 @@ from django import forms
 from django.core.validators import RegexValidator
 from empresa.models import Empresa, Sucursal, Localidad, Configuracion, ConfiguracionEmpresa
 
+
+def validar_identificacion_ecuatoriana(identificacion):
+    identificacion = str(identificacion)
+    if not identificacion.isdigit() or len(identificacion) != 10:
+        return False
+    excepciones_invalidas = {
+        "1616161616", "9999999999", "0000000000",
+        "1111111111", "2222222222", "3333333333",
+        "4444444444", "5555555555", "6666666666",
+        "7777777777", "8888888888"
+    }
+    if identificacion in excepciones_invalidas:
+        return False
+    provincia = int(identificacion[:2])
+    if not ((1 <= provincia <= 24) or provincia == 30):
+        return False
+    if int(identificacion[2]) > 5:
+        return False
+    suma = 0
+    for i in range(9):
+        d = int(identificacion[i])
+        if i % 2 == 0:
+            d *= 2
+            if d > 9:
+                d -= 9
+        suma += d
+    verificador = (10 - (suma % 10)) % 10
+    return verificador == int(identificacion[9])
+
 class EmpresaForm(forms.ModelForm):
     nombre = forms.CharField(
         max_length=30,
@@ -26,7 +55,7 @@ class EmpresaForm(forms.ModelForm):
                 message='El RUC solo puede contener dígitos.'
             )
         ],
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0999999999001'})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': '0912345675001'})
     )
     telefono = forms.CharField(
         required=False,
@@ -82,8 +111,12 @@ class EmpresaForm(forms.ModelForm):
 
     def clean_ruc(self):
         ruc = self.cleaned_data.get('ruc')
-        if ruc and len(ruc) != 13:
-            raise forms.ValidationError('El RUC debe tener exactamente 13 dígitos.')
+        if ruc:
+            ruc = ruc.strip()
+            if len(ruc) != 13:
+                raise forms.ValidationError('El RUC debe tener exactamente 13 dígitos.')
+            if not validar_identificacion_ecuatoriana(ruc[:10]):
+                raise forms.ValidationError('RUC inválido: los primeros 10 dígitos no corresponden a una identificación válida.')
         return ruc
 
     def clean_telefono(self):

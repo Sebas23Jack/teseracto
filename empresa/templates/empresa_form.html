@@ -257,6 +257,23 @@
       });
     }
 
+    function validarIdentificacion(ced) {
+      if (!/^\d{10}$/.test(ced)) return false;
+      const excepciones = ['1616161616','9999999999','0000000000','1111111111','2222222222','3333333333','4444444444','5555555555','6666666666','7777777777','8888888888'];
+      if (excepciones.includes(ced)) return false;
+      const provincia = parseInt(ced.substring(0, 2), 10);
+      if (!((provincia >= 1 && provincia <= 24) || provincia === 30)) return false;
+      if (parseInt(ced.charAt(2), 10) > 5) return false;
+      let suma = 0;
+      for (let i = 0; i < 9; i++) {
+        let d = parseInt(ced.charAt(i), 10);
+        if (i % 2 === 0) { d *= 2; if (d > 9) d -= 9; }
+        suma += d;
+      }
+      const verificador = (10 - (suma % 10)) % 10;
+      return verificador === parseInt(ced.charAt(9), 10);
+    }
+
     // Función de validación
     function validarFormulario() {
       const nombre = document.querySelector('[name="nombre"]').value.trim();
@@ -273,6 +290,10 @@
       }
       if (ruc.length !== 13 || !/^\d+$/.test(ruc)) {
         Swal.fire('Error', 'El RUC debe tener 13 dígitos numéricos.', 'error');
+        return false;
+      }
+      if (!validarIdentificacion(ruc.substring(0, 10))) {
+        Swal.fire('Error', 'RUC inválido: los primeros 10 dígitos no corresponden a una identificación válida.', 'error');
         return false;
       }
       if (telefono && (telefono.length !== 10 || !/^\d+$/.test(telefono))) {
