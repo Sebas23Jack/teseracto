@@ -35,7 +35,6 @@ def empresa_create(request):
                     'telefono': empresa.telefono,
                     'email': empresa.email,
                     'direccion': empresa.direccion,
-                    'localidad_id': empresa.localidad_id,
                     'logo': empresa.logo.name if empresa.logo else None,
                 },
                 usuario_crea=request.user.id,
@@ -57,7 +56,6 @@ def empresa_edit(request, pk):
         'telefono': empresa.telefono,
         'email': empresa.email,
         'direccion': empresa.direccion,
-        'localidad_id': empresa.localidad_id,
         'logo': empresa.logo.name if empresa.logo else None,
     }
     if request.method == 'POST':
@@ -73,7 +71,6 @@ def empresa_edit(request, pk):
                 'telefono': empresa.telefono,
                 'email': empresa.email,
                 'direccion': empresa.direccion,
-                'localidad_id': empresa.localidad_id,
                 'logo': empresa.logo.name if empresa.logo else None,
             }
             Auditoria.objects.create(

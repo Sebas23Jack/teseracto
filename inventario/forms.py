@@ -207,14 +207,13 @@ class ProductoForm(forms.ModelForm):
         model = Producto
         fields = [
             'categoria', 'unidad_medida', 'marca', 'nombre', 'modelo',
-            'descripcion', 'stock_minimo', 'stock_maximo',
-            'tipo'
+            'stock_minimo', 'stock_maximo', 'empresa_id'
         ]
         # Diccionario para agregar o cambiar el texto de las etiquetas
         labels = {  # CREADA X
             'categoria': 'Categoría', 'unidad_medida' : 'Unidad medida', 'marca': 'Marca', 'nombre': 'Nombre',
-            'modelo': 'Modelo', 'descripcion': 'Descripción', 'stock_minimo': 'Stock mínimo',
-            'stock_maximo': 'Stock máximo', 'tipo': 'Tipo'
+            'modelo': 'Modelo', 'stock_minimo': 'Stock mínimo',
+            'stock_maximo': 'Stock máximo', 'empresa_id': 'Empresa'
         }
         # Validación para stock (SOLO números enteros del 0 al 9)
         restrict_integer = {    # CREADA X
@@ -226,19 +225,14 @@ class ProductoForm(forms.ModelForm):
             'marca': forms.Select(attrs={'class': 'form-control'}),
             'nombre': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nombre del producto'}),
             'modelo': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Modelo (opcional)'}),
-            'descripcion': forms.Textarea(attrs={
-                'class': 'form-control', 
-                'rows': 3, 
-                'placeholder': 'Descripción del producto',
-                'style': 'resize: none;' # CREADA X
-            }),
             'stock_minimo': forms.NumberInput(attrs={'class': 'form-control','step': '0.01', 'min': '0', **restrict_integer}), # EDIT X
             'stock_maximo': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0', **restrict_integer}), # EDIT X
-            'tipo': forms.Select(attrs={'class': 'form-control'}),
         }
 
     def __init__(self, *args, **kwargs):
+        self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
+        _campo_empresa(self, self.user)
 
     def clean_stock_minimo(self):
         value = self.cleaned_data.get('stock_minimo')
@@ -265,19 +259,13 @@ class ProductoForm(forms.ModelForm):
                 raise forms.ValidationError({
                     'nombre': 'Posible error de ortografía: ' + ', '.join(errores)
                 })
-        descripcion = cleaned_data.get('descripcion', '')
-        if descripcion:
-            errores = validar_ortografia(descripcion, 'descripción')
-            if errores:
-                raise forms.ValidationError({
-                    'descripcion': 'La descripción parece tener faltas ortográficas: ' + '; '.join(errores)
-                })
         return cleaned_data
 
     def save(self, commit=True):
         instance = super().save(commit=False)
         if not instance.pk:
             instance.codigo = instance.generar_codigo()
+            instance.tipo = 'P'
         if commit:
             instance.save()
         return instance

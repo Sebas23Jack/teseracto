@@ -30,8 +30,7 @@ class Localidad(models.Model):
 class Empresa(models.Model):
     id = models.AutoField(primary_key=True)
     nombre = models.CharField(max_length=30)
-    ruc = models.CharField(max_length=13, unique=True, blank=True, null=True)    
-    localidad = models.ForeignKey(Localidad, on_delete=models.CASCADE, null=True, blank=True)
+    ruc = models.CharField(max_length=13, unique=True, null=True, blank=False)
     direccion = models.TextField(blank=True, max_length=200)
     telefono = models.CharField(max_length=10, blank=True)
     email = models.EmailField(max_length=254, blank=True)

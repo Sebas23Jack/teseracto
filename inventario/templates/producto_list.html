@@ -25,6 +25,7 @@
     .badge-inactivo { background: #ef4444; color: white; padding: 4px 12px; border-radius: 30px; }
     .badge-precio-ok { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 30px; font-size: 0.8rem; white-space: nowrap; }
     .badge-precio-falta { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; padding: 4px 10px; border-radius: 30px; font-size: 0.8rem; white-space: nowrap; }
+    #tablaProductos th:nth-child(2), #tablaProductos td:nth-child(2) { width: 130px; max-width: 130px; word-break: break-word; }
     .btn-accion { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; text-decoration: none; border: none; cursor: pointer; }
     .btn-editar { background: #f59e0b; color: white; }
     .btn-estado { background: #64748b; color: white; }
@@ -69,7 +70,7 @@
                     <th>Categoría</th>
                     <th>Marca</th>
                     <th>Stock por Bodega</th>
-                    <th>Precios Compra / Venta</th>
+                    <th>Precio de compra / venta </th>
                     <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
@@ -89,10 +90,11 @@
                         {% endfor %}
                     </td>
                     <td>
-                        {% if p.precio_venta_cliente > 0 and p.precio_venta_distribuidor > 0 %}
-                            <span class="badge-precio-ok"><i class="fas fa-check"></i> ${{ p.precio_venta_cliente|floatformat:2 }} / ${{ p.precio_venta_distribuidor|floatformat:2 }}</span>
+                        {% if p.precio_compra > 0 and p.precio_venta_cliente > 0 %}
+                            <span class="badge-precio-ok"><i class="fas fa-check"></i> Sí</span><br>
+                            <small>Compra: ${{ p.precio_compra|floatformat:2 }}<br>Cliente: ${{ p.precio_venta_cliente|floatformat:2 }}</small>
                         {% else %}
-                            <span class="badge-precio-falta"><i class="fas fa-check"></i> Sin precio definido</span>
+                            <span class="badge-precio-falta"><i class="fas fa-times"></i> No</span>
                         {% endif %}
                     </td>
                     <td>{% if p.estado %}<span class="badge-activo">Activo</span>{% else %}<span class="badge-inactivo">Inactivo</span>{% endif %}</td>
@@ -150,7 +152,8 @@ $(document).ready(function() {
                 last: "Último"
             }
         },
-        order: [[1, 'asc']]
+        order: [[1, 'asc']],
+        columnDefs: [{ targets: 1, width: '130px' }]
     });
 });
 </script>

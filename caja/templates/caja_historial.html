@@ -58,6 +58,7 @@
         <a href="{% url 'caja_list' %}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Volver a Cajas</a>
     </div>
     <br>
+    {% if movimientos %}
     <div class="card-modern">
         <table id="tablaMovimientos" class="display responsive" style="width:100%">
             <thead>
@@ -66,7 +67,7 @@
                     <th>Tipo</th>
                     <th>Motivo</th>
                     <th>Detalle</th>
-                    <th>Monto</th>
+                    {% if user.is_superuser %}<th>Monto</th>{% endif %}
                     <th>Forma</th>
                     <th>Faltante</th>
                     <th>Sobrante</th>
@@ -80,7 +81,7 @@
                     <td><span class="badge-tipo">{{ m.get_tipo_display }}</span></td>
                     <td>{{ m.motivo }}</td>
                     <td>{{ m.detalle|truncatechars:40 }}</td>
-                    <td>$ {{ m.monto|floatformat:2 }}</td>
+                    {% if user.is_superuser %}<td>$ {{ m.monto|floatformat:2 }}</td>{% endif %}
                     <td>
                         {% if m.forma_pago == 'EFECTIVO' %}<span class="badge-efectivo">Efectivo</span>
                         {% elif m.forma_pago == 'TRANSFERENCIA' %}<span class="badge-transferencia">Transferencia</span>
@@ -91,22 +92,24 @@
                     <td>{% if m.saldo_sobrante > 0 %}<span class="text-sobrante">$ {{ m.saldo_sobrante|floatformat:2 }}</span>{% else %}—{% endif %}</td>
                     <td>{{ m.usuario_nombre }}</td>  <!-- ← CAMBIO: ahora muestra el nombre -->
                 </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="9" style="text-align: center; color: #5b6e8c; padding: 2rem;">
-                        <i class="fas fa-info-circle"></i> No hay movimientos registrados.
-                    </td>
-                </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    {% else %}
+    <div class="card-modern" style="text-align: center; padding: 2rem;">
+        <p style="color: #64748b; font-size: 1rem; margin: 0;">
+            <i class="fas fa-info-circle"></i> No hay movimientos registrados.
+        </p>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 $(document).ready(function() {
+    if ($('#tablaMovimientos').length === 0) return;
     if ($.fn.DataTable.isDataTable('#tablaMovimientos')) {
         $('#tablaMovimientos').DataTable().destroy();
     }

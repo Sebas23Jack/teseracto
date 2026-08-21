@@ -123,7 +123,6 @@ class Producto(models.Model):
     marca = models.ForeignKey(Marca, on_delete=models.CASCADE, related_name='productos', verbose_name='Marca')
     nombre = models.CharField(max_length=150, verbose_name='Nombre')
     modelo = models.CharField(max_length=255, blank=True, null=True, verbose_name='Modelo')
-    descripcion = models.TextField(blank=True, null=True, verbose_name='Descripción')
     stock_minimo = models.PositiveIntegerField(default=0, verbose_name='Stock mínimo')
     stock_maximo = models.PositiveIntegerField(default=0, verbose_name='Stock máximo')
     empresa_id = models.IntegerField(null=True, blank=True)
@@ -154,20 +153,23 @@ class Producto(models.Model):
     def save(self, *args, **kwargs):
         self.nombre = (self.nombre or '').upper()
         self.modelo = (self.modelo or '').upper()
-        self.descripcion = (self.descripcion or '').upper()
         super().save(*args, **kwargs)
 
     def generar_codigo(self):
-        categoria_codigo = self.categoria.nombre[:3].upper() if self.categoria else 'PRO'
-        ultimo = Producto.objects.filter(
-            categoria=self.categoria,
-            codigo__startswith=f"{categoria_codigo}-"
-        ).order_by('-codigo').first()
-        if ultimo:
-            num = int(ultimo.codigo.split('-')[1]) + 1
-        else:
-            num = 1
-        return f"{categoria_codigo}-{str(num).zfill(3)}"
+        prefijo = self.categoria.nombre[:3].upper() if self.categoria else 'PRO'
+        max_num = 0
+        for codigo in Producto.objects.filter(
+            codigo__startswith=f"{prefijo}-"
+        ).values_list('codigo', flat=True):
+            partes = codigo.split('-')
+            if len(partes) == 2 and partes[1].isdigit():
+                max_num = max(max_num, int(partes[1]))
+        num = max_num + 1
+        codigo = f"{prefijo}-{str(num).zfill(3)}"
+        while Producto.objects.filter(codigo=codigo).exists():
+            num += 1
+            codigo = f"{prefijo}-{str(num).zfill(3)}"
+        return codigo
 
 
 class BodegaProducto(models.Model):    

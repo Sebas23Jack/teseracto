@@ -17,7 +17,7 @@ class EmpresaForm(forms.ModelForm):
             })
     )
     ruc = forms.CharField(
-        required=False,
+        required=True,
         max_length=13,
         label='RUC',
         validators=[
@@ -45,26 +45,6 @@ class EmpresaForm(forms.ModelForm):
         label='Correo electrónico',
         widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'correo@empresa.com'})
     )
-    
-
-    provincia = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__isnull=True).order_by('nombre'),
-        required=True,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_provincia'}),
-        label='Provincia'
-    )
-    canton = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__padre__isnull=True).order_by('nombre'),
-        required=True,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_canton'}),
-        label='Cantón'
-    )
-    parroquia = forms.ModelChoiceField(
-        queryset=Localidad.objects.filter(padre__padre__isnull=False).order_by('nombre'),
-        required=False,
-        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_parroquia'}),
-        label='Parroquia'
-    )
     direccion = forms.CharField(
         max_length=200,
         required=False,
@@ -81,33 +61,15 @@ class EmpresaForm(forms.ModelForm):
 
     class Meta:
         model = Empresa
-        fields = ['nombre', 'ruc', 'telefono', 'email', 'provincia', 'canton', 'parroquia', 'direccion', 'logo']
+        fields = ['nombre', 'ruc', 'telefono', 'email', 'direccion', 'logo']
         labels = {
             'nombre': 'Nombre',
             'ruc': 'RUC',
             'telefono': 'Teléfono',
             'email': 'Correo electrónico',
-            'provincia': 'Provincia',
-            'canton': 'Cantón',
-            'parroquia': 'Parroquia',
             'direccion': 'Dirección',
             'logo': 'Logo',
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if self.instance and self.instance.pk and self.instance.localidad:
-            loc = self.instance.localidad
-            if loc.padre:
-                if loc.padre.padre is None:
-                    self.fields['canton'].initial = loc.pk
-                    self.fields['provincia'].initial = loc.padre.pk
-                else:
-                    self.fields['parroquia'].initial = loc.pk
-                    self.fields['canton'].initial = loc.padre.pk
-                    self.fields['provincia'].initial = loc.padre.padre.pk
-            else:
-                self.fields['provincia'].initial = loc.pk
 
     # CREADA X
     def clean_nombre(self):
@@ -141,19 +103,6 @@ class EmpresaForm(forms.ModelForm):
 
     def save(self, commit=True):
         instance = super().save(commit=False)
-        provincia = self.cleaned_data.get('provincia')
-        canton = self.cleaned_data.get('canton')
-        parroquia = self.cleaned_data.get('parroquia')
-
-        if parroquia:
-            instance.localidad = parroquia
-        elif canton:
-            instance.localidad = canton
-        elif provincia:
-            instance.localidad = provincia
-        else:
-            instance.localidad = None
-
         if commit:
             instance.save()
             self.save_m2m()

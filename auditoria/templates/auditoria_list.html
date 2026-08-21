@@ -126,6 +126,7 @@
     </div>
     {% endwith %}
 
+    {% if registros %}
     <div class="aud-table-card">
         <div class="table-responsive">
             <table class="table table-aud mb-0" id="tablaAuditoria">
@@ -172,27 +173,27 @@
                         </td>
                         <td class="reg-id">{% if reg.registro_id %}#{{ reg.registro_id }}{% else %}—{% endif %}</td>
                     </tr>
-                    {% empty %}
-                    <tr>
-                        <td colspan="6">
-                            <div class="empty-aud">
-                                <i class="fas fa-inbox"></i>
-                                <div style="font-size:14px; color:#64748b;">Sin registros de auditoría</div>
-                                <div style="font-size:12px; margin-top:4px;">Las operaciones del sistema aparecerán aquí.</div>
-                            </div>
-                        </td>
-                    </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
+    {% else %}
+    <div class="aud-table-card" style="text-align: center; padding: 3rem;">
+        <div class="empty-aud">
+            <i class="fas fa-inbox"></i>
+            <div style="font-size:14px; color:#64748b;">Sin registros de auditoría</div>
+            <div style="font-size:12px; margin-top:4px;">Las operaciones del sistema aparecerán aquí.</div>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
 $(document).ready(function () {
+    if ($('#tablaAuditoria').length === 0) return;
     $('#tablaAuditoria').DataTable({
         order: [[0, 'desc']],
         columnDefs: [{ targets: 0, type: 'date' }],

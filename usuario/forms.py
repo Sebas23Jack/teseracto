@@ -629,9 +629,7 @@ class ClienteForm(forms.ModelForm):
     # CREADA X
     def clean_telefono(self):
         telefono = self.cleaned_data.get('telefono')
-        if telefono and Persona.objects.filter(telefono=telefono).exclude(pk=self.instance.pk).exists(): # CREADA X
-            raise forms.ValidationError('Este número de teléfono ya está registrado.')
-        if len(telefono) != 10:
+        if telefono and len(telefono) != 10:
             raise forms.ValidationError('El teléfono debe tener exactamente 10 dígitos.')
         return telefono
 
@@ -735,3 +733,11 @@ class ProveedorForm(forms.ModelForm):
             if Proveedor.objects.filter(cedula=cedula).exclude(pk=self.instance.pk).exists(): # EDIT X
                 raise forms.ValidationError('Esta identifiación ya está registrada.')
         return cedula or None
+
+    def clean_telefono(self):
+        telefono = self.cleaned_data.get('telefono')
+        if telefono and Persona.objects.filter(telefono=telefono).exclude(pk=self.instance.pk).exists():
+            raise forms.ValidationError('Este número de teléfono ya está registrado.')
+        if telefono and len(telefono) != 10:
+            raise forms.ValidationError('El teléfono debe tener exactamente 10 dígitos.')
+        return telefono

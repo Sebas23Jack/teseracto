@@ -639,12 +639,12 @@ def producto_list(request):
 @permission_required('inventario.add_producto', raise_exception=True)
 def producto_create(request):
     if request.method == 'POST':
-        form = ProductoForm(request.POST)
+        form = ProductoForm(request.POST, user=request.user)
         if form.is_valid():
             producto = form.save(commit=False)
-            producto.codigo = producto.generar_codigo()
             producto.nombre = producto.nombre.strip().upper() # CREADA X
             producto.modelo = producto.modelo.strip().upper() # CREADA X
+            producto.empresa_id = _empresa_del_form(form, request)
             producto.usuario_crea = request.user.id
             producto.usuario_actualiza = request.user.id
             try:
@@ -688,7 +688,7 @@ def producto_create(request):
             messages.success(request, f' Producto "{producto.nombre}" creado con código {producto.codigo}.')
             return redirect('producto_list')
     else:
-        form = ProductoForm()
+        form = ProductoForm(user=request.user)
     return render(request, 'producto_form.html', {'form': form, 'title': 'Crear Producto'})
 
 
@@ -711,10 +711,11 @@ def producto_edit(request, pk):
     }
 
     if request.method == 'POST':
-        form = ProductoForm(request.POST, instance=producto)
+        form = ProductoForm(request.POST, instance=producto, user=request.user)
         if form.is_valid():
             producto = form.save(commit=False)
             producto.nombre = producto.nombre.strip().upper() # CREADA X
+            producto.empresa_id = _empresa_del_form(form, request)
             producto.usuario_actualiza = request.user.id
             producto.save()
 
@@ -744,7 +745,7 @@ def producto_edit(request, pk):
             messages.success(request, f' Producto "{producto.nombre}" actualizado correctamente.')
             return redirect('producto_list')
     else:
-        form = ProductoForm(instance=producto)
+        form = ProductoForm(instance=producto, user=request.user)
     return render(request, 'producto_form.html', {'form': form, 'title': 'Editar Producto'})
 
 
