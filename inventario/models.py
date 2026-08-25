@@ -209,7 +209,9 @@ class Compra(models.Model):
         ('COMPLETA', 'Completa'),
     )
     TIPO_CHOICES = (
-        ('COMPRA', 'Compra'),
+        ('CO', 'COMPRA'),        
+        ('PE', 'PEDIDO'),
+
     )
 
     id = models.AutoField(primary_key=True)
@@ -231,9 +233,9 @@ class Compra(models.Model):
     descuento = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     total = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     tipo = models.CharField(
-        max_length=25,
+        max_length=2,
         choices=TIPO_CHOICES,
-        default='PRODUCTO INVENTARIO',
+        default='CO',
         verbose_name='Tipo de compra'
     )
     fecha_contable = models.DateTimeField()

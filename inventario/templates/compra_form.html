@@ -348,7 +348,7 @@
         {% endif %}
 
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="form-group">
                     <label for="id_proveedor">Proveedor *</label>
                     <select name="proveedor_id" id="id_proveedor" class="form-control" required>
@@ -366,7 +366,17 @@
                 </div>
             </div>
 
-            <div class="col-md-6">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="id_tipo">Tipo *</label>
+                    {{ form.tipo }}
+                    {% if form.tipo.errors %}
+                        <div class="errorlist">{{ form.tipo.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-md-4">
                 <div class="form-group">
                     <label for="id_fecha_documento">Fecha del documento *</label>
                     {{ form.fecha_documento }}

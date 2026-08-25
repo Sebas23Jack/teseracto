@@ -467,6 +467,12 @@ class CompraCreateForm(forms.ModelForm):
         widget=forms.ClearableFileInput(attrs={'id': 'id_proforma'}),
         label='Proforma (opcional)'
     )
+    tipo = forms.ChoiceField(
+        choices=Compra.TIPO_CHOICES,
+        initial='CO',
+        widget=forms.Select(attrs={'class': 'form-control', 'id': 'id_tipo'}),
+        label='Tipo',
+    )
 
     def clean_proforma(self):
         archivo = self.cleaned_data.get('proforma')
