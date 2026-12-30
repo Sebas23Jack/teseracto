@@ -1,6 +1,6 @@
-# Teseracto Engine · Portal comercial
+# Teseracto Engine · Catálogo informativo
 
-Sitio en español independiente del ERP. Incluye inicio, catálogo, fichas con galería, contacto con mapa de Quito, cotización de sistemas, solicitud de asesoría y administración. Teseracto Inventario aparece inicialmente como «Próximamente» con una ilustración de ejemplo. Sustituye la ilustración subiendo las capturas de la aplicación real.
+La portada muestra las tres fichas más recientes. En /microapps se consultan todas las fichas visibles y sus imágenes. Las instalaciones nuevas empiezan sin ejemplos.
 
 ![Vista móvil](movil.webp)
 
@@ -21,7 +21,7 @@ Accede a http://localhost:8091 y http://localhost:8091/admin. El acceso administ
 
 ## Publicar en un servidor
 
-Requiere Node.js 24 con SQLite y apksigner, incluidos en la imagen Docker. GitHub Pages solo sirve archivos estáticos y no ejecuta este servidor. Usa un subdominio propio con HTTPS y crea un archivo local .env en portal. Sustituye el ejemplo por el origen público exacto sin barra final.
+Requiere Node.js 24 con SQLite, incluido en la imagen Docker. GitHub Pages solo sirve archivos estáticos y no ejecuta este servidor. Usa un subdominio propio con HTTPS y crea un archivo local .env en portal. Sustituye el ejemplo por el origen público exacto sin barra final.
 
 ```dotenv
 ORIGIN=https://apps.ejemplo.com
@@ -36,17 +36,19 @@ apps.ejemplo.com {
 }
 ```
 
-Si Caddy corre en otro contenedor, conecta ambos servicios a una red Docker compartida y usa portal:8080 como destino. Solo activa TRUST_CADDY cuando el proxy sea de confianza y controle X-Forwarded-For. Verifica HTTPS, formularios, mapa, acceso y descargas en el dominio real.
+Si Caddy corre en otro contenedor, conecta ambos servicios a una red Docker compartida y usa portal:8080 como destino. Solo activa TRUST_CADDY cuando el proxy sea de confianza y controle X-Forwarded-For. Verifica HTTPS, el catálogo y el acceso administrativo en el dominio real.
 
-## Operación
+## Administrar el catálogo
 
-- En /admin crea o edita microapps. Cada ficha admite ocho imágenes PNG, JPG o WebP de hasta 5 MB cada una. Elige borrador para ocultarla o próximamente para mostrar información sin descarga.
-- Para publicar añade un enlace HTTPS, un APK firmado de hasta 150 MB o ambos. El servidor exige verificación con apksigner. Verifica también la identidad del firmante y prueba tu versión antes de subirla. La verificación de firma por sí sola no garantiza que el contenido sea seguro.
-- Las descargas publicadas son públicas. Este portal no cobra suscripciones ni gestiona licencias. Retirar una ficha desactiva los archivos asociados en las rutas públicas del portal.
-- Revisa la bandeja de solicitudes en /admin. Las citas son propuestas de horario en Ecuador continental. Confirma por WhatsApp antes de marcarlas atendidas. No se envían correos ni se reserva automáticamente un calendario.
-- El número de WhatsApp y la ubicación general de Quito se configuran en public/app.js y public/index.html. Comprueba esos datos y adapta el aviso de privacidad antes del lanzamiento.
-- Guarda copias protegidas del volumen portal_data con el servicio detenido y prueba su restauración. Contiene SQLite, archivos y el hash de la clave. No ejecutes docker compose down -v si necesitas conservar los datos. Los archivos retirados permanecen en el volumen para recuperación manual. Controla el espacio y elimina solicitudes que ya no necesites.
+1. Abre /admin e ingresa tu contraseña.
+2. Selecciona «Nueva microapp». Escribe el nombre, la descripción y una función por línea. El precio y la versión son opcionales.
+3. Agrega hasta ocho imágenes JPG, PNG o WebP de hasta 5 MB cada una. La primera ilustra la ficha.
+4. Elige «Borrador» para mantener la ficha privada, «Próximamente» para anunciarla o «Publicada» para mostrarla como disponible. Guarda los cambios.
+
+Solo el administrador puede modificar el catálogo. El sitio no admite instaladores, enlaces de descarga, pagos ni solicitudes. Conserva WhatsApp como contacto externo. Al actualizar se conservan las fichas anteriores. Los archivos antiguos no se borran del volumen y los APK no se sirven.
+
+Respalda el volumen portal_data con el servicio detenido. Contiene la base SQLite, imágenes y el hash de la contraseña. No ejecutes docker compose down -v si necesitas conservar los datos.
 
 ## Pruebas
 
-Con Node 24, ejecuta node test.mjs desde portal. Usa un directorio temporal y el puerto local 4747. Comprueba el renderizado de las rutas con un DOM simulado y prueba la API por HTTP. La prueba de publicación usa una URL externa y una imagen, sin un APK real.
+Ejecuta node test.mjs con Node 24. Usa una base temporal y el puerto local 4747.

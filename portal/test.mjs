@@ -17,7 +17,7 @@ try{
   for(let i=0;i<50;i++){
     try{await call('/');break}catch{await delay(50)}
   }
-  for(const pathname of ['/','/microapps','/cotizar','/asesoria','/contacto','/admin']){
+  for(const pathname of ['/','/microapps','/admin']){
     assert.equal((await call(pathname)).status,200)
     const el={}
     const document={querySelector:s=>el[s]??={},querySelectorAll:()=>[]}
@@ -27,26 +27,25 @@ try{
   assert.equal((await call('/api/admin')).status,401)
   assert.equal((await call('/api/save',{})).status,401)
   assert.equal((await call('/api/login',{password},'https://example.org')).status,403)
-  const info={name:'Prueba',phone:'0999999999',message:'Solicitud de prueba',date:'2037-09-08T16:00'}
-  for(const kind of ['Asesoría','Cotización','Contacto'])assert.equal((await call('/api/leads',{...info,kind})).status,200)
-  assert.equal((await call('/api/leads',{...info,kind:'Asesoría',date:'2000-01-01T00:00'})).status,400)
   const login=await call('/api/login',{password})
   cookie=login.headers.get('set-cookie').split(';')[0]
-  assert.equal((await (await call('/api/admin')).json()).leads.length,3)
+  assert.deepEqual((await (await call('/api/admin')).json()).apps,[])
   const img=await (await call('/api/upload/webp',readFileSync('public/logo.webp'))).json()
   const app={name:'Prueba',features:'Función',description:'Testing',images:[img.name],status:'Publicada'}
-  assert.equal((await call('/api/save',app)).status,400)
   assert.equal((await call('/api/upload/apk',Buffer.from('falso'))).status,400)
-  app.link='https://example.org/app'
+  assert.equal((await call('/api/leads',{})).status,404)
   assert.equal((await call('/api/save',app)).status,200)
   app.id=(await (await call('/api/apps')).json()).find(a=>a.name==='Prueba').id
+  assert.equal((await call('/api/save',{...app,status:'Próximamente'})).status,200)
+  assert.equal((await (await call('/api/apps')).json())[0].status,'Próximamente')
   const auth=cookie
   cookie=''
   assert.equal((await call('/files/'+img.name)).status,200)
   cookie=auth
   assert.equal((await call('/api/save',{...app,status:'Borrador'})).status,200)
   await call('/api/logout',{})
+  assert.deepEqual(await (await call('/api/apps')).json(),[])
   assert.equal((await call('/files/'+img.name)).status,404)
   assert.equal((await call('/api/admin')).status,401)
-  console.log('OK: páginas, permisos, formularios, archivos, publicación y cierre de sesión.')
+  console.log('OK: catálogo, acceso, imágenes, estados y bloqueo de APK.')
 }finally{proc.kill();rmSync(dir,{recursive:true,force:true})}
