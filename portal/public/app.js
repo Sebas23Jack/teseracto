@@ -44,18 +44,36 @@ function product(a){
   const shots=images.map((src,i)=>`<a href="${src}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="${src}" alt="${name}, vista ${i+1}"></a>`).join('')
   return `<article class="listing">
     <div class="apphead"><img class="appicon" src="${icon||$('.brand img').src}" alt="">
-    <div><span class="badge">${esc(a.status)}</span><h2>${name}</h2><small>${metadata}</small></div>
+    <div><span class="badge">${esc(a.status)}</span><h1>${name}</h1><small>${metadata}</small></div>
     ${link?`<a class="btn" href="${link}" target="_blank" rel="noopener noreferrer">Descargar</a>`:''}</div>
     ${preview||shots?`<div class="previews" role="region" aria-label="Vistas de ${name}" tabindex="0">${preview}${shots}</div>`:''}
     <div class="appinfo"><div><h3>Acerca de esta app</h3><p>${esc(a.description)}</p></div>
     <div><h3>Funciones</h3><ul>${a.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></div></article>`
 }
+function appCard(a){
+  const icon=https(a.icon_url)||$('.brand img').src
+  return `<article class="appcard">
+    <img class="appicon" src="${icon}" alt="">
+    <div><span class="badge">${esc(a.status)}</span><h2>${esc(a.name)}</h2><small>${esc(a.category)}</small></div>
+    <a class="btn" href="?page=microapps&amp;app=${encodeURIComponent(a.id)}" aria-label="Ver app ${esc(a.name)}">Ver app</a>
+  </article>`
+}
 async function catalog(){
-  main.innerHTML=`<section class="page">${intro('Catálogo','Microapps','Explora las aplicaciones de Teseracto Engine.')}<div id="list" aria-live="polite">Cargando…</div></section>`
+  const id=params.get('app')
+  const heading=id?'<a class="textlink" href="?page=microapps">← Volver al catálogo</a>':intro('Catálogo','Microapps','Explora las aplicaciones de Teseracto Engine.')
+  document.title='Microapps · Teseracto Engine'
+  main.innerHTML=`<section class="page">${heading}<div id="list" aria-live="polite">Cargando…</div></section>`
+  const list=$('#list')
   try{
-    const apps=await getApps()
-    $('#list').innerHTML=apps.map(product).join('')||'<p>Pronto compartiremos novedades.</p>'
-  }catch{ $('#list').innerHTML='<p>No se pudo consultar el catálogo. <a href="?page=microapps">Volver a intentar</a></p>' }
+    const apps=await getApps(id)
+    if(id){
+      const app=apps.find(a=>a.id===id)
+      if(app)document.title=app.name+' · Teseracto Engine'
+      list.innerHTML=app?product(app):'<p>Esta aplicación no está disponible.</p>'
+    }else{
+      list.innerHTML=apps.length?`<div class="appgrid">${apps.map(appCard).join('')}</div>`:'<p>Pronto compartiremos novedades.</p>'
+    }
+  }catch{ list.innerHTML='<p>No se pudo consultar el catálogo. <a href="?page=microapps">Volver a intentar</a></p>' }
 }
 function contact(){
   const system=params.get('tipo')==='sistema'

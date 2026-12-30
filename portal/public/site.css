@@ -123,7 +123,7 @@ footer .bar{align-items:start;flex-direction:column;gap:10px}
 .apphead{display:flex;gap:24px;align-items:center}
 .appicon{width:106px;aspect-ratio:1;object-fit:contain;border:1px solid var(--line);border-radius:24%;box-shadow:0 5px 15px #091e4510}
 .apphead .badge{display:inline-block;color:var(--blue);font-weight:600;padding:4px 12px}
-.apphead h2{margin:5px 0;font-size:clamp(24px,3vw,36px);letter-spacing:-.03em}
+.apphead h1{margin:5px 0;font-size:clamp(24px,3vw,36px);letter-spacing:-.03em}
 .apphead small{font-size:15px;color:#435f80}
 .apphead .btn{margin-left:auto;min-width:152px;border-radius:28px}
 .previews{display:flex;overflow-x:auto;gap:16px;scroll-snap-type:x proximity;padding:30px 0 12px}
@@ -133,3 +133,12 @@ footer .bar{align-items:start;flex-direction:column;gap:10px}
 .appinfo h3{font-size:22px;margin:0 0 12px}
 .appinfo ul,.appinfo p{margin:0;white-space:pre-line;color:#405676;font-size:17px}
 @media(max-width:710px){.apphead{display:grid;grid-template-columns:74px 1fr;gap:14px}.appicon{width:74px}.apphead .btn{grid-column:1/-1;width:100%}.apphead small{font-size:13px}.appinfo{grid-template-columns:100%;gap:24px}.previews{gap:10px;padding-top:20px}.previews>*{width:48%}.listing{padding-top:22px}}
+.appgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,345px),1fr));gap:22px;margin-top:28px}
+.appcard{display:grid;grid-template-columns:80px minmax(0,1fr);gap:20px;align-items:center;border:1px solid var(--line);box-shadow:0 8px 24px #1239770a;border-radius:22px;padding:24px;background:white;overflow-wrap:anywhere}
+.appcard .appicon{width:80px}
+.appcard .badge{display:inline-block;color:var(--blue);font-size:12px;font-weight:600;padding:4px 10px}
+.appcard h2{font-size:21px;line-height:1.15;letter-spacing:-.02em;margin:8px 0 4px}
+.appcard small{color:#50647d;font-size:14px}
+.appcard .btn{grid-column:1/-1;border-radius:28px;padding:10px}
+.appcard .btn:hover{background:#0045b0}
+@media(max-width:420px){.appcard{padding:17px;gap:14px;grid-template-columns:64px minmax(0,1fr)}.appcard .appicon{width:64px}}
