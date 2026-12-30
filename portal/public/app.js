@@ -1,136 +1,72 @@
 const $=s=>document.querySelector(s)
-const cloud=globalThis.catalogApi
-const params=new URLSearchParams(location.search)
-const page=params.get('page')
-const path=cloud?(page==='admin'?'/admin':page==='microapps'?'/microapps/'+(params.get('id')||''):'/'):location.pathname
 const main=$('main')
-const logo=cloud?'./portal/public/logo.webp':'/logo.webp'
-function route(target){
-  if(!cloud)return target
-  const [,name,id]=target.split('/')
-  return name?'?page='+name+(id?'&amp;id='+encodeURIComponent(id):''):'./'
-}
-function photo(name){
-  return cloud?'src="'+logo+'" data-photo="'+esc(name)+'"':'src="/files/'+esc(name)+'"'
-}
+const params=new URLSearchParams(location.search)
+const page=params.get('page')||''
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
-const menu=$('.menu')
-menu.onclick=()=>menu.setAttribute('aria-expanded',String($('#nav').classList.toggle('open')))
-for(const a of document.querySelectorAll('nav a'))if(!a.hash && (cloud?(a.search?path.startsWith('/microapps'):path==='/'):(a.pathname===path||path.startsWith(a.pathname+'/'))))a.setAttribute('aria-current','page')
-async function api(url,data){
-  if(cloud)return cloud.call(url,data)
-  const raw=data instanceof File
-  const r=await fetch('/api/'+url,data?{method:'POST',headers:raw?{}:{'Content-Type':'application/json'},body:raw?data:JSON.stringify(data)}:{})
-  const result=await r.json()
-  if(!r.ok)throw Object.assign(Error(result.error),{status:r.status})
-  return result
+$('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',String($('#nav').classList.toggle('open')))
+for(const a of document.querySelectorAll('nav a:not(.btn)')){
+  if((new URL(a.href).searchParams.get('page')||'')===page)a.setAttribute('aria-current','page')
 }
-const arrow='<span aria-hidden="true">→</span>'
-const button=(url,title,outline=false)=>`<a class="btn ${outline?'alt':''}" href="${esc(url)}">${title} ${arrow}</a>`
-const intro=(tag,title,txt)=>`<div class="kicker">${tag}</div><h1>${title}</h1><p>${txt}</p>`
-function cards(apps){
-  if(!apps.length)return '<p>Pronto publicaremos aquí las primeras fichas de nuestras microapps.</p>'
-  return '<div class="cards">'+apps.map(a=>`
-    <a class="card" href="${route('/microapps/'+a.id)}">
-      <div class="cover"><img loading="lazy" ${a.images.length?photo(a.images[0]):'src="'+logo+'"'} alt=""></div>
-      <strong class="badge">${a.status}</strong>
-      <h3>${esc(a.name)}</h3>
-      <p>${esc(a.description)}</p>
-      <strong>Ver ficha ${arrow}</strong>
-    </a>`).join('')+'</div>'
+const action=(url,label,alt=false)=>`<a class="btn ${alt?'alt':''}" href="${esc(url)}">${label} <span>→</span></a>`
+const free=action('?page=contacto&tipo=reunion','Agendar asesoría gratuita')
+const quote=action('?page=contacto&tipo=sistema','Cotizar un sistema',true)
+const intro=(tag,title,text)=>`<div class="kicker">${tag}</div><h1>${title}</h1><p>${text}</p>`
+const items=[
+ ['Sistemas a medida','Conectamos pedidos, inventario y ventas en un sistema adaptado a tu forma de trabajar.','?page=contacto&tipo=sistema','Solicitar cotización'],
+ ['Microapps','Aplicaciones para resolver tareas concretas, como llevar el control de tus gastos desde el celular.','?page=microapps','Explorar microapps'],
+ ['Asesoría tecnológica','Revisamos los equipos y programas que utilizas y te ayudamos a decidir qué conservar, mejorar o incorporar.','?page=contacto&tipo=reunion','Solicitar reunión']
+]
+const services=`<section class="services"><div class="kicker">Servicios</div><h2>¿Qué necesita tu negocio?</h2><div class="cards">
+${items.map(([n,d,url,label],i)=>`<a class="card" href="${esc(url)}"><div class="tile">0${i+1}</div><h3>${n}</h3><p>${d}</p><strong>${label} →</strong></a>`).join('')}</div></section>`
+function home(){
+  main.innerHTML=`<section class="hero"><div>${intro('Teseracto Engine · Quito, Ecuador','Tecnología para<br><em>tu negocio.</em>','Desarrollamos sistemas a medida y microapps. En una reunión gratuita te ayudamos a elegir el software y los equipos que necesitas.')}
+  <div class="actions">${free}${action('?page=microapps','Ver microapps',true)}</div></div>
+  <div class="symbol"><img src="${$('.brand img').src}" alt="Teseracto Engine"></div></section>${services}`
 }
-async function home(){
-  main.innerHTML=`<section class="hero"><div>
-    ${intro('Teseracto Engine','Microapps para<br><em>tu negocio.</em>','Desarrollamos aplicaciones para emprendedores. Explora qué hace cada una, cómo se usa y cuáles están disponibles.')}
-    <div class="actions">${button(route('/microapps'),'Explorar microapps')}</div>
-    </div><div class="symbol"><img src="${logo}" alt="Teseracto Engine"></div>
-    </section><section class="services"><div class="kicker">Catálogo</div>
-    <h2>Nuestras aplicaciones</h2><div id="latest"></div></section>`
-  const list=await api('apps')
-  $('#latest').innerHTML=cards(list.slice(0,3))
+function company(){
+  main.innerHTML=`<section class="page">${intro('Nuestra empresa','Teseracto <em>Engine</em>','Somos una empresa de desarrollo de software y asesoría tecnológica en Quito, Ecuador. Trabajamos con emprendedores y empresas que quieren organizar sus procesos.')}
+  <div class="process"><h2>Cómo trabajamos contigo</h2><p>En la primera reunión nos cuentas qué vendes, cómo atiendes a tus clientes y qué tareas te quitan más tiempo.</p><p>Revisamos alternativas de hardware y software. Si una herramienta existente resuelve el problema, te explicamos cómo aprovecharla. Si necesitas un sistema propio, definimos sus funciones y preparamos una cotización.</p></div>
+  <div class="actions">${free}${quote}</div></section>${services}`
+}
+function illustration(){
+  return `<div class="money" aria-hidden="true"><div class="screen"><small>Saldo disponible</small><b>$ 825,00</b><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><p>Ingresos <strong>+ $ 1.200</strong></p><p>Gastos <strong>− $ 375</strong></p></div><small>Vista ilustrativa</small></div>`
+}
+function product(a){
+  const images=(a.images||[]).filter(x=>typeof x==='string'&&/^https:\/\//i.test(x)).slice(0,8)
+  const cover=images.length?`<div class="gallery">${images.map((img,i)=>`<a href="${esc(img)}" target="_blank" rel="noopener noreferrer"><img src="${esc(img)}" alt="${esc(a.name)}, captura ${i+1}"></a>`).join('')}</div>`:a.name==='Finanzas personales'?illustration():`<img class="fallback" src="${$('.brand img').src}" alt="Teseracto Engine">`
+  return `<article class="product">${cover}<div><strong class="badge">${esc(a.status)}</strong>
+    <h2>${esc(a.name)}</h2><b>${[esc(a.price),a.version?'Versión '+esc(a.version):''].filter(Boolean).join(' · ')}</b>
+    <p>${esc(a.description)}</p><h3>Funciones</h3><ul>${a.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></article>`
 }
 async function catalog(){
-  const list=await api('apps'), slug=path.split('/')[2]
-  if(!slug){
-    main.innerHTML=`<section class="page">${intro('Catálogo','Microapps','Abre una ficha para consultar sus funciones y capturas.')} ${cards(list)}</section>`
-    return
-  }
-  const a=list.find(app=>app.id===slug)
-  const back=`<a href="${route('/microapps')}">← Todas las microapps</a>`
-  if(!a){main.innerHTML=`<section class="page">${back}<h1>Ficha no disponible</h1></section>`;return}
-  document.title=a.name+' · Teseracto Engine'
-  const gallery=a.images.length?`<div class="gallery">${a.images.map((img,i)=>`<a class="capture" href="${cloud?logo:'/files/'+img}" target="_blank" rel="noopener"><img ${photo(img)} alt="${esc(a.name)}, captura ${i+1}"></a>`).join('')}</div>`:`<div class="cover"><img src="${logo}" alt="Teseracto Engine"></div>`
-  main.innerHTML=`<section class="page">${back}<article class="product">${gallery}<div>
-    <strong class="badge">${a.status}</strong><h1>${esc(a.name)}</h1>
-    <b>${[esc(a.price),a.version?'Versión '+esc(a.version):''].filter(Boolean).join(' · ')}</b>
-    <p>${esc(a.description)}</p><h3>Funciones</h3>
-    <ul>${a.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></article></section>`
+  main.innerHTML=`<section class="page">${intro('Catálogo','Microapps','Conoce nuestras aplicaciones y consulta su estado de publicación.')}<div id="list" aria-live="polite">Cargando…</div></section>`
+  try{
+    const apps=await getApps()
+    $('#list').innerHTML=apps.map(product).join('')||'<p>Pronto compartiremos novedades.</p>'
+  }catch{ $('#list').innerHTML='<p>No se pudo consultar el catálogo. <a href="?page=microapps">Volver a intentar</a></p>' }
 }
-function handle(form,fn){
-  form.onsubmit=async ev=>{
-    ev.preventDefault()
-    const submit=form.querySelector('[type=submit]'),msg=form.querySelector('output')
-    submit.disabled=true
-    msg.textContent='Procesando…'
-    try{await fn(Object.fromEntries(new FormData(form)))}
-    catch(e){msg.textContent=e.message}
-    finally{submit.disabled=false}
-  }
-}
-const submit=t=>`<button class="btn" type="submit">${t} ${arrow}</button><output role="status"></output>`
-function login(){
-  if(cloud&&!cloud.ready){
-    main.innerHTML='<section class="page"><h1>Administración</h1><p>El panel todavía no está habilitado.</p><a href="./">Volver al inicio</a></section>'
-    return
-  }
-  main.innerHTML=`<form class="login"><h2>Administración</h2>${cloud?'<label>Correo<input type="email" name="email" required autocomplete="username"></label>':''}<label>Contraseña<input type="password" name="password" required autocomplete="current-password"></label>${submit('Ingresar')}</form>`
-  handle($('form'),async b=>{await api('login',b);await admin()})
-}
-function edit(a={images:[],features:[]}){
-  main.innerHTML=`<form class="editor"><a href="${route('/admin')}">← Volver al panel</a><h2>${a.id?'Editar ficha':'Nueva microapp'}</h2>
-  <label>Nombre<input name="name" required minlength="2" maxlength="80" value="${esc(a.name)}"></label>
-  <label>Descripción<textarea name="description" required minlength="5" maxlength="1800">${esc(a.description)}</textarea></label>
-  <label>Funciones (una por línea)<textarea required name="features" maxlength="2400">${esc(a.features.join('\n'))}</textarea></label>
-  <label>Precio y período<input name="price" maxlength="40" value="${esc(a.price)}"></label>
-  <label>Versión<input name="version" maxlength="32" value="${esc(a.version)}"></label>
-  <label>Estado<select name="status">${['Borrador','Próximamente','Publicada'].map(t=>`<option ${a.status===t?'selected':''}>${t}</option>`).join('')}</select></label>
-  <label>Agregar imágenes (hasta 8 de 5 MB cada una)<input type="file" id="photos" accept="image/jpeg,image/png,image/webp" multiple></label>
-  <div class="actions">${a.images.map(f=>`<label><img width="90" ${photo(f)} alt="Miniatura"><span><input type="checkbox" checked value="${f}"> Conservar</span></label>`).join('')}</div>
-  ${submit('Guardar ficha')}</form>`
-  cloud?.hydrate()
-  if(cloud)$('.editor a').onclick=e=>{e.preventDefault();admin().catch(()=>login())}
-  scrollTo(0,0)
-  handle($('form'),async b=>{
-    const images=Array.from(document.querySelectorAll('.actions input:checked'),x=>x.value)
-    const files=Array.from($('#photos').files)
-    if(files.length+images.length>8)throw Error('Máximo 8 imágenes.')
-    for(const f of files){
-      const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[f.type]
-      if(!ext||f.size>5*1024*1024)throw Error('Usa JPG, PNG o WebP de hasta 5 MB.')
-      images.push((await api('upload/'+ext,f)).name)
-    }
-    await api('save',{...b,id:a.id,images})
-    if(cloud)await admin()
-    else location.assign('/admin')
-  })
-}
-async function admin(){
-  let data
-  try{data=await api('admin')}catch(e){if(e.status===401)return login();throw e}
-  main.innerHTML=`<section class="page"><div class="bar"><h2>Administración</h2><button data-act="logout">Cerrar sesión</button></div>
-  <div class="bar"><h3>Microapps</h3><button class="btn" data-act="new">+ Nueva microapp</button></div>
-  ${data.apps.map(a=>`<div class="row"><b>${esc(a.name)} · ${a.status}</b><div><button data-act="edit" data-id="${a.id}">Editar</button> <button data-act="delete" data-id="${a.id}">Eliminar</button></div></div>`).join('')||'<p>Crea tu primera ficha para comenzar.</p>'}</section>`
-  main.onclick=async e=>{
-    const {act,id}=e.target.dataset
-    if(!act)return
-    if(act==='edit'||act==='new')return edit(data.apps.find(a=>a.id===id))
-    if(['delete','erase'].includes(act)&&!confirm('¿Eliminar definitivamente este registro?'))return
-    try{await api(act,{id});await admin()}catch(err){alert(err.message)}
+function contact(){
+  const system=params.get('tipo')==='sistema'
+  main.innerHTML=`<section class="page contact"><div>${intro('Contacto','Hablemos de <em>tu proyecto.</em>','Cuéntanos cómo funciona tu emprendimiento. En la primera reunión gratuita revisamos qué sistema, programa o equipo podría ayudarte y por dónde empezar.')}
+    <h3>Quito, Ecuador</h3><a class="textlink" href="https://wa.me/593958806224">WhatsApp · 095 880 6224</a>
+    <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Quito%2C+Ecuador" target="_blank" rel="noopener">Ver zona de atención en el mapa ↗</a></p></div>
+    <form><h2>Solicita una reunión o cotización</h2>
+    <label>Me interesa<select name="tipo"><option>Asesoría gratuita</option><option ${system?'selected':''}>Cotización de un sistema a medida</option></select></label>
+    <label>Tu nombre<input name="nombre" autocomplete="name" required maxlength="80" pattern=".*\\S.*"></label>
+    <label>¿A qué se dedica tu negocio?<input name="negocio" required maxlength="130" pattern=".*\\S.*"></label>
+    <label>¿Qué te gustaría resolver?<textarea name="reto" required maxlength="700"></textarea></label>
+    <label>Horario preferido en Ecuador (opcional)<input name="horario" maxlength="90" placeholder="Por ejemplo, viernes a las 15:00"></label>
+    <small>Se abrirá WhatsApp con tu mensaje. Envíalo para que podamos confirmar la fecha y la hora. Este formulario no guarda tus datos.</small>
+    <button class="btn" type="submit">Continuar a WhatsApp →</button><output role="alert"></output></form></section>`
+  $('form').onsubmit=e=>{
+    e.preventDefault()
+    const f=Object.fromEntries(new FormData(e.target))
+    if(!f.reto.trim()){ $('output').textContent='Describe brevemente lo que necesitas.';return }
+    const msg=['Hola, Teseracto Engine. Soy '+f.nombre.trim()+'.','Solicitud: '+f.tipo,'Mi negocio: '+f.negocio.trim(),'Necesito: '+f.reto.trim(),f.horario.trim()?'Horario preferido: '+f.horario.trim():''].filter(Boolean).join('\n')
+    location.assign('https://wa.me/593958806224?text='+encodeURIComponent(msg))
   }
 }
-async function start(){
-  if(path==='/')return home()
-  if(path.startsWith('/microapps'))return catalog()
-  if(path==='/admin')return admin()
-}
-start().then(()=>cloud?.hydrate()).catch(()=>main.innerHTML='<p>No se pudo cargar la página. <a href="">Reintentar</a></p>')
+if(page==='microapps')catalog()
+else if(page==='empresa')company()
+else if(page==='contacto')contact()
+else home()
