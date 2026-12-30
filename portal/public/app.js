@@ -39,12 +39,12 @@ function product(a){
   const images=(a.images||[]).map(https).filter(Boolean).slice(0,8)
   const name=esc(a.name), video=https(a.video_url), icon=https(a.icon_url)
   const metadata=['Teseracto Engine',a.category,a.price,a.version?'Versión '+a.version:''].filter(Boolean).map(esc).join(' · ')
-  const preview=video?`<div class="demo"><video controls controlslist="nodownload noremoteplayback nofullscreen" disablepictureinpicture playsinline muted loop preload="metadata" src="${video}" aria-label="Video de ${name}"></video></div>`:''
+  const preview=video?`<div class="demo film"><video controls controlslist="nodownload noremoteplayback nofullscreen" disablepictureinpicture playsinline muted loop preload="metadata" src="${video}" aria-label="Video de ${name}"></video></div>`:''
   const shots=images.map((src,i)=>`<div class="demo"><img draggable="false" loading="lazy" src="${src}" alt="${name}, vista ${i+1}"></div>`).join('')
   return `<article class="listing">
     <div class="apphead"><img draggable="false" class="appicon" src="${icon||$('.brand img').src}" alt="">
-    <div><span class="badge">${esc(a.status)}</span><h1>${name}</h1><small>${metadata}</small></div>
-    ${preview||shots?`<div class="previews" role="region" aria-label="Vistas de ${name}" tabindex="0">${preview}${shots}</div>`:''}
+    <div><span class="badge">${esc(a.status)}</span><h1>${name}</h1><small>${metadata}</small></div></div>
+    ${preview||shots?`<div class="previews" role="region" aria-label="Vistas de ${name}">${preview}${shots}</div>`:''}
     <div class="appinfo"><div><h3>Acerca de esta app</h3><p>${esc(a.description)}</p></div>
     <div><h3>Funciones</h3><ul>${a.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></div></article>`
 }
