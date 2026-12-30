@@ -25,8 +25,15 @@ function home(){
 }
 function company(){
   main.innerHTML=`<section class="page">${intro('Nuestra empresa','Teseracto <em>Engine</em>','Somos una empresa de desarrollo de software y asesoría tecnológica en Quito, Ecuador. Trabajamos con emprendedores y empresas que quieren organizar sus procesos.')}
-  <div class="process"><h2>Cómo trabajamos contigo</h2><p>En la primera reunión nos cuentas qué vendes, cómo atiendes a tus clientes y qué tareas te quitan más tiempo.</p><p>Revisamos alternativas de hardware y software. Si una herramienta existente resuelve el problema, te explicamos cómo aprovecharla. Si necesitas un sistema propio, definimos sus funciones y preparamos una cotización.</p></div>
-  <div class="actions">${free}${quote}</div></section>${services}`
+  <div class="company-grid"><div><div class="process"><h2>Cómo trabajamos contigo</h2><p>En la primera reunión nos cuentas qué vendes, cómo atiendes a tus clientes y qué tareas te quitan más tiempo.</p><p>Revisamos alternativas de hardware y software. Si una herramienta existente resuelve el problema, te explicamos cómo aprovecharla. Si necesitas un sistema propio, definimos sus funciones y preparamos una cotización.</p></div>
+  <div class="actions">${free}${quote}</div></div>
+  <section class="references" aria-labelledby="ref-title">
+    <h2 id="ref-title">Empresas con las que trabajamos</h2>
+    <div class="ref-logos">
+    <figure><img src="${($('.brand img').src||'').replace('logo.webp','imperio.webp')}" alt="" width="180" height="180"><figcaption>Imperio Import R y C</figcaption></figure>
+    <figure><img src="${($('.brand img').src||'').replace('logo.webp','encarguito.webp')}" alt="" width="180" height="180"><figcaption>Su Encarguito</figcaption></figure>
+    </div>
+  </section></div></section>${services}`
 }
 function https(value){
   try{

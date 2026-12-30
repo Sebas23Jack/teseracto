@@ -162,3 +162,13 @@ footer .bar{align-items:start;flex-direction:column;gap:10px}
 .demo{position:relative}
 .demo video{display:block;width:100%;height:100%;object-fit:contain;background:#071d26}
 @media print{.previews,.appicon{display:none!important}}
+.company-grid{display:grid;grid-template-columns:1.18fr 1fr;gap:clamp(28px,5vw,76px);align-items:start;margin-top:44px}
+.company-grid .process{margin:0}
+.company-grid h2{margin:0 0 18px;font-size:clamp(26px,2.25vw,34px)}
+.references{background:var(--light);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,2.4vw,32px)}
+.references h2{font-size:clamp(23px,2vw,29px);line-height:1.15}
+.ref-logos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ref-logos figure{margin:0;text-align:center}
+.ref-logos img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;border-radius:16px;border:1px solid var(--line)}
+.ref-logos figcaption{font-size:clamp(14px,1.25vw,17px);font-weight:600;line-height:1.3;margin-top:12px;text-wrap:balance}
+@media(max-width:920px){.company-grid{grid-template-columns:100%;margin-top:32px}.references{width:min(100%,570px)}}
