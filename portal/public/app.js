@@ -4,7 +4,7 @@ const params=new URLSearchParams(location.search)
 const page=params.get('page')||''
 const esc=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 $('.menu').onclick=()=>$('.menu').setAttribute('aria-expanded',String($('#nav').classList.toggle('open')))
-for(const a of document.querySelectorAll('nav a:not(.btn)')){
+for(const a of document.querySelectorAll('#nav a:not(.btn)')){
   if((new URL(a.href).searchParams.get('page')||'')===page)a.setAttribute('aria-current','page')
 }
 const action=(url,label,alt=false)=>`<a class="btn ${alt?'alt':''}" href="${esc(url)}">${label} <span>→</span></a>`
@@ -16,8 +16,13 @@ const items=[
  ['Microapps','Aplicaciones para resolver tareas concretas, como llevar el control de tus gastos desde el celular.','?page=microapps','Explorar microapps'],
  ['Asesoría tecnológica','Revisamos los equipos y programas que utilizas y te ayudamos a decidir qué conservar, mejorar o incorporar.','?page=contacto&tipo=reunion','Solicitar reunión']
 ]
+const serviceIcons=[
+  '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8M9 8l-2 2.5L9 13m6-5 2 2.5-2 2.5"/>',
+  '<rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/>',
+  '<path d="M20 13a3 3 0 0 1-3 3h-6l-6 5v-5a3 3 0 0 1-2-3V6a3 3 0 0 1 3-3h11a3 3 0 0 1 3 3Z"/><path d="M7 8h9m-9 4h5"/>'
+]
 const services=`<section class="services"><div class="kicker">Servicios</div><h2>¿Qué necesita tu negocio?</h2><div class="cards">
-${items.map(([n,d,url,label],i)=>`<a class="card" href="${esc(url)}"><div class="tile">0${i+1}</div><h3>${n}</h3><p>${d}</p><strong>${label} →</strong></a>`).join('')}</div></section>`
+${items.map(([n,d,url,label],i)=>`<a class="card" href="${esc(url)}"><div class="tile"><svg viewBox="0 0 24 24" width="29" height="29" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${serviceIcons[i]}</svg></div><h3>${n}</h3><p>${d}</p><strong>${label} →</strong></a>`).join('')}</div></section>`
 function home(){
   main.innerHTML=`<section class="hero"><div>${intro('Teseracto Engine · Quito, Ecuador','Tecnología para<br><em>tu negocio.</em>','Desarrollamos sistemas a medida y microapps. En una reunión gratuita te ayudamos a elegir el software y los equipos que necesitas.')}
   <div class="actions">${free}${action('?page=microapps','Ver microapps',true)}</div></div>
@@ -87,8 +92,8 @@ async function catalog(){
 function contact(){
   const system=params.get('tipo')==='sistema'
   main.innerHTML=`<section class="page contact"><div>${intro('Contacto','Hablemos de <em>tu proyecto.</em>','Cuéntanos cómo funciona tu emprendimiento. En la primera reunión gratuita revisamos qué sistema, programa o equipo podría ayudarte y por dónde empezar.')}
-    <h3>Quito, Ecuador</h3><a class="textlink" href="https://wa.me/593958806224">WhatsApp · 095 880 6224</a>
-    <p><a href="https://www.google.com/maps/search/?api=1&amp;query=Quito%2C+Ecuador" target="_blank" rel="noopener">Ver zona de atención en el mapa ↗</a></p></div>
+    <h3>Matriz Quito</h3><a class="textlink" href="https://wa.me/593958806224">WhatsApp · 095 880 6224</a>
+    <p><a href="#matriz">Ver ubicación de la matriz ↓</a></p></div>
     <form><h2>Solicita una reunión o cotización</h2>
     <label>Me interesa<select name="tipo"><option>Asesoría gratuita</option><option ${system?'selected':''}>Cotización de un sistema a medida</option></select></label>
     <label>Tu nombre<input name="nombre" autocomplete="name" required maxlength="80" pattern=".*\\S.*"></label>
