@@ -1,5 +1,6 @@
 # Teseracto Engine · Catálogo informativo
 
+Versión publicada en [GitHub Pages](https://sebas23jack.github.io/teseracto/). Sigue la [configuración de Supabase](pages/README.md) para administrar fichas en línea. Las instrucciones de Docker corresponden a la alternativa local.
 La portada muestra las tres fichas más recientes. En /microapps se consultan todas las fichas visibles y sus imágenes. Las instalaciones nuevas empiezan sin ejemplos.
 
 ![Vista móvil](movil.webp)
