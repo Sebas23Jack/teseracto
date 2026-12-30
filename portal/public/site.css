@@ -142,3 +142,8 @@ footer .bar{align-items:start;flex-direction:column;gap:10px}
 .appcard .btn{grid-column:1/-1;border-radius:28px;padding:10px}
 .appcard .btn:hover{background:#0045b0}
 @media(max-width:420px){.appcard{padding:17px;gap:14px;grid-template-columns:64px minmax(0,1fr)}.appcard .appicon{width:64px}}
+.demo,.appicon{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.demo{position:relative}
+.demo video{display:block;width:100%;height:100%;object-fit:contain;background:#071d26}
+.demo::after{content:"© Teseracto Engine";position:absolute;left:50%;top:64%;transform:translate(-50%,-50%) rotate(-12deg);color:white;background:#08234a66;font:600 clamp(10px,1vw,13px)/1.6 "Segoe UI",sans-serif;padding:1px 9px;border-radius:14px;text-shadow:0 1px 3px #0008;white-space:nowrap;pointer-events:none}
+@media print{.previews,.appicon{display:none!important}}

@@ -13,7 +13,7 @@ create table if not exists public.teseracto_apps (
 alter table public.teseracto_apps add column if not exists category text, add column if not exists icon_url text, add column if not exists video_url text, add column if not exists download_url text;
 alter table public.teseracto_apps enable row level security;
 revoke all on public.teseracto_apps from public,anon,authenticated;
-grant select on public.teseracto_apps to anon,authenticated;
+grant select (id,name,description,status,features,images,price,version,updated_at,category,icon_url,video_url) on public.teseracto_apps to anon,authenticated;
 drop policy if exists catalogo_edicion on public.teseracto_apps;
 drop policy if exists catalogo_visible on public.teseracto_apps;
 create policy catalogo_visible on public.teseracto_apps for select to anon,authenticated

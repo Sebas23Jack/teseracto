@@ -11,7 +11,7 @@ async function getApps(id){
   if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!key.startsWith('sb_publishable_'))throw Error('Configuración incompleta')
   if(id&&!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id))return []
   const fields='id,name,status,category,icon_url'
-  const query=id?fields+',description,features,images,price,version,video_url,download_url&id=eq.'+id:fields+'&order=updated_at.desc'
+  const query=id?fields+',description,features,images,price,version,video_url&id=eq.'+id:fields+'&order=updated_at.desc'
   const res=await fetch(url+'/rest/v1/teseracto_apps?select='+query+'&status=neq.Borrador',{
     headers:{apikey:key}, cache:'no-store',signal:AbortSignal.timeout(10000)
   })
