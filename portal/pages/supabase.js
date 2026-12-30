@@ -9,7 +9,7 @@ async function getApps(){
   const {url,key}=window.catalogConfig||{}
   if(!url&&!key)return [upcoming]
   if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!key.startsWith('sb_publishable_'))throw Error('Configuración incompleta')
-  const res=await fetch(url+'/rest/v1/teseracto_apps?select=name,description,features,images,status,price,version&status=neq.Borrador&order=updated_at.desc',{
+  const res=await fetch(url+'/rest/v1/teseracto_apps?select=name,description,features,images,status,price,version,category,icon_url,video_url,download_url&status=neq.Borrador&order=updated_at.desc',{
     headers:{apikey:key}, cache:'no-store',signal:AbortSignal.timeout(10000)
   })
   if(!res.ok)throw Error('Catálogo no disponible')

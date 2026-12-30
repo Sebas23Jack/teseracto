@@ -10,6 +10,7 @@ create table if not exists public.teseracto_apps (
   price text not null default '', version text not null default '',
   updated_at timestamptz not null default now()
 );
+alter table public.teseracto_apps add column if not exists category text, add column if not exists icon_url text, add column if not exists video_url text, add column if not exists download_url text;
 alter table public.teseracto_apps enable row level security;
 revoke all on public.teseracto_apps from public,anon,authenticated;
 grant select on public.teseracto_apps to anon,authenticated;

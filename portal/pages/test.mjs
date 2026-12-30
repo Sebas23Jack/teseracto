@@ -28,3 +28,12 @@ for(const search of ['','?page=empresa','?page=microapps','?page=contacto','?pag
  }
 }
 console.log('OK: empresa, inicio, catálogo local y remoto simulado, contacto y WhatsApp.')
+{
+ const ctx=vm.createContext({URL,URLSearchParams,location:{search:''},document:{querySelector:()=>({}),querySelectorAll:()=>[]}})
+ vm.runInContext(read('../public/app.js'),ctx)
+ const app={name:'Mi Billetera Virtual',status:'Publicada',features:[],download_url:'https://example.org/app',video_url:'https://example.org/video.mp4'}
+ assert.match(ctx.product(app),/Descargar/)
+ assert.match(ctx.product(app),/<video controls/)
+ for(const download_url of [null,'','javascript:alert(1)','http://example.org','no válido'])assert.doesNotMatch(ctx.product({...app,download_url}),/Descargar/)
+ assert.doesNotMatch(ctx.product({...app,status:'Próximamente'}),/Descargar/)
+}

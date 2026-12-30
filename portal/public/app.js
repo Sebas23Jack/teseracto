@@ -28,18 +28,30 @@ function company(){
   <div class="process"><h2>Cómo trabajamos contigo</h2><p>En la primera reunión nos cuentas qué vendes, cómo atiendes a tus clientes y qué tareas te quitan más tiempo.</p><p>Revisamos alternativas de hardware y software. Si una herramienta existente resuelve el problema, te explicamos cómo aprovecharla. Si necesitas un sistema propio, definimos sus funciones y preparamos una cotización.</p></div>
   <div class="actions">${free}${quote}</div></section>${services}`
 }
-function illustration(){
-  return `<div class="money" aria-hidden="true"><div class="screen"><small>Saldo disponible</small><b>$ 825,00</b><div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i></div><p>Ingresos <strong>+ $ 1.200</strong></p><p>Gastos <strong>− $ 375</strong></p></div><small>Vista ilustrativa</small></div>`
+function https(value){
+  try{
+    const u=new URL(value)
+    if(u.protocol==='https:'&&!u.username&&!u.password)return esc(u.href)
+  }catch{}
+  return ''
 }
 function product(a){
-  const images=(a.images||[]).filter(x=>typeof x==='string'&&/^https:\/\//i.test(x)).slice(0,8)
-  const cover=images.length?`<div class="gallery">${images.map((img,i)=>`<a href="${esc(img)}" target="_blank" rel="noopener noreferrer"><img src="${esc(img)}" alt="${esc(a.name)}, captura ${i+1}"></a>`).join('')}</div>`:a.name==='Finanzas personales'?illustration():`<img class="fallback" src="${$('.brand img').src}" alt="Teseracto Engine">`
-  return `<article class="product">${cover}<div><strong class="badge">${esc(a.status)}</strong>
-    <h2>${esc(a.name)}</h2><b>${[esc(a.price),a.version?'Versión '+esc(a.version):''].filter(Boolean).join(' · ')}</b>
-    <p>${esc(a.description)}</p><h3>Funciones</h3><ul>${a.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></article>`
+  const images=(a.images||[]).map(https).filter(Boolean).slice(0,8)
+  const name=esc(a.name), video=https(a.video_url), icon=https(a.icon_url)
+  const link=a.status==='Publicada'?https(a.download_url):''
+  const metadata=['Teseracto Engine',a.category,a.price,a.version?'Versión '+a.version:''].filter(Boolean).map(esc).join(' · ')
+  const preview=video?`<video controls playsinline muted loop preload="metadata" src="${video}" aria-label="Video de ${name}"></video>`:''
+  const shots=images.map((src,i)=>`<a href="${src}" target="_blank" rel="noopener noreferrer"><img loading="lazy" src="${src}" alt="${name}, vista ${i+1}"></a>`).join('')
+  return `<article class="listing">
+    <div class="apphead"><img class="appicon" src="${icon||$('.brand img').src}" alt="">
+    <div><span class="badge">${esc(a.status)}</span><h2>${name}</h2><small>${metadata}</small></div>
+    ${link?`<a class="btn" href="${link}" target="_blank" rel="noopener noreferrer">Descargar</a>`:''}</div>
+    ${preview||shots?`<div class="previews" role="region" aria-label="Vistas de ${name}" tabindex="0">${preview}${shots}</div>`:''}
+    <div class="appinfo"><div><h3>Acerca de esta app</h3><p>${esc(a.description)}</p></div>
+    <div><h3>Funciones</h3><ul>${a.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div></div></article>`
 }
 async function catalog(){
-  main.innerHTML=`<section class="page">${intro('Catálogo','Microapps','Conoce nuestras aplicaciones y consulta su estado de publicación.')}<div id="list" aria-live="polite">Cargando…</div></section>`
+  main.innerHTML=`<section class="page">${intro('Catálogo','Microapps','Explora las aplicaciones de Teseracto Engine.')}<div id="list" aria-live="polite">Cargando…</div></section>`
   try{
     const apps=await getApps()
     $('#list').innerHTML=apps.map(product).join('')||'<p>Pronto compartiremos novedades.</p>'
