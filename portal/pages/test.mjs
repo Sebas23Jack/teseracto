@@ -8,7 +8,7 @@ for(const search of ['','?page=empresa','?page=microapps','?page=microapps&app='
   const el={}
   const ctx=vm.createContext({URL,AbortSignal,URLSearchParams,location:{search},document:{querySelector:s=>el[s]??={},querySelectorAll:()=>[]},
     fetch:async(url,opts)=>{
-      assert.match(url,/^https:\/\/mock.supabase.co\/rest\/v1\/teseracto_apps/)
+      assert.match(url,/^https:\/\/mock.supabase.co\/functions\/v1\/catalogo/)
       assert.equal(opts.method,undefined)
       assert.doesNotMatch(url,/download_url/)
       return {ok:true,json:async()=>[{id,status:'Publicada',name:'Prueba',description:'<script>',images:[],features:['Detalle']},{status:'Borrador',name:'Privado'}]}

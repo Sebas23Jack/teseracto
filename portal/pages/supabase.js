@@ -6,14 +6,12 @@ const upcoming={
   images:[]
 }
 async function getApps(id){
-  const {url,key}=window.catalogConfig||{}
-  if(!url&&!key)return [upcoming]
-  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!key.startsWith('sb_publishable_'))throw Error('Configuración incompleta')
+  const {url}=window.catalogConfig||{}
+  if(!url)return [upcoming]
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url))throw Error('Configuración incompleta')
   if(id&&!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id))return []
-  const fields='id,name,status,category,icon_url'
-  const query=id?fields+',description,features,images,price,version,video_url&id=eq.'+id:fields+'&order=updated_at.desc'
-  const res=await fetch(url+'/rest/v1/teseracto_apps?select='+query+'&status=neq.Borrador',{
-    headers:{apikey:key}, cache:'no-store',signal:AbortSignal.timeout(10000)
+  const res=await fetch(url+'/functions/v1/catalogo'+(id?'?id='+id:''),{
+    credentials:'omit', cache:'no-store',signal:AbortSignal.timeout(15000)
   })
   if(!res.ok)throw Error('Catálogo no disponible')
   return (await res.json()).filter(a=>['Publicada','Próximamente'].includes(a.status))
